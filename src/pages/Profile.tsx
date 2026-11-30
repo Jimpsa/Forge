@@ -8,7 +8,8 @@ import { SettingsCard } from '../components/SettingsCard';
 import { LegalCard } from '../components/Legal';
 import { ACTIVITY_FACTORS, bmr, dailyTargets, tdee } from '../lib/nutrition';
 import { fmt, today } from '../lib/util';
-import { NumField, Seg, Stat } from '../components/ui';
+import { Group, NumField, Seg, Stat } from '../components/ui';
+import { Database, Palette, Ruler, ShieldCheck, Smartphone } from 'lucide-react';
 import { askConfirm, notify } from '../components/confirm';
 import { tr } from '../i18n';
 
@@ -118,8 +119,12 @@ export function Profile() {
   };
   return (
     <div>
-      <div className="page-head"><h1>{tr("Profile")}</h1></div>
-      <ProfileForm />
+      <div className="hello" style={{ margin: '8px 0 20px' }}>
+        <div className="avatar" aria-hidden="true">{(s.profile.name?.trim() || 'F')[0].toUpperCase()}</div>
+        <div className="grow"><div className="name">{s.profile.name?.trim() || tr("Profile")}</div><div className="hi">{fmt(s.profile.weightKg, 1)} kg · {tr(s.profile.goal === 'cut' ? 'Lose fat' : s.profile.goal === 'bulk' ? 'Build muscle' : 'Maintain')}</div></div>
+      </div>
+      <Group icon={<Ruler />} title="Body & goals" hint="Height, weight, activity, goal and daily targets"><ProfileForm /></Group>
+      <Group icon={<Database />} title="Your data" hint="Backup, import and delete" solo>
       <div className="card">
         <h2>{tr("Your data")}</h2>
         <div className="grid3" style={{ marginBottom: 12 }}>
@@ -138,9 +143,10 @@ export function Profile() {
         <input ref={file} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
         <button className="btn danger block ghost" style={{ marginTop: 10 }} onClick={async () => (await askConfirm(tr("Delete ALL your data? This cannot be undone."), tr("Delete everything"))) && replaceState(defaultState())}>{tr("Delete all data")}</button>
       </div>
-      <SettingsCard />
-      <LegalCard />
-      <AppInfoCard />
+      </Group>
+      <Group icon={<Palette />} title="Look & feel" hint="Language, theme, motion and sound" solo><SettingsCard /></Group>
+      <Group icon={<ShieldCheck />} title="Privacy & legal" hint="Privacy policy, terms and consent" solo><LegalCard /></Group>
+      <Group icon={<Smartphone />} title="App" hint="Version, updates and bug reports" solo><AppInfoCard /></Group>
     </div>
   );
 }

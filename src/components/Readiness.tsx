@@ -39,7 +39,7 @@ export function ReadinessCard({ onApply, compact }: { onApply?: () => void; comp
   const answered = g?.sleep !== undefined && g?.energy !== undefined && g?.soreness !== undefined;
 
   return (
-    <div className="card" style={{ borderColor: color }}>
+    <div className="card" style={compact ? undefined : { borderColor: color }}>
       <div className="row between">
         <div><div className="tiny muted">{tr("Readiness today")}</div><h2 style={{ margin: '2px 0' }}>{tr(r.title)}</h2></div>
         <div style={{ fontSize: '1.6rem', fontWeight: 800, color }}>{r.score}</div>
@@ -55,8 +55,8 @@ export function ReadinessCard({ onApply, compact }: { onApply?: () => void; comp
         <p className="tiny muted" style={{ marginTop: 8 }}>{tr("🌙 Cycle day")}{' '}{c.day}{trs(c.hormonal ? '' : ` · ${tr(c.label)}`)}. {trs(c.note)}</p>
       )}
       {(!answered || !compact) && (
-        <details open={!answered} style={{ marginTop: 10 }}>
-          <summary className="small" style={{ cursor: 'pointer' }}>{trs(answered ? tr("Edit how you feel") : tr("How do you feel? (3 quick taps)"))}</summary>
+        <details open={!answered && !compact} style={{ marginTop: 10 }}>
+          <summary className="small" style={{ cursor: 'pointer', color: 'var(--accent)', fontWeight: 600 }}>{trs(answered ? tr("Edit how you feel") : tr("How do you feel? (3 quick taps)"))}</summary>
           <div className="stack" style={{ marginTop: 8 }}>
             <Q label={tr("Sleep last night")} value={g?.sleep} opts={LEVELS} onChange={(v) => setToday({ sleep: v })} />
             <Q label={tr("Energy")} value={g?.energy} opts={LEVELS} onChange={(v) => setToday({ energy: v })} />

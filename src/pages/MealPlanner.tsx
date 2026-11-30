@@ -1,3 +1,4 @@
+import { ArrowUpRight, Salad } from 'lucide-react';
 import { trs } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import type { Meal, PlannedDay, PlannedMeal } from '../types';
@@ -64,11 +65,11 @@ export function MealPlanCard({ onBuild }: { onBuild: () => void }) {
   const [loggedSlots, setLogged] = useState<string[]>([]);
   if (!plan) {
     return (
-      <div className="card" style={{ borderColor: 'var(--accent)' }}>
-        <h2 style={{ marginBottom: 4 }}>{tr("Build my meal plan")}</h2>
-        <p className="small muted">{tr("Pick a diet style (balanced, vegetarian, vegan, keto, carnivore, gut reset…) and get a nutrient-dense week that hits your targets and follows your training days.")}</p>
-        <button className="btn primary block" style={{ marginTop: 12 }} onClick={onBuild}>{tr("Design my meal plan")}</button>
-      </div>
+      <button type="button" className="promo" onClick={onBuild}>
+        <span className="promo-ico"><Salad /></span>
+        <span className="grow"><span className="promo-t">{tr("Build my meal plan")}</span><span className="promo-s">{tr("Any diet style, fitted to your targets and training days")}</span></span>
+        <ArrowUpRight className="promo-arrow" />
+      </button>
     );
   }
   const day = plan.days.find((d) => d.weekday === todayWeekday()) ?? plan.days[0];

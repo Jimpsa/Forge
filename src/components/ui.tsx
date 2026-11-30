@@ -129,3 +129,17 @@ export function EmptyState({ kind, title, text, action }: { kind: 'plate' | 'dum
     </div>
   );
 }
+
+/** A calm, collapsible settings section: icon + title + one-line hint; content opens in place. */
+export function Group({ icon, title, hint, solo, children }: { icon: ReactNode; title: string; hint?: string; solo?: boolean; children: ReactNode }) {
+  return (
+    <details className={'group' + (solo ? ' solo' : '')}>
+      <summary>
+        <span className="group-ico">{icon}</span>
+        <span className="grow"><span className="group-t">{tr(title)}</span>{hint && <span className="group-s">{tr(hint)}</span>}</span>
+        <span className="group-chev" aria-hidden="true">›</span>
+      </summary>
+      <div className="group-body">{children}</div>
+    </details>
+  );
+}

@@ -6,9 +6,9 @@ import { mutate, useAppState } from '../lib/storage';
 import { badges, loggingStreak, perfectDay, strengthLevels, weeklyRecap, LEVELS } from '../lib/achievements';
 import { haptic, replay } from '../lib/fx';
 import { IS_NATIVE } from '../lib/app';
-import { fmt } from '../lib/util';
+import { fmt, parseDate } from '../lib/util';
 import { FlameArt, Icon } from './Icon';
-import { tr } from '../i18n';
+import { tr, locale } from '../i18n';
 
 // ---------------- Today's rings ----------------
 
@@ -53,10 +53,10 @@ export function StreakCard() {
         </div>
       </div>
       <div className="week-dots" style={{ marginTop: 12 }}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i}>{trs(d)}</span>)}
+        {st.week.map((d) => <span key={'h' + d.date} style={{ textTransform: 'uppercase', fontWeight: 600 }}>{parseDate(d.date).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '').slice(0, 3)}</span>)}
         {st.week.map((d) => (
           <div key={d.date} className={'wd ' + d.state + (d.today ? ' today' : '')} title={trs(d.state)}>
-            {d.state === 'log' ? <Check size={14} strokeWidth={3} /> : d.state === 'freeze' ? <Snowflake size={14} /> : d.state === 'miss' ? '·' : ''}
+            {d.state === 'log' && !d.today ? <Check size={14} strokeWidth={3} /> : d.state === 'freeze' ? <Snowflake size={14} /> : parseDate(d.date).getDate()}
           </div>
         ))}
       </div>

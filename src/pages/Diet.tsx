@@ -6,7 +6,7 @@ import { MEALS, NUTRIENTS } from '../types';
 import { mutate, useAppState } from '../lib/storage';
 import { dailyTargets, entriesFor, findFood, isTrainingDay, microTargets, scale, sum } from '../lib/nutrition';
 import { addDays, fmt, prettyDate, today, uid } from '../lib/util';
-import { Bar, EmptyState, NumField, Ring, Seg, Sheet } from '../components/ui';
+import { Bar, NumField, Ring, Seg, Sheet } from '../components/ui';
 import { FoodPicker, NutrientTable } from '../components/FoodPicker';
 import { askConfirm } from '../components/confirm';
 import { MealPlanCard, MealPlanner } from './MealPlanner';
@@ -127,9 +127,6 @@ export function Diet() {
 
       {view === 'log' ? (
         <>
-          {entries.length === 0 && (
-            <div className="card"><EmptyState kind="plate" title={tr("No meals logged yet")} text={yesterday.length ? tr("Start with breakfast, or copy the day before in one tap.") : tr("Start with breakfast. Your recent foods are one tap away.")} action={<button className="btn primary" onClick={() => setPicker('breakfast')}>{tr("+ Add breakfast")}</button>} /></div>
-          )}
           {entries.length === 0 && yesterday.length > 0 && (
             <button className="btn block" style={{ marginBottom: 14 }} onClick={copyYesterday}>{tr("Copy")}{' '}{yesterday.length}{' '}{tr("items from the day before")}</button>
           )}
@@ -140,7 +137,7 @@ export function Diet() {
               <div className="card" key={m.key}>
                 <div className="row between">
                   <h2 style={{ margin: 0 }}>{tr(m.label)} <span className="muted small num">{trs(kcal ? tr("{v0} kcal", { v0: fmt(kcal) }) : '')}</span></h2>
-                  <button className="btn sm primary" onClick={() => setPicker(m.key)}>{tr("+ Add")}</button>
+                  <button className="btn sm soft" onClick={() => setPicker(m.key)}>{tr("+ Add")}</button>
                 </div>
                 {list.length > 0 && <div style={{ marginTop: 8 }}>
                   {list.map((e) => (

@@ -1,3 +1,4 @@
+import { ArrowUpRight, Sparkles } from 'lucide-react';
 import { trs } from '../i18n';
 import { useMemo, useState } from 'react';
 import { mutate, useAppState } from '../lib/storage';
@@ -19,11 +20,11 @@ export function ProgramCard({ onBuild }: { onBuild: () => void }) {
   const [view, setView] = useState(false);
   if (!info) {
     return (
-      <div className="card" style={{ borderColor: 'var(--accent)' }}>
-        <h2 style={{ marginBottom: 4 }}>{tr("Build my program")}</h2>
-        <p className="small muted">{tr("Tell the app your goal, how often you can train, your equipment and which muscles to focus on. It designs a complete weekly program using established training principles.")}</p>
-        <button className="btn primary block" style={{ marginTop: 12 }} onClick={onBuild}>{tr("Design my program")}</button>
-      </div>
+      <button type="button" className="promo" onClick={onBuild}>
+        <span className="promo-ico"><Sparkles /></span>
+        <span className="grow"><span className="promo-t">{tr("Build my program")}</span><span className="promo-s">{tr("A weekly plan for your goal, schedule and equipment")}</span></span>
+        <ArrowUpRight className="promo-arrow" />
+      </button>
     );
   }
   const { program, next, week, deload, templates, doneThisWeek } = info;

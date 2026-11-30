@@ -101,8 +101,9 @@ export default function App() {
         <nav>
           <div className="tab-pill" style={{ width: `calc(100% / ${TABS.length})`, transform: `translateX(${tabIndex * 100}%)` }} />
           {TABS.map((t) => (
-            <button key={t.key} className={tab === t.key ? 'on' : ''} aria-current={tab === t.key ? 'page' : undefined} onClick={() => setTab(t.key)}>
-              <span className="ico"><t.Ico /></span>{tr(t.label)}{trs(t.key === 'train' && s.active ? ' •' : '')}
+            <button key={t.key} className={tab === t.key ? 'on' : ''} aria-current={tab === t.key ? 'page' : undefined} onClick={() => setTab(t.key)} title={tr(t.label)}>
+              <span className="ico"><t.Ico /></span><span className="sr-only">{tr(t.label)}</span>
+              {t.key === 'train' && s.active && <span className="dot" aria-hidden="true" />}
             </button>
           ))}
         </nav>
