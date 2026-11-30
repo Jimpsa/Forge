@@ -103,7 +103,7 @@ Näyttöluokat:
 
 ## 9. Hormonit, stressi ja uni
 
-- **[Kohtalainen]** **Estrogeeni ja histamiini vaikuttavat toisiinsa**: estrogeeni voi lisätä histamiinin vapautumista ja histamiini voi kiihdyttää estrogeenin tuotantoa. Jotkut naiset huomaavat enemmän oireita ovulaation aikaan tai ennen kuukautisia. Seuraa kiertoasi Forgessa nähdäksesi oman kaavasi.
+- **[Kohtalainen]** **Estrogeeni ja histamiini vaikuttavat toisiinsa**: estrogeeni voi lisätä histamiinin vapautumista ja histamiini voi kiihdyttää estrogeenin tuotantoa. Jotkut naiset huomaavat enemmän oireita ovulaation aikaan tai ennen kuukautisia. Seuraa kiertoasi Voimossa nähdäksesi oman kaavasi.
 - **[Kohtalainen]** Stressi, huono uni, kova liikunta kuumassa, infektiot ja allergiakausi (siitepöly) voivat lisätä elimistön omaa histamiinia eli täyttää ämpäriä.
 - **[Funktionaalinen]** Metylaatiosta ja HNMT-geenivarianteista puhutaan usein. Niiden testaaminen ei ole kliinisesti validoitua.
 
@@ -112,7 +112,7 @@ Näyttöluokat:
 - **[Kohtalainen]** Histamiini aiheuttaa kutinaa. Osa atooppista ekseemaa sairastavista kertoo pahenemisista runsashistamiinisten ruokien jälkeen, ja tutkimuksissa on löydetty matalampaa DAO-aktiivisuutta osalla ekseemapotilaista. Tämä ei koske kaikkia, joilla on ekseema.
 - Käytännössä: seuraa ihoa päivittäisessä kirjauksessa histamiinikuorman rinnalla. Näin näet, seuraako runsashistamiinisia päiviä pahenemisvaihe juuri sinulla.
 
-## 11. Miten Forge käyttää tätä
+## 11. Miten Voimo käyttää tätä
 
 - Ruoille annetaan histamiiniluokitus (vähän, kohtalaisesti, paljon, vapauttaja, DAO:n estäjä) yleisten listojen perusteella. Listat vaihtelevat, ja tuoreus on tärkeämpää.
 - Histamiinitietoinen tila: ateriasuunnittelija välttää runsashistamiinisia ruokia ja vapauttajia, suoliston nollauksen testeissä runsashistamiiniset ruoat tulevat viimeisinä, ja kirjaukseen sisältyvät histamiinityyppiset oireet.

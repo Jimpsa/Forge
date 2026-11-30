@@ -1,8 +1,8 @@
-# Användarvillkor – Forge
+# Användarvillkor – Voimo
 
 Version 1.0 · Senast uppdaterad 9.11.2026
 
-Dessa villkor gäller appen Forge (Android-appen, webbappen och claude.ai-versionen). Genom att använda Forge godkänner du dem. Om du inte godkänner dem ska du inte använda appen.
+Dessa villkor gäller appen Voimo (Android-appen, webbappen och claude.ai-versionen). Genom att använda Voimo godkänner du dem. Om du inte godkänner dem ska du inte använda appen.
 
 ## 1. Leverantör
 
@@ -11,17 +11,17 @@ Dessa villkor gäller appen Forge (Android-appen, webbappen och claude.ai-versio
 - Adress: [GATUADRESS, POSTNUMMER, ORT, FINLAND]
 - E-post: [KONTAKT-E-POST]
 
-## 2. Vad Forge är (och inte är)
+## 2. Vad Voimo är (och inte är)
 
-Forge hjälper dig att följa mat, träning, kroppsmått och välmående, och ger automatiska förslag, planer och allmän information.
+Voimo hjälper dig att följa mat, träning, kroppsmått och välmående, och ger automatiska förslag, planer och allmän information.
 
-- **Forge är inte medicinsk rådgivning och ingen medicinteknisk produkt.** Appen diagnostiserar, behandlar eller förebygger inga sjukdomar. Läs hälso- och säkerhetsinformationen i appen.
+- **Voimo är inte medicinsk rådgivning och ingen medicinteknisk produkt.** Appen diagnostiserar, behandlar eller förebygger inga sjukdomar. Läs hälso- och säkerhetsinformationen i appen.
 - Näringsvärden, kaloriuppskattningar, träningsförslag och AI-svar är **uppskattningar och allmän vägledning**. De kan vara fel. Använd ditt eget omdöme och rådfråga läkare, dietist eller annan expert vid behov.
 - AI-coachen är ett **AI-system**, inte en människa. Dess svar kan vara felaktiga.
 
-## 3. Vem kan använda Forge
+## 3. Vem kan använda Voimo
 
-Du måste vara minst **16 år**. Om du har en sjukdom, är gravid, har eller har haft en ätstörning eller är osäker på om kostförändringar eller träning är säkra för dig, tala med vårdpersonal innan du använder Forge.
+Du måste vara minst **16 år**. Om du har en sjukdom, är gravid, har eller har haft en ätstörning eller är osäker på om kostförändringar eller träning är säkra för dig, tala med vårdpersonal innan du använder Voimo.
 
 ## 4. Dina uppgifter
 
@@ -33,7 +33,7 @@ Missbruka inte appen: försök inte bryta eller överbelasta den, dekompilera de
 
 ## 6. Testfas
 
-Forge är för närvarande i **testfas (beta)**. Funktioner kan ändras, ha buggar eller tas bort. Appen tillhandahålls kostnadsfritt i befintligt skick under denna fas.
+Voimo är för närvarande i **testfas (beta)**. Funktioner kan ändras, ha buggar eller tas bort. Appen tillhandahålls kostnadsfritt i befintligt skick under denna fas.
 
 ## 7. Betalfunktioner (när de införs)
 
@@ -49,7 +49,7 @@ Appen, dess design och innehåll tillhör leverantören. Livsmedelsdata från Op
 
 ## 10. Att sluta använda appen
 
-Du kan när som helst sluta använda Forge och radera dina uppgifter i appen. Vi kan stänga av åtkomst vid allvarligt missbruk.
+Du kan när som helst sluta använda Voimo och radera dina uppgifter i appen. Vi kan stänga av åtkomst vid allvarligt missbruk.
 
 ## 11. Ändringar av villkoren
 

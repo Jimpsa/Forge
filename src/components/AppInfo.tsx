@@ -1,3 +1,4 @@
+import { VoimoLogo } from './Brand';
 import { trs } from '../i18n';
 import { useState } from 'react';
 import { APP_BUILD, APP_VERSION, IS_NATIVE, PLATFORM, RELEASES_URL } from '../lib/app';
@@ -14,7 +15,8 @@ export function AppInfoCard() {
   return (
     <div className="card">
       <h2>{tr("App")}</h2>
-      <p className="small muted">{tr("Forge")}{' '}{trs(APP_VERSION)}{' '}{tr("· build")}{' '}{APP_BUILD} · {trs(PLATFORM)}</p>
+      <div className="row" style={{ gap: 12, marginBottom: 6 }}><VoimoLogo size={36} /></div>
+      <p className="small muted">{tr("Voimo")}{' '}{trs(APP_VERSION)}{' '}{tr("· build")}{' '}{APP_BUILD} · {trs(PLATFORM)}</p>
       {IS_NATIVE && (
         <div className="row" style={{ marginTop: 10 }}>
           <span className="small grow">{trs(status)}</span>

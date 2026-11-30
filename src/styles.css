@@ -411,3 +411,7 @@ body { background:
 .group.solo .group-body > .card > h2:first-child { display: none; }
 .group-body .card + .card { padding-top: 16px; border-top: 1px solid var(--line); }
 .btn.soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700; }
+/* Brand */
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-tile { display: grid; place-items: center; flex: none; background: linear-gradient(145deg, #ff7a3d, #ffb547); box-shadow: 0 8px 20px -10px rgba(255, 122, 61, .6); }
+.brand-word { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: 1; }

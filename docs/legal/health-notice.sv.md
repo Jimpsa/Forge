@@ -1,8 +1,8 @@
-# Hälso- och säkerhetsinformation – Forge
+# Hälso- och säkerhetsinformation – Voimo
 
 Senast uppdaterad 9.11.2026
 
-**Forge är en allmän hälsoapp, ingen medicinteknisk produkt, och ersätter inte professionell vård.** Kalorimål, träningsförslag, beredskapspoäng, insikter om magen, måltidsplaner, protokoll och AI-svar är uppskattningar och allmän information. De är ingen diagnos eller behandling.
+**Voimo är en allmän hälsoapp, ingen medicinteknisk produkt, och ersätter inte professionell vård.** Kalorimål, träningsförslag, beredskapspoäng, insikter om magen, måltidsplaner, protokoll och AI-svar är uppskattningar och allmän information. De är ingen diagnos eller behandling.
 
 ## Sök vård
 

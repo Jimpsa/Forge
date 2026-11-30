@@ -103,7 +103,7 @@ Evidence labels used below:
 
 ## 9. Hormones, stress and sleep
 
-- **[Moderate]** **Oestrogen and histamine influence each other**: oestrogen can increase histamine release and histamine can stimulate oestrogen production. Some women notice more symptoms around ovulation or before their period. Track your cycle in Forge to see your own pattern.
+- **[Moderate]** **Oestrogen and histamine influence each other**: oestrogen can increase histamine release and histamine can stimulate oestrogen production. Some women notice more symptoms around ovulation or before their period. Track your cycle in Voimo to see your own pattern.
 - **[Moderate]** Stress, poor sleep, intense exercise in heat, infections and allergy season (pollen) can add histamine from your own body, i.e. fill the bucket.
 - **[Functional]** Methylation and HNMT gene variants are often discussed. Testing them is not clinically validated.
 
@@ -112,7 +112,7 @@ Evidence labels used below:
 - **[Moderate]** Histamine drives itch. Some people with atopic eczema report flares after high-histamine foods, and studies have found lower DAO activity in some eczema patients. It doesn’t apply to everyone with eczema.
 - Practical: track skin in the daily check-in alongside the histamine load. That shows whether high-histamine days are followed by flares for you.
 
-## 11. How Forge uses this
+## 11. How Voimo uses this
 
 - Foods get a histamine rating (low, medium, high, liberator, DAO blocker) based on common lists. Lists vary, and freshness matters more.
 - Histamine-aware mode: the meal planner avoids high-histamine foods and liberators, the gut-reset tests put the high-histamine foods last, and the check-in includes histamine-type symptoms.

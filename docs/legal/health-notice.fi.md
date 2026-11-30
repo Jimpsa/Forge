@@ -1,8 +1,8 @@
-# Terveys- ja turvallisuusilmoitus – Forge
+# Terveys- ja turvallisuusilmoitus – Voimo
 
 Päivitetty 9.11.2026
 
-**Forge on yleinen hyvinvointisovellus, ei lääkinnällinen laite, eikä se korvaa ammattilaisen hoitoa.** Kaloritavoitteet, treeniehdotukset, valmiuspisteet, suolistoon liittyvät havainnot, ateriasuunnitelmat, protokollat ja tekoälyn vastaukset ovat arvioita ja yleistä tietoa. Ne eivät ole diagnoosi tai hoito.
+**Voimo on yleinen hyvinvointisovellus, ei lääkinnällinen laite, eikä se korvaa ammattilaisen hoitoa.** Kaloritavoitteet, treeniehdotukset, valmiuspisteet, suolistoon liittyvät havainnot, ateriasuunnitelmat, protokollat ja tekoälyn vastaukset ovat arvioita ja yleistä tietoa. Ne eivät ole diagnoosi tai hoito.
 
 ## Hae lääkärin apua
 

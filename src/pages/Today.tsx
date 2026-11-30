@@ -72,7 +72,7 @@ export function Today({ go }: { go: (t: Tab) => void }) {
     <div>
       <div className="hello">
         <div className="avatar" aria-hidden="true">{(name || 'F')[0].toUpperCase()}</div>
-        <div className="grow"><div className="hi">{tr(greet)}</div><div className="name">{name || 'Forge'}</div></div>
+        <div className="grow"><div className="hi">{tr(greet)}</div><div className="name">{name || 'Voimo'}</div></div>
         <button className="orb" style={{ color: 'var(--muted)' }} onClick={() => go('profile')} aria-label={tr('Profile')}><Gear /></button>
       </div>
       <h1 className="headline">{headline}</h1>

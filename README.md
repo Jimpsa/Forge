@@ -1,4 +1,4 @@
-# Forge — Diet & Training
+# Voimo — Diet & Training
 
 An installable web app (PWA) that combines nutrition tracking and strength/cardio training.
 

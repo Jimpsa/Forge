@@ -103,7 +103,7 @@ Evidensnivåer nedan:
 
 ## 9. Hormoner, stress och sömn
 
-- **[Måttligt]** **Östrogen och histamin påverkar varandra**: östrogen kan öka frisättningen av histamin och histamin kan stimulera östrogenproduktionen. Vissa kvinnor märker mer symtom runt ägglossningen eller före mens. Följ din cykel i Forge för att se ditt eget mönster.
+- **[Måttligt]** **Östrogen och histamin påverkar varandra**: östrogen kan öka frisättningen av histamin och histamin kan stimulera östrogenproduktionen. Vissa kvinnor märker mer symtom runt ägglossningen eller före mens. Följ din cykel i Voimo för att se ditt eget mönster.
 - **[Måttligt]** Stress, dålig sömn, hård träning i värme, infektioner och allergisäsong (pollen) kan öka kroppens eget histamin, dvs. fylla hinken.
 - **[Funktionell]** Metylering och genvarianter i HNMT diskuteras ofta. Att testa dem är inte kliniskt validerat.
 
@@ -112,7 +112,7 @@ Evidensnivåer nedan:
 - **[Måttligt]** Histamin orsakar klåda. Vissa med atopiskt eksem rapporterar skov efter histaminrik mat, och studier har funnit lägre DAO-aktivitet hos en del eksempatienter. Det gäller inte alla med eksem.
 - I praktiken: följ huden i den dagliga incheckningen tillsammans med histaminbelastningen. Då ser du om histaminrika dagar följs av skov just för dig.
 
-## 11. Hur Forge använder detta
+## 11. Hur Voimo använder detta
 
 - Livsmedel får en histaminklassning (låg, måttlig, hög, frisättare, DAO-hämmare) utifrån vanliga listor. Listorna varierar, och färskheten spelar större roll.
 - Histaminmedvetet läge: måltidsplaneraren undviker histaminrik mat och frisättare, tarmåterställningens tester lägger de histaminrika livsmedlen sist, och incheckningen innehåller histaminliknande symtom.

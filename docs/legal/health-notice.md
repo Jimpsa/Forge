@@ -1,8 +1,8 @@
-# Health & safety notice — Forge
+# Health & safety notice — Voimo
 
 Last updated 9 November 2026
 
-**Forge is a general wellness app, not a medical device, and not a substitute for professional care.** Calorie targets, training suggestions, readiness scores, gut-pattern insights, meal plans, protocols and AI answers are estimates and general information. They are not a diagnosis or treatment.
+**Voimo is a general wellness app, not a medical device, and not a substitute for professional care.** Calorie targets, training suggestions, readiness scores, gut-pattern insights, meal plans, protocols and AI answers are estimates and general information. They are not a diagnosis or treatment.
 
 ## Get medical help
 

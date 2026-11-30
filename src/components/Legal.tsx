@@ -1,3 +1,4 @@
+import { VoimoLogo } from './Brand';
 import { trs } from '../i18n';
 import { useState } from 'react';
 import { mutate, useAppState, replaceState, defaultState } from '../lib/storage';
@@ -45,22 +46,23 @@ export function ConsentScreen() {
   return (
     <div className="app">
       <div className="row" style={{ justifyContent: 'flex-end', gap: 6, marginTop: 8 }}>{[{ k: 'auto', l: '🌐' }, ...LANGS.map((x) => ({ k: x.key, l: x.label }))].map((x) => <button key={x.k} type="button" className={'btn sm' + ((s.settings?.lang ?? 'auto') === x.k ? ' primary' : '')} onClick={() => mutate((st) => { st.settings = { ...settingsOf(st), lang: x.k as Settings['lang'] }; })}>{trs(x.l)}</button>)}</div>
-      <div className="page-head"><div><h1>{trs(updated ? tr("We updated our terms") : tr("Welcome to Forge"))}</h1><p className="muted small">{trs(updated ? tr("Please review and confirm to keep using the app.") : tr("Before you start, a few things we need your OK for."))}</p></div></div>
+      <div style={{ margin: '18px 0 4px' }}><VoimoLogo size={46} /></div>
+      <div className="page-head"><div><h1>{trs(updated ? tr("We updated our terms") : tr("Welcome to Voimo"))}</h1><p className="muted small">{trs(updated ? tr("Please review and confirm to keep using the app.") : tr("Before you start, a few things we need your OK for."))}</p></div></div>
       <div className="card">
-        <p className="small">{tr("Forge tracks food, training, weight and wellbeing (including gut symptoms and, if you choose, your menstrual cycle). Under EU law this is")}{' '}<strong>{tr("health data")}</strong>{tr(", so we need your explicit consent to process it.")}</p>
+        <p className="small">{tr("Voimo tracks food, training, weight and wellbeing (including gut symptoms and, if you choose, your menstrual cycle). Under EU law this is")}{' '}<strong>{tr("health data")}</strong>{tr(", so we need your explicit consent to process it.")}</p>
         <p className="small" style={{ marginTop: 8 }}>{tr("Today your data is stored")}{' '}<strong>{tr("only on this device")}</strong>{' '}{tr("(or in your Claude account if you use the claude.ai version). No ads, no tracking, never sold.")}</p>
         <div style={{ marginTop: 10 }}>
           <Check id="c-age" checked={age} onChange={setAge}>{tr("I am 16 years or older.")}</Check>
           <Check id="c-terms" checked={terms} onChange={setTerms}>{tr("I accept the")}{' '}{link('terms', 'Terms of use')}{' '}{tr("and have read the")}{' '}{link('privacy', 'Privacy policy')}{' '}{tr("and")}{' '}{link('health', 'Health & safety notice')}.</Check>
-          <Check id="c-health" checked={health} onChange={setHealth}>{tr("I explicitly consent to Forge processing my health data (food, body, training, wellbeing, gut and cycle data) to provide the app’s features. I can withdraw this consent at any time in Profile.")}</Check>
+          <Check id="c-health" checked={health} onChange={setHealth}>{tr("I explicitly consent to Voimo processing my health data (food, body, training, wellbeing, gut and cycle data) to provide the app’s features. I can withdraw this consent at any time in Profile.")}</Check>
         </div>
         <button className="btn primary block" style={{ marginTop: 10 }} disabled={!(age && terms && health)} onClick={accept}>{tr("Agree and continue")}</button>
         <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => setDeclined(true)}>{tr("I don’t agree")}</button>
         {declined && (
           <div className="card flat small" style={{ marginTop: 10, borderColor: 'var(--warn)' }}>
-            {tr("Forge can’t work without processing health data, so the app can’t be used without this consent.")}
+            {tr("Voimo can’t work without processing health data, so the app can’t be used without this consent.")}
             {hasData && <>{' '}{tr("You can delete everything stored in the app:")}
-              <button className="btn sm danger" style={{ marginTop: 8, display: 'block' }} onClick={async () => { if (await askConfirm(tr("Delete ALL data stored in Forge on this device? This cannot be undone."), tr("Delete everything"))) replaceState(defaultState()); }}>{tr("Delete all my data")}</button></>}
+              <button className="btn sm danger" style={{ marginTop: 8, display: 'block' }} onClick={async () => { if (await askConfirm(tr("Delete ALL data stored in Voimo on this device? This cannot be undone."), tr("Delete everything"))) replaceState(defaultState()); }}>{tr("Delete all my data")}</button></>}
           </div>
         )}
       </div>

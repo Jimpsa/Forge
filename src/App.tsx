@@ -1,3 +1,4 @@
+import { VoimoLogo } from './components/Brand';
 import { trs } from './i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { Dumbbell, House, MessageCircle, TrendingUp, User, Utensils, type LucideIcon } from 'lucide-react';
@@ -78,7 +79,8 @@ export default function App() {
   if (!s.onboarded) {
     return (
       <div className="app">
-        <div className="page-head"><div><h1>{tr("Welcome to Forge")}</h1><p className="muted small">{tr("Diet and training in one place. Set up your profile to get personal calorie and macro targets.")}</p></div></div>
+        <div style={{ margin: '18px 0 4px' }}><VoimoLogo size={46} /></div>
+        <div className="page-head"><div><h1>{tr("Welcome to Voimo")}</h1><p className="muted small">{tr("Diet and training in one place. Set up your profile to get personal calorie and macro targets.")}</p></div></div>
         <ProfileForm onboarding />
         <ConfirmHost />
       </div>

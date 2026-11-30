@@ -182,7 +182,7 @@ function AskCoach({ draft, setDraft }: { draft: string; setDraft: (s: string) =>
     return (
       <div className="card">
         <h2>{tr("AI coach")}</h2>
-        <p className="small">{tr("The AI coach runs on Claude and is available when you open Forge on claude.ai (it uses your own Claude account — nothing extra to pay or set up).")}</p>
+        <p className="small">{tr("The AI coach runs on Claude and is available when you open Voimo on claude.ai (it uses your own Claude account — nothing extra to pay or set up).")}</p>
         <p className="small muted" style={{ marginTop: 8 }}>{trs(err || tr("In a self-hosted version this would connect to the Claude API through your own server."))}</p>
       </div>
     );

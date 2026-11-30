@@ -1,8 +1,8 @@
-# Tietosuojaseloste – Forge
+# Tietosuojaseloste – Voimo
 
 Versio 1.0 · Päivitetty 9.11.2026
 
-Tässä selosteessa kerrotaan, mitä henkilötietoja Forge-sovellus käsittelee, miksi, ja mitä oikeuksia sinulla on. Seloste noudattaa EU:n yleistä tietosuoja-asetusta (GDPR, 2016/679) ja Suomen tietosuojalakia (1050/2018).
+Tässä selosteessa kerrotaan, mitä henkilötietoja Voimo-sovellus käsittelee, miksi, ja mitä oikeuksia sinulla on. Seloste noudattaa EU:n yleistä tietosuoja-asetusta (GDPR, 2016/679) ja Suomen tietosuojalakia (1050/2018).
 
 ## 1. Rekisterinpitäjä
 
@@ -11,16 +11,16 @@ Tässä selosteessa kerrotaan, mitä henkilötietoja Forge-sovellus käsittelee,
 - Osoite: [KATUOSOITE, POSTINUMERO, KAUPUNKI, SUOMI]
 - Sähköposti tietosuoja-asioissa: [TIETOSUOJAYHTEYSHENKILÖN SÄHKÖPOSTI]
 
-Forgella ei ole nimettyä tietosuojavastaavaa, koska laki ei sitä edellytä. Ota tietosuojakysymyksissä yhteyttä suoraan rekisterinpitäjään.
+Voimolla ei ole nimettyä tietosuojavastaavaa, koska laki ei sitä edellytä. Ota tietosuojakysymyksissä yhteyttä suoraan rekisterinpitäjään.
 
-## 2. Mikä Forge on
+## 2. Mikä Voimo on
 
-Forge on kunto- ja ravintosovellus ruoan, treenin, kehon mittojen, hyvinvoinnin ja suoliston terveyden seurantaan. Se antaa ehdotuksia kirjaamiesi tietojen perusteella. Se on yleinen hyvinvointityökalu. Se ei ole lääkinnällinen laite eikä se diagnosoi tai hoida mitään sairautta.
+Voimo on kunto- ja ravintosovellus ruoan, treenin, kehon mittojen, hyvinvoinnin ja suoliston terveyden seurantaan. Se antaa ehdotuksia kirjaamiesi tietojen perusteella. Se on yleinen hyvinvointityökalu. Se ei ole lääkinnällinen laite eikä se diagnosoi tai hoida mitään sairautta.
 
 ## 3. Missä tietosi säilytetään nyt
 
 - **Android-sovellus ja verkkosovellus:** kaikki kirjaamasi tiedot tallennetaan **vain omalle laitteellesi** (puhelimen tai selaimen sovellusmuistiin). Niitä ei lähetetä meille. Sovelluksen poistaminen tai selaimen tietojen tyhjentäminen poistaa ne, joten ota kopio kohdasta Profiili → Vie varmuuskopio.
-- **claude.ai-versio:** jos käytät Forgea claude.ai:ssa, Anthropic tallentaa tietosi yksityisesti Claude-tilillesi Anthropicin ehtojen ja tietosuojakäytännön mukaisesti. Vain sinä näet ne.
+- **claude.ai-versio:** jos käytät Voimoa claude.ai:ssa, Anthropic tallentaa tietosi yksityisesti Claude-tilillesi Anthropicin ehtojen ja tietosuojakäytännön mukaisesti. Vain sinä näet ne.
 - **Käyttäjätilit ja pilvisynkronointi** ovat suunnitteilla. Ennen niiden käyttöönottoa päivitämme tämän selosteen, kerromme siitä sovelluksessa ja pyydämme suostumuksesi uudelleen tarvittaessa.
 
 ## 4. Mitä tietoja käsitellään
@@ -44,7 +44,7 @@ Suostumuksen peruminen ei vaikuta sitä ennen tapahtuneeseen käsittelyyn. Ilman
 
 ## 6. Automaattiset ehdotukset
 
-Forge laskee tavoitteet, treeniehdotukset, valmiuspisteet ja ruokailuun liittyvät toistuvuudet automaattisesti tiedoistasi. Ne ovat vain ehdotuksia, eivät koskaan päätöksiä, joilla olisi sinuun kohdistuvia oikeusvaikutuksia tai vastaavia merkittäviä vaikutuksia (GDPR 22 art.). Sinä päätät, mitä teet niillä.
+Voimo laskee tavoitteet, treeniehdotukset, valmiuspisteet ja ruokailuun liittyvät toistuvuudet automaattisesti tiedoistasi. Ne ovat vain ehdotuksia, eivät koskaan päätöksiä, joilla olisi sinuun kohdistuvia oikeusvaikutuksia tai vastaavia merkittäviä vaikutuksia (GDPR 22 art.). Sinä päätät, mitä teet niillä.
 
 ## 7. Palvelut, joille tietoja välitetään
 
@@ -81,7 +81,7 @@ Sinulla on myös oikeus tehdä valitus Suomen valvontaviranomaiselle:
 
 ## 10. Ikäraja
 
-Forge on tarkoitettu **vähintään 16-vuotiaille**. Sovellus käsittelee ruokavaliota, painoa ja terveyttä, joten emme tarjoa sitä nuoremmille lapsille.
+Voimo on tarkoitettu **vähintään 16-vuotiaille**. Sovellus käsittelee ruokavaliota, painoa ja terveyttä, joten emme tarjoa sitä nuoremmille lapsille.
 
 ## 11. Tietoturva
 

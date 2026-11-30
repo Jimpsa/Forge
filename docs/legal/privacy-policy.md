@@ -1,8 +1,8 @@
-# Privacy Policy — Forge
+# Privacy Policy — Voimo
 
 Version 1.0 · Last updated 9 November 2026
 
-This policy explains what personal data the Forge app processes, why, and what rights you have. It follows the EU General Data Protection Regulation (GDPR, 2016/679) and the Finnish Data Protection Act (1050/2018).
+This policy explains what personal data the Voimo app processes, why, and what rights you have. It follows the EU General Data Protection Regulation (GDPR, 2016/679) and the Finnish Data Protection Act (1050/2018).
 
 ## 1. Who is responsible (data controller)
 
@@ -11,16 +11,16 @@ This policy explains what personal data the Forge app processes, why, and what r
 - Address: [STREET ADDRESS, POSTCODE, CITY, FINLAND]
 - Email for privacy matters: [PRIVACY CONTACT EMAIL]
 
-Forge does not have a designated data protection officer, because it is not legally required. Contact the controller directly with any privacy question.
+Voimo does not have a designated data protection officer, because it is not legally required. Contact the controller directly with any privacy question.
 
-## 2. What Forge is
+## 2. What Voimo is
 
-Forge is a fitness and nutrition app for tracking food, training, body measurements, wellbeing and gut health, with suggestions based on what you log. It is a general wellness tool. It is not a medical device and does not diagnose or treat any condition.
+Voimo is a fitness and nutrition app for tracking food, training, body measurements, wellbeing and gut health, with suggestions based on what you log. It is a general wellness tool. It is not a medical device and does not diagnose or treat any condition.
 
 ## 3. Where your data is stored today
 
 - **Android app and web app:** everything you log is stored **only on your own device** (app storage on your phone or browser). It is not sent to us. Uninstalling the app or clearing browser data deletes it, so use Profile → Export backup to keep a copy.
-- **claude.ai version:** if you use Forge inside claude.ai, your data is saved privately in your Claude account by Anthropic, under Anthropic’s terms and privacy policy. Only you can see it.
+- **claude.ai version:** if you use Voimo inside claude.ai, your data is saved privately in your Claude account by Anthropic, under Anthropic’s terms and privacy policy. Only you can see it.
 - **Accounts and cloud sync** are planned. Before they launch we will update this policy, tell you in the app and ask for your consent again where needed.
 
 ## 4. What data is processed
@@ -44,7 +44,7 @@ Withdrawing consent does not affect processing that happened before. Without con
 
 ## 6. Automated suggestions
 
-Forge calculates targets, training suggestions, readiness scores and food patterns automatically from your data. These are suggestions only, never decisions with legal or similarly significant effects on you (GDPR Art. 22). You decide what to do with them.
+Voimo calculates targets, training suggestions, readiness scores and food patterns automatically from your data. These are suggestions only, never decisions with legal or similarly significant effects on you (GDPR Art. 22). You decide what to do with them.
 
 ## 7. Services that receive data
 
@@ -81,7 +81,7 @@ You also have the right to lodge a complaint with the Finnish supervisory author
 
 ## 10. Age limit
 
-Forge is intended for people aged **16 and over**. It deals with diet, body weight and health, so we do not offer it to younger children.
+Voimo is intended for people aged **16 and over**. It deals with diet, body weight and health, so we do not offer it to younger children.
 
 ## 11. Security
 

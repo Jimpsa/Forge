@@ -83,11 +83,11 @@ export function RecapCard({ dismissible }: { dismissible?: boolean }) {
   if (!r.hasData) return null;
   if (dismissible && s.celebrated?.recapSeen === r.weekStart) return null;
   const showTrend = r.trend !== undefined && s.profile.goal !== 'maintain';
-  const text = [tr('My Forge week ({v0})', { v0: tr(r.label) }), tr('💪 {v0} workouts · {v1} t lifted', { v0: r.workouts, v1: fmt(r.tonnes, 1) }), r.prs ? tr(r.prs > 1 ? '🏆 {v0} new PRs' : '🏆 {v0} new PR', { v0: r.prs }) : '', r.bestLift ? tr('Best lift: {v0} {v1}', { v0: trs(r.bestLift.name), v1: r.bestLift.text }) : '', tr('📒 {v0}/7 days logged', { v0: r.daysLogged })].filter(Boolean).join('\n');
+  const text = [tr('My Voimo week ({v0})', { v0: tr(r.label) }), tr('💪 {v0} workouts · {v1} t lifted', { v0: r.workouts, v1: fmt(r.tonnes, 1) }), r.prs ? tr(r.prs > 1 ? '🏆 {v0} new PRs' : '🏆 {v0} new PR', { v0: r.prs }) : '', r.bestLift ? tr('Best lift: {v0} {v1}', { v0: trs(r.bestLift.name), v1: r.bestLift.text }) : '', tr('📒 {v0}/7 days logged', { v0: r.daysLogged })].filter(Boolean).join('\n');
   return (
     <div className="card" style={{ padding: 12 }}>
       <div className="recap">
-        <div className="row between"><strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem' }}>{tr("Your week ·")}{' '}{tr(r.label)}</strong><span className="tiny" style={{ fontWeight: 800, letterSpacing: '.08em' }}>{tr("FORGE")}</span></div>
+        <div className="row between"><strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.1rem' }}>{tr("Your week ·")}{' '}{tr(r.label)}</strong><span className="tiny" style={{ fontWeight: 800, letterSpacing: '.08em' }}>{tr("VOIMO")}</span></div>
         <div className="grid3">
           <div><div className="v num">{r.workouts}</div><div className="l">{tr("workouts")}</div></div>
           <div><div className="v num">{fmt(r.tonnes, 1)} t</div><div className="l">{tr("lifted")}</div></div>
@@ -99,7 +99,7 @@ export function RecapCard({ dismissible }: { dismissible?: boolean }) {
         {r.bestLift && <div className="tiny" style={{ fontWeight: 700 }}>{tr("Best lift:")}{' '}{trs(r.bestLift.name)} {trs(r.bestLift.text)}</div>}
       </div>
       <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn grow" onClick={async () => { const res = await shareText('My Forge week', text); setMsg(res === 'copied' ? 'Copied — paste it anywhere' : res === 'shared' ? 'Shared!' : ''); }}>{tr("Share with friends")}</button>
+        <button className="btn grow" onClick={async () => { const res = await shareText('My Voimo week', text); setMsg(res === 'copied' ? 'Copied — paste it anywhere' : res === 'shared' ? 'Shared!' : ''); }}>{tr("Share with friends")}</button>
         {dismissible && <button className="btn ghost" onClick={() => mutate((st) => { st.celebrated = { ...st.celebrated, recapSeen: r.weekStart }; })}>{tr("Hide")}</button>}
       </div>
       {msg && <p className="tiny muted" style={{ marginTop: 6 }}>{trs(msg)}</p>}

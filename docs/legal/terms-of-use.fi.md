@@ -1,8 +1,8 @@
-# Käyttöehdot – Forge
+# Käyttöehdot – Voimo
 
 Versio 1.0 · Päivitetty 9.11.2026
 
-Näitä ehtoja sovelletaan Forge-sovellukseen (Android-sovellus, verkkosovellus ja claude.ai-versio). Käyttämällä Forgea hyväksyt ne. Jos et hyväksy ehtoja, älä käytä sovellusta.
+Näitä ehtoja sovelletaan Voimo-sovellukseen (Android-sovellus, verkkosovellus ja claude.ai-versio). Käyttämällä Voimoa hyväksyt ne. Jos et hyväksy ehtoja, älä käytä sovellusta.
 
 ## 1. Palveluntarjoaja
 
@@ -11,17 +11,17 @@ Näitä ehtoja sovelletaan Forge-sovellukseen (Android-sovellus, verkkosovellus 
 - Osoite: [KATUOSOITE, POSTINUMERO, KAUPUNKI, SUOMI]
 - Sähköposti: [YHTEYSSÄHKÖPOSTI]
 
-## 2. Mitä Forge on (ja mitä ei)
+## 2. Mitä Voimo on (ja mitä ei)
 
-Forge auttaa seuraamaan ruokaa, treeniä, kehon mittoja ja hyvinvointia, ja antaa automaattisia ehdotuksia, suunnitelmia ja yleistä tietoa.
+Voimo auttaa seuraamaan ruokaa, treeniä, kehon mittoja ja hyvinvointia, ja antaa automaattisia ehdotuksia, suunnitelmia ja yleistä tietoa.
 
-- **Forge ei ole lääketieteellistä neuvontaa eikä lääkinnällinen laite.** Se ei diagnosoi, hoida tai ehkäise mitään sairautta. Lue sovelluksen terveys- ja turvallisuusilmoitus.
+- **Voimo ei ole lääketieteellistä neuvontaa eikä lääkinnällinen laite.** Se ei diagnosoi, hoida tai ehkäise mitään sairautta. Lue sovelluksen terveys- ja turvallisuusilmoitus.
 - Ravintoarvot, kaloriarviot, treeniehdotukset ja tekoälyn vastaukset ovat **arvioita ja yleistä ohjausta**. Ne voivat olla virheellisiä. Käytä omaa harkintaasi ja kysy tarvittaessa lääkäriltä, ravitsemusterapeutilta tai muulta ammattilaiselta.
 - Tekoälyvalmentaja on **tekoälyjärjestelmä**, ei ihminen. Sen vastaukset voivat olla epätarkkoja.
 
-## 3. Kuka voi käyttää Forgea
+## 3. Kuka voi käyttää Voimoa
 
-Sinun on oltava vähintään **16-vuotias**. Jos sinulla on jokin sairaus, olet raskaana, sinulla on tai on ollut syömishäiriö tai et ole varma, ovatko ruokavaliomuutokset tai liikunta sinulle turvallisia, keskustele terveydenhuollon ammattilaisen kanssa ennen Forgen käyttöä.
+Sinun on oltava vähintään **16-vuotias**. Jos sinulla on jokin sairaus, olet raskaana, sinulla on tai on ollut syömishäiriö tai et ole varma, ovatko ruokavaliomuutokset tai liikunta sinulle turvallisia, keskustele terveydenhuollon ammattilaisen kanssa ennen Voimon käyttöä.
 
 ## 4. Tietosi
 
@@ -33,7 +33,7 @@ Henkilötietojen käsittely kuvataan **tietosuojaselosteessa**. Kirjaamasi tiedo
 
 ## 6. Testivaihe
 
-Forge on tällä hetkellä **testivaiheessa (beta)**. Ominaisuudet voivat muuttua, niissä voi olla vikoja tai ne voidaan poistaa. Sovellus tarjotaan tämän vaiheen aikana maksutta sellaisenaan.
+Voimo on tällä hetkellä **testivaiheessa (beta)**. Ominaisuudet voivat muuttua, niissä voi olla vikoja tai ne voidaan poistaa. Sovellus tarjotaan tämän vaiheen aikana maksutta sellaisenaan.
 
 ## 7. Maksulliset ominaisuudet (kun ne otetaan käyttöön)
 
@@ -49,7 +49,7 @@ Sovellus, sen ulkoasu ja sisältö kuuluvat palveluntarjoajalle. Open Food Facts
 
 ## 10. Käytön lopettaminen
 
-Voit lopettaa Forgen käytön milloin tahansa ja poistaa tietosi sovelluksessa. Voimme keskeyttää pääsyn vakavan väärinkäytön vuoksi.
+Voit lopettaa Voimon käytön milloin tahansa ja poistaa tietosi sovelluksessa. Voimme keskeyttää pääsyn vakavan väärinkäytön vuoksi.
 
 ## 11. Ehtojen muutokset
 

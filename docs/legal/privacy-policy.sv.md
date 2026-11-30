@@ -1,8 +1,8 @@
-# Integritetspolicy – Forge
+# Integritetspolicy – Voimo
 
 Version 1.0 · Senast uppdaterad 9.11.2026
 
-Den här policyn förklarar vilka personuppgifter appen Forge behandlar, varför och vilka rättigheter du har. Den följer EU:s allmänna dataskyddsförordning (GDPR, 2016/679) och Finlands dataskyddslag (1050/2018).
+Den här policyn förklarar vilka personuppgifter appen Voimo behandlar, varför och vilka rättigheter du har. Den följer EU:s allmänna dataskyddsförordning (GDPR, 2016/679) och Finlands dataskyddslag (1050/2018).
 
 ## 1. Personuppgiftsansvarig
 
@@ -11,16 +11,16 @@ Den här policyn förklarar vilka personuppgifter appen Forge behandlar, varför
 - Adress: [GATUADRESS, POSTNUMMER, ORT, FINLAND]
 - E-post för integritetsfrågor: [E-POST FÖR INTEGRITETSFRÅGOR]
 
-Forge har inget utsett dataskyddsombud, eftersom det inte krävs enligt lag. Kontakta den personuppgiftsansvarige direkt med frågor om integritet.
+Voimo har inget utsett dataskyddsombud, eftersom det inte krävs enligt lag. Kontakta den personuppgiftsansvarige direkt med frågor om integritet.
 
-## 2. Vad Forge är
+## 2. Vad Voimo är
 
-Forge är en tränings- och kostapp för att följa mat, träning, kroppsmått, välmående och tarmhälsa, med förslag baserade på det du loggar. Det är ett allmänt hälsoverktyg. Det är ingen medicinteknisk produkt och ställer inga diagnoser eller behandlar några sjukdomar.
+Voimo är en tränings- och kostapp för att följa mat, träning, kroppsmått, välmående och tarmhälsa, med förslag baserade på det du loggar. Det är ett allmänt hälsoverktyg. Det är ingen medicinteknisk produkt och ställer inga diagnoser eller behandlar några sjukdomar.
 
 ## 3. Var dina uppgifter lagras i dag
 
 - **Android-appen och webbappen:** allt du loggar lagras **endast på din egen enhet** (appens lagring i telefonen eller webbläsaren). Det skickas inte till oss. Om du avinstallerar appen eller rensar webbläsardata raderas det, så använd Profil → Exportera säkerhetskopia för att spara en kopia.
-- **claude.ai-versionen:** om du använder Forge i claude.ai sparas dina uppgifter privat i ditt Claude-konto hos Anthropic, enligt Anthropics villkor och integritetspolicy. Bara du kan se dem.
+- **claude.ai-versionen:** om du använder Voimo i claude.ai sparas dina uppgifter privat i ditt Claude-konto hos Anthropic, enligt Anthropics villkor och integritetspolicy. Bara du kan se dem.
 - **Konton och molnsynkronisering** planeras. Innan de lanseras uppdaterar vi den här policyn, informerar dig i appen och ber om ditt samtycke på nytt när det behövs.
 
 ## 4. Vilka uppgifter som behandlas
@@ -44,7 +44,7 @@ Att återkalla samtycket påverkar inte behandling som skett tidigare. Utan samt
 
 ## 6. Automatiska förslag
 
-Forge beräknar mål, träningsförslag, beredskapspoäng och mönster i maten automatiskt utifrån dina uppgifter. De är bara förslag, aldrig beslut med rättsliga eller liknande betydande följder för dig (GDPR art. 22). Du bestämmer själv vad du gör med dem.
+Voimo beräknar mål, träningsförslag, beredskapspoäng och mönster i maten automatiskt utifrån dina uppgifter. De är bara förslag, aldrig beslut med rättsliga eller liknande betydande följder för dig (GDPR art. 22). Du bestämmer själv vad du gör med dem.
 
 ## 7. Tjänster som tar emot uppgifter
 
@@ -81,7 +81,7 @@ Du har också rätt att lämna in klagomål till den finska tillsynsmyndigheten:
 
 ## 10. Åldersgräns
 
-Forge är avsedd för personer som är **16 år eller äldre**. Appen handlar om kost, kroppsvikt och hälsa, så vi erbjuder den inte till yngre barn.
+Voimo är avsedd för personer som är **16 år eller äldre**. Appen handlar om kost, kroppsvikt och hälsa, så vi erbjuder den inte till yngre barn.
 
 ## 11. Säkerhet
 

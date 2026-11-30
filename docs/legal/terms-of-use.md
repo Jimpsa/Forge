@@ -1,8 +1,8 @@
-# Terms of Use — Forge
+# Terms of Use — Voimo
 
 Version 1.0 · Last updated 9 November 2026
 
-These terms apply to the Forge app (Android app, web app and the claude.ai version). By using Forge you agree to them. If you don’t agree, don’t use the app.
+These terms apply to the Voimo app (Android app, web app and the claude.ai version). By using Voimo you agree to them. If you don’t agree, don’t use the app.
 
 ## 1. Provider
 
@@ -11,17 +11,17 @@ These terms apply to the Forge app (Android app, web app and the claude.ai versi
 - Address: [STREET ADDRESS, POSTCODE, CITY, FINLAND]
 - Email: [CONTACT EMAIL]
 
-## 2. What Forge is (and isn’t)
+## 2. What Voimo is (and isn’t)
 
-Forge helps you track food, training, body measurements and wellbeing, and gives automated suggestions, plans and general information.
+Voimo helps you track food, training, body measurements and wellbeing, and gives automated suggestions, plans and general information.
 
-- **Forge is not medical advice and not a medical device.** It does not diagnose, treat or prevent any disease. Read the Health & safety notice in the app.
+- **Voimo is not medical advice and not a medical device.** It does not diagnose, treat or prevent any disease. Read the Health & safety notice in the app.
 - Nutrition values, calorie estimates, training suggestions and AI answers are **estimates and general guidance**. They can be wrong. Use your own judgement and consult a doctor, dietitian or other professional where appropriate.
 - The AI coach is an **AI system**, not a person. Its answers can be inaccurate.
 
-## 3. Who can use Forge
+## 3. Who can use Voimo
 
-You must be at least **16 years old**. If you have a medical condition, are pregnant, have or have had an eating disorder, or are unsure whether diet changes or exercise are safe for you, talk to a healthcare professional before using Forge.
+You must be at least **16 years old**. If you have a medical condition, are pregnant, have or have had an eating disorder, or are unsure whether diet changes or exercise are safe for you, talk to a healthcare professional before using Voimo.
 
 ## 4. Your data
 
@@ -33,7 +33,7 @@ Don’t misuse the app: no attempts to break, overload, reverse-engineer for har
 
 ## 6. Testing phase
 
-Forge is currently in **testing (beta)**. Features may change, have bugs or be removed. The app is provided free of charge “as is” during this phase.
+Voimo is currently in **testing (beta)**. Features may change, have bugs or be removed. The app is provided free of charge “as is” during this phase.
 
 ## 7. Paid features (when introduced)
 
@@ -49,7 +49,7 @@ The app, its design and its content belong to the provider. Food data from Open 
 
 ## 10. Ending use
 
-You can stop using Forge at any time and delete your data in the app. We may suspend access in case of serious misuse.
+You can stop using Voimo at any time and delete your data in the app. We may suspend access in case of serious misuse.
 
 ## 11. Changes to these terms
 

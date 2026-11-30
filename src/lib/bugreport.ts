@@ -21,7 +21,7 @@ export function buildReport(description: string) {
     description.trim() || '(no description)',
     '',
     `**Details**`,
-    `- App: Forge ${APP_VERSION} (build ${APP_BUILD}) on ${PLATFORM}`,
+    `- App: Voimo ${APP_VERSION} (build ${APP_BUILD}) on ${PLATFORM}`,
     `- Screen: ${screen}`,
     `- Device: ${navigator.userAgent}`,
     `- Screen size: ${window.innerWidth}×${window.innerHeight}`,

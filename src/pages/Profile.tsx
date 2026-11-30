@@ -115,7 +115,7 @@ export function Profile() {
       const data = JSON.parse(await f.text());
       if (data.version !== 1 || !data.profile) throw new Error('bad file');
       if (await askConfirm(tr("Replace all current data with this backup?"), tr("Replace"))) replaceState(data);
-    } catch { notify(tr("That file is not a valid Forge backup.")); }
+    } catch { notify(tr("That file is not a valid Voimo backup.")); }
   };
   return (
     <div>
