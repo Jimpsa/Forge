@@ -137,7 +137,7 @@ function ActiveWorkoutView({ onSaved }: { onSaved: (s: Summary) => void }) {
   return (
     <div>
       <div className="page-head">
-        <input value={a.name} onChange={(e) => upd((w) => { w.name = e.target.value; })} style={{ fontSize: '1.2rem', fontWeight: 700, maxWidth: 260 }} />
+        <input value={trs(a.name)} onChange={(e) => upd((w) => { w.name = e.target.value; })} style={{ fontSize: '1.2rem', fontWeight: 700, maxWidth: 260 }} />
         <span className="num muted">{Math.floor(elapsed / 60)}:{trs(String(elapsed % 60).padStart(2, '0'))}</span>
       </div>
 
