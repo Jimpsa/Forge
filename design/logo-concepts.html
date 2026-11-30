@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Logo concepts</title>
+<style>
+body{margin:0;min-width:1180px;box-sizing:border-box;background:#121014;color:#f4ece8;font-family:Figtree,system-ui,sans-serif;padding:40px}
+h1{font-size:30px;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:#a39590;margin:0 0 28px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.c{background:#1c181b;border:1px solid #2c2529;border-radius:28px;padding:22px}
+.c h2{margin:0;font-size:19px}.c p{margin:4px 0 16px;color:#a39590;font-size:13px;line-height:1.4;min-height:36px}
+.row{display:flex;align-items:flex-end;gap:12px}
+.icon{width:108px;height:108px;border-radius:27px;display:grid;place-items:center;flex:none}
+.ember{background:linear-gradient(145deg,#ff7a3d,#ffb547)}
+.dark{background:#1a1418;border:1px solid #3a3036}
+.light{background:#f6f2ef}
+.green{background:linear-gradient(145deg,#4fd88a,#b8f5a6)}
+.sm{width:48px;height:48px;border-radius:13px}.xs{width:28px;height:28px;border-radius:8px}
+.icon svg{width:62%;height:62%}.sm svg,.xs svg{width:66%;height:66%}
+.lab{font-size:11px;color:#8b7f7b;margin-top:6px;text-align:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,122,61,.15);color:#ff7a3d;margin-bottom:8px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffb547"/></linearGradient>
+<linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fbf6e"/><stop offset="1" stop-color="#8fe3a6"/></linearGradient>
+<!-- 1 open ring -->
+<symbol id="ring" viewBox="0 0 100 100"><path d="M50 14a36 36 0 1 1-33.8 23.6" fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><circle cx="24" cy="22" r="8.5" fill="currentColor"/></symbol>
+<!-- 2 soft ember -->
+<symbol id="ember" viewBox="0 0 100 100"><path d="M50 8c4 16 26 28 26 52a26 26 0 0 1-52 0c0-14 8-22 13-28 1 8 4 13 9 15-1-15 2-28 4-39z" fill="currentColor"/><path d="M50 52c3 7 12 11 12 21a12 12 0 0 1-24 0c0-6 4-9 6-12 1 3 3 5 5 5 0-6 0-10 1-14z" fill="var(--in)"/></symbol>
+<!-- 3 dawn -->
+<symbol id="dawn" viewBox="0 0 100 100"><path d="M24 66a26 26 0 0 1 52 0z" fill="currentColor"/><rect x="12" y="72" width="76" height="9" rx="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="7" stroke-linecap="round"><path d="M50 14v10"/><path d="M22 27l7 7"/><path d="M78 27l-7 7"/><path d="M10 52h8" opacity=".0"/></g></symbol>
+<!-- 4 inner core -->
+<symbol id="coremark" viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="10"/><circle cx="50" cy="50" r="16" fill="currentColor"/></symbol>
+<!-- 5 sprout -->
+<symbol id="sprout" viewBox="0 0 100 100"><path d="M50 90V52" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M50 54C50 32 34 20 14 22c0 20 14 32 36 32z" fill="currentColor"/><path d="M50 46c0-18 14-30 34-28 0 18-12 28-34 28z" fill="currentColor" opacity=".7"/></symbol>
+<!-- 6 rising steps -->
+<symbol id="steps" viewBox="0 0 100 100"><rect x="14" y="56" width="18" height="30" rx="9" fill="currentColor" opacity=".55"/><rect x="41" y="38" width="18" height="48" rx="9" fill="currentColor" opacity=".8"/><rect x="68" y="16" width="18" height="70" rx="9" fill="currentColor"/></symbol>
+</defs></svg>
+<h1>App logo concepts</h1>
+<p class="sub">Name-independent marks in your Ember palette, shown as a phone app icon, at small sizes, on dark and light, and in the Green theme.</p>
+<div class="grid" id="grid"></div>
+<script>
+const C=[
+ ['ring','Open ring','A ring that is almost closed: steady progress and consistency. Echoes the rings inside the app.','Pick: calm + ties to app'],
+ ['ember','Soft ember','A rounded flame with a glowing heart: strength from the inside. Keeps the Forge/Ember story.','Pick: most distinctive'],
+ ['dawn','Dawn','A sun rising over the horizon: a fresh start every day. Calm and hopeful.',''],
+ ['coremark','Inner core','A solid centre inside a ring: your core, the inside, the whole body in balance.',''],
+ ['sprout','Sprout','Two leaves from one stem: growth from the roots, food and training together.',''],
+ ['steps','Rising steps','Three rounded bars climbing: progressive overload and progress over time.',''],
+];
+const g=document.getElementById('grid');
+for(const [id,t,d,tag] of C){
+ const u=(cls,col,inner)=>`<div class="icon ${cls}" style="color:${col};--in:${inner}"><svg><use href="#${id}"/></svg></div>`;
+ g.insertAdjacentHTML('beforeend',`<div class="c">${tag?`<span class="tag">${tag}</span>`:''}<h2>${t}</h2><p>${d}</p>
+ <div class="row">
+  <div class="col">${u('ember','#1a0f0a','#ffd18a')}<div class="lab">App icon</div></div>
+  <div class="col">${u('dark sm','url(#g)','#ffe1b0').replace('url(#g)','#ff8a45')}<div class="lab">Dark</div></div>
+  <div class="col">${u('light sm','#ea6a2c','#ffd18a')}<div class="lab">Light</div></div>
+  <div class="col">${u('green sm','#08140d','#d9ffe6')}<div class="lab">Green</div></div>
+  <div class="col">${u('ember xs','#1a0f0a','#ffd18a')}<div class="lab">Tiny</div></div>
+ </div></div>`);
+}
+</script></body></html>
