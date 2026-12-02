@@ -25,7 +25,7 @@ You must be at least **16 years old**. If you have a medical condition, are preg
 
 ## 4. Your data
 
-How we handle personal data is described in the **Privacy Policy**. You own the data you log. Today it is stored on your own device (or in your Claude account for the claude.ai version), so **you are responsible for keeping backups** (Profile → Export backup).
+How we handle personal data is described in the **Privacy Policy**. You own the data you log. It is stored on your own device and, if you create a Voimo account, backed up to that account (or in your Claude account for the claude.ai version). Without an account, **you are responsible for keeping backups** (Profile → Your data → Export backup).
 
 ## 5. Acceptable use
 

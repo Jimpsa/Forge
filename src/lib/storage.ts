@@ -34,6 +34,17 @@ const emit = () => listeners.forEach((l) => l());
 function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   scheduleRemote();
+  for (const fn of changeHooks) fn();
+}
+
+// Other sync backends (Voimo accounts) listen for local changes and apply merged cloud data.
+const changeHooks = new Set<() => void>();
+export const onLocalChange = (fn: () => void) => { changeHooks.add(fn); return () => { changeHooks.delete(fn); }; };
+/** Replace the state with data that came from the cloud: saved locally, but not re-announced as a local change. */
+export function applyCloudState(next: AppState) {
+  state = { ...defaultState(), ...next };
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+  emit();
 }
 
 export const getState = () => state;
@@ -56,7 +67,7 @@ export function exportJson() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `forge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `voimo-backup-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -65,7 +76,7 @@ export function exportJson() {
 
 export type SyncStatus = 'local' | 'loading' | 'cloud' | 'saving' | 'error';
 let sync: { status: SyncStatus; message?: string } = { status: 'local' };
-const setSync = (status: SyncStatus, message?: string) => { sync = { status, message }; emit(); };
+export const setSync = (status: SyncStatus, message?: string) => { sync = { status, message }; emit(); };
 export const useSyncStatus = () => useSyncExternalStore(subscribe, () => sync);
 
 /* eslint-disable @typescript-eslint/no-explicit-any */

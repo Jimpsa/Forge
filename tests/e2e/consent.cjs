@@ -1,0 +1,26 @@
+const { chromium, devices } = require('playwright');
+(async () => {
+  const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['Pixel 7'] })).newPage(); await p.addInitScript(() => setInterval(() => document.querySelectorAll("details.group, details.more").forEach((d) => { if (!d.dataset.auto) { d.open = true; d.dataset.auto = "1"; } }), 150));
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:4173/');
+  const btn = p.getByRole('button', { name: 'Agree and continue' });
+  console.log('consent screen first:', await btn.count() === 1, '| disabled until ticked:', await btn.isDisabled());
+  await p.getByRole('button', { name: 'Privacy policy' }).click();
+  console.log('policy opens:', (await p.locator('.sheet').innerText()).includes('Office of the Data Protection Ombudsman'));
+  await p.keyboard.press('Escape');
+  await p.getByLabel(/16 years/).check(); await p.getByLabel(/accept the/).check();
+  console.log('still disabled without health consent:', await btn.isDisabled());
+  await p.getByLabel(/explicitly consent/).check(); await btn.click();
+  console.log('onboarding shown after consent:', await p.getByRole('button', { name: 'Get started' }).count() === 1);
+  const c = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')).consent);
+  console.log('consent stored:', c.version, c.health, !!c.date);
+  await p.getByLabel(/^Name/).fill('J'); await p.getByRole('button', { name: 'Get started' }).click();
+  await p.getByRole('button', { name: /Profile/ }).last().click();
+  await p.getByRole('button', { name: 'Health & safety' }).click();
+  console.log('health notice has 116 117:', (await p.locator('.sheet').innerText()).includes('116 117'));
+  await p.keyboard.press('Escape');
+  await p.getByRole('button', { name: 'Withdraw consent' }).click(); await p.getByRole('button', { name: 'Withdraw', exact: true }).click();
+  console.log('withdraw returns to consent screen:', await p.getByRole('button', { name: 'Agree and continue' }).count() === 1);
+  console.log('errors:', errs.length ? errs : 'none');
+  await b.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });

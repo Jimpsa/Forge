@@ -25,7 +25,7 @@ Du måste vara minst **16 år**. Om du har en sjukdom, är gravid, har eller har
 
 ## 4. Dina uppgifter
 
-Hur vi hanterar personuppgifter beskrivs i **integritetspolicyn**. Uppgifterna du loggar är dina. I dag lagras de på din egen enhet (eller i ditt Claude-konto i claude.ai-versionen), så **du ansvarar själv för säkerhetskopior** (Profil → Exportera säkerhetskopia).
+Hur vi hanterar personuppgifter beskrivs i **integritetspolicyn**. Uppgifterna du loggar är dina. De lagras på din egen enhet och, om du skapar ett Voimo-konto, säkerhetskopieras till kontot (i claude.ai-versionen i ditt Claude-konto). Utan konto **ansvarar du själv för säkerhetskopior** (Profil → Dina data → Exportera säkerhetskopia).
 
 ## 5. Godtagbar användning
 

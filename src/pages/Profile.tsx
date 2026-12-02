@@ -9,7 +9,10 @@ import { LegalCard } from '../components/Legal';
 import { ACTIVITY_FACTORS, bmr, dailyTargets, tdee } from '../lib/nutrition';
 import { fmt, today } from '../lib/util';
 import { Group, NumField, Seg, Stat } from '../components/ui';
-import { Database, Palette, Ruler, ShieldCheck, Smartphone } from 'lucide-react';
+import { Cloud, Database, Palette, Ruler, ShieldCheck, Smartphone } from 'lucide-react';
+import { AccountCard } from '../components/Account';
+import { LegalSheet } from '../components/Legal';
+import { cloudAvailable, useAccount } from '../lib/cloud';
 import { askConfirm, notify } from '../components/confirm';
 import { tr } from '../i18n';
 
@@ -110,6 +113,8 @@ export function Profile() {
   const s = useAppState();
   const file = useRef<HTMLInputElement>(null);
   const sync = useSyncStatus();
+  const account = useAccount();
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const importFile = async (f: File) => {
     try {
       const data = JSON.parse(await f.text());
@@ -123,6 +128,12 @@ export function Profile() {
         <div className="avatar" aria-hidden="true">{(s.profile.name?.trim() || 'F')[0].toUpperCase()}</div>
         <div className="grow"><div className="name">{s.profile.name?.trim() || tr("Profile")}</div><div className="hi">{fmt(s.profile.weightKg, 1)} kg · {tr(s.profile.goal === 'cut' ? 'Lose fat' : s.profile.goal === 'bulk' ? 'Build muscle' : 'Maintain')}</div></div>
       </div>
+      {!IS_ARTIFACT && cloudAvailable() && (
+        <Group icon={<Cloud />} title="Account & backup" hint={account.user ? account.user.email : 'Back up your data and use Voimo on more phones'} solo>
+          <AccountCard onDoc={() => setPrivacyOpen(true)} />
+        </Group>
+      )}
+      <LegalSheet doc={privacyOpen ? 'privacy' : null} onClose={() => setPrivacyOpen(false)} />
       <Group icon={<Ruler />} title="Body & goals" hint="Height, weight, activity, goal and daily targets"><ProfileForm /></Group>
       <Group icon={<Database />} title="Your data" hint="Backup, import and delete" solo>
       <div className="card">
@@ -133,7 +144,8 @@ export function Profile() {
           <Stat v={s.body.length} l="weigh-ins" />
         </div>
         <p className="small muted">
-          {trs(sync.status === 'cloud' || sync.status === 'saving' ? tr("☁️ {v0} to your account, privately — only you can see it, on any device where you open this page.", { v0: sync.status === 'saving' ? 'Saving…' : 'Saved' })
+          {trs(account.user ? tr("Saved on this phone and backed up to your Voimo account.")
+            : IS_ARTIFACT && (sync.status === 'cloud' || sync.status === 'saving') ? tr("☁️ {v0} to your account, privately — only you can see it, on any device where you open this page.", { v0: sync.status === 'saving' ? 'Saving…' : 'Saved' })
             : sync.status === 'error' ? `⚠️ ${sync.message}` : tr("Your data is stored on this device only. Export a backup regularly, or to move to another phone."))}
         </p>
         <div className="grid2" style={{ marginTop: 10 }}>

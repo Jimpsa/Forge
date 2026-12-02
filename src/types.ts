@@ -224,4 +224,4 @@ export interface PlannedDay { weekday: string; training: boolean; meals: Planned
 export interface SavedMealPlan { id: string; style: string; createdAt: string; days: PlannedDay[]; notes: string[]; inputs?: { meals: 3 | 4 | 5; trainTime: 'morning' | 'midday' | 'evening'; seed: number }; protocolKey?: string }
 
 /** Record of what the user agreed to (GDPR: consent must be demonstrable). */
-export interface Consent { version: string; date: string; age16: boolean; terms: boolean; health: boolean }
+export interface Consent { version: string; date: string; age16: boolean; terms: boolean; health: boolean; cloud?: string /* date the user agreed to cloud backup */ }

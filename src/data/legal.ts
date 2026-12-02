@@ -12,7 +12,7 @@ import healthSv from '../../docs/legal/health-notice.sv.md?raw';
 import { lang } from '../i18n';
 
 /** Bump when the privacy policy or terms change in a way that needs fresh consent. */
-export const LEGAL_VERSION = '1.0';
+export const LEGAL_VERSION = '1.1';
 
 export const LEGAL_DOCS = {
   privacy: { title: 'Privacy policy', text: privacy, fi: privacyFi, sv: privacySv },

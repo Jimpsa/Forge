@@ -1,6 +1,6 @@
 # Integritetspolicy – Voimo
 
-Version 1.0 · Senast uppdaterad 9.11.2026
+Version 1.1 · Senast uppdaterad 30.11.2026
 
 Den här policyn förklarar vilka personuppgifter appen Voimo behandlar, varför och vilka rättigheter du har. Den följer EU:s allmänna dataskyddsförordning (GDPR, 2016/679) och Finlands dataskyddslag (1050/2018).
 
@@ -21,11 +21,12 @@ Voimo är en tränings- och kostapp för att följa mat, träning, kroppsmått, 
 
 - **Android-appen och webbappen:** allt du loggar lagras **endast på din egen enhet** (appens lagring i telefonen eller webbläsaren). Det skickas inte till oss. Om du avinstallerar appen eller rensar webbläsardata raderas det, så använd Profil → Exportera säkerhetskopia för att spara en kopia.
 - **claude.ai-versionen:** om du använder Voimo i claude.ai sparas dina uppgifter privat i ditt Claude-konto hos Anthropic, enligt Anthropics villkor och integritetspolicy. Bara du kan se dem.
-- **Konton och molnsynkronisering** planeras. Innan de lanseras uppdaterar vi den här policyn, informerar dig i appen och ber om ditt samtycke på nytt när det behövs.
+- **Voimo-konto (valfritt):** om du skapar ett konto säkerhetskopieras dina uppgifter även till kontot, så att du kan återställa dem och använda Voimo på flera enheter. Säkerhetskopian lagras av vårt personuppgiftsbiträde Supabase i ett datacenter i EU, krypterad vid överföring och lagring, och bara du har tillgång till den. Utan konto lämnar ingenting din enhet.
 
 ## 4. Vilka uppgifter som behandlas
 
 - **Profil:** namn eller smeknamn, kön, födelseår, längd, vikt, aktivitetsnivå, mål och målinställningar.
+- **Konto (bara om du skapar ett):** e-postadress, inloggningskoder och inloggningstider samt en säkerhetskopia av uppgifterna i detta avsnitt.
 - **Hälso- och välmåendeuppgifter (särskilda kategorier av personuppgifter, GDPR art. 9):** mat- och dryckesloggar, kroppsvikt och kroppsmått, träningspass och ansträngningsbedömningar, bedömningar av sömn, energi, humör och träningsvärk, magsymtom och avföringstyp, bedömningar av hud/eksem, menstruationscykeldata (om du slår på det), framsteg i tarmåterställningsprotokollet samt anteckningar du skriver.
 - **Planer:** träningsprogram och måltidsplaner som appen skapar åt dig.
 - **Samtal med AI-coachen** (endast claude.ai-versionen), lagrade tillsammans med dina övriga uppgifter.
@@ -37,6 +38,7 @@ Vi använder ingen analys, reklam, spårningskakor eller spårare från tredje p
 
 - **Att tillhandahålla appens funktioner** (loggning, mål, förslag, planer): fullgörande av avtal (GDPR art. 6.1 b).
 - **Behandling av hälsouppgifter** för att tillhandahålla dessa funktioner: ditt **uttryckliga samtycke** (GDPR art. 9.2 a), som ges i appen. Du kan återkalla det när som helst.
+- **Säkerhetskopiering av hälsouppgifter till ditt konto:** ditt **uttryckliga samtycke** (GDPR art. 9.2 a), som ges när du skapar kontot. Du kan återkalla det genom att radera kontot.
 - **Hantering av felrapporter och supportförfrågningar** du skickar: berättigat intresse av att rätta appen (art. 6.1 f).
 - **Att uppfylla rättsliga förpliktelser**, till exempel bokföring när betalfunktioner finns: rättslig förpliktelse (art. 6.1 c).
 
@@ -50,6 +52,7 @@ Voimo beräknar mål, träningsförslag, beredskapspoäng och mönster i maten a
 
 Endast när du använder den berörda funktionen:
 
+- **Supabase** (Supabase, Inc., USA): bara om du skapar ett konto. Lagrar ditt konto och din säkerhetskopia i den EU-region vi valt och skickar inloggningskoder via e-post. Supabase är vårt personuppgiftsbiträde enligt ett personuppgiftsbiträdesavtal; för eventuell åtkomst utanför EU gäller EU–US Data Privacy Framework och/eller standardavtalsklausuler.
 - **Open Food Facts** (föreningen Open Food Facts, Frankrike): när du söker i den webbaserade livsmedelsdatabasen eller slår upp en streckkod skickas söktexten eller streckkoden till Open Food Facts. Deras servrar ser din IP-adress som vilken webbplats som helst. Inget konto eller några personuppgifter skickas.
 - **GitHub** (GitHub, Inc., USA): nedladdningar och uppdateringar av appen kommer från GitHub. GitHub kan logga din IP-adress och enhetsinformation när du laddar ner eller söker efter uppdateringar. **Felrapporter som skickas som GitHub-ärenden är offentliga**, så skriv inga personliga hälsouppgifter där.
 - **Anthropic** (Anthropic, PBC, USA): endast i claude.ai-versionen. Lagring och meddelanden till AI-coachen behandlas av Anthropic under ditt eget Claude-konto. När du använder AI-coachen skickas en sammanfattning av dina loggade uppgifter med så att coachen kan ge personliga svar.
@@ -59,7 +62,8 @@ Endast när du använder den berörda funktionen:
 
 ## 8. Hur länge uppgifterna sparas
 
-- **På din enhet:** tills du raderar dem i appen (Profil → Radera alla uppgifter), rensar appens data eller avinstallerar.
+- **På din enhet:** tills du raderar dem i appen (Profil → Dina data → Radera alla uppgifter), rensar appens data eller avinstallerar.
+- **Voimo-konto:** tills du raderar kontot (Profil → Konto och säkerhetskopia → Radera konto). Det raderar kontot och dess säkerhetskopia; kopior i Supabases egna kortvariga säkerhetskopior upphör enligt deras schema.
 - **claude.ai-versionen:** tills du raderar dem i appen eller raderar artefakten eller ditt Claude-konto. Anthropics lagringsregler gäller.
 - **Felrapporter och e-post du skickar till oss:** tills ärendet är löst, därefter raderas de inom 12 månader, om du inte ber om tidigare radering.
 
@@ -69,7 +73,7 @@ Du har rätt att:
 
 - **få tillgång** till dina uppgifter och få en kopia (Profil → Exportera säkerhetskopia ger dig allt i en maskinläsbar fil),
 - **rätta** felaktiga uppgifter (redigera dem i appen),
-- **radera** dina uppgifter (Profil → Radera alla uppgifter),
+- **radera** dina uppgifter (Profil → Dina data → Radera alla uppgifter) samt ditt konto med säkerhetskopian (Profil → Konto och säkerhetskopia → Radera konto),
 - **begränsa** eller **invända mot** behandling,
 - **dataportabilitet**,
 - **återkalla samtycke** när som helst, utan att det påverkar tidigare behandling.

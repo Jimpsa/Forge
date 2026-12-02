@@ -25,7 +25,7 @@ Sinun on oltava vähintään **16-vuotias**. Jos sinulla on jokin sairaus, olet 
 
 ## 4. Tietosi
 
-Henkilötietojen käsittely kuvataan **tietosuojaselosteessa**. Kirjaamasi tiedot ovat sinun. Tällä hetkellä ne tallennetaan omalle laitteellesi (tai claude.ai-versiossa Claude-tilillesi), joten **vastaat itse varmuuskopioista** (Profiili → Vie varmuuskopio).
+Henkilötietojen käsittely kuvataan **tietosuojaselosteessa**. Kirjaamasi tiedot ovat sinun. Ne tallennetaan omalle laitteellesi ja, jos luot Voimo-tilin, varmuuskopioidaan tilillesi (claude.ai-versiossa Claude-tilillesi). Ilman tiliä **vastaat itse varmuuskopioista** (Profiili → Tietosi → Vie varmuuskopio).
 
 ## 5. Hyväksyttävä käyttö
 

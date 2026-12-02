@@ -1,0 +1,31 @@
+const { chromium, devices } = require('playwright');
+const SP = process.argv[2];
+(async () => {
+  const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['Pixel 7'] })).newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:4173/');
+  if (await p.getByRole('button', { name: 'Agree and continue' }).count()) { await p.getByLabel(/16 years/).check(); await p.getByLabel(/accept the/).check(); await p.getByLabel(/explicitly consent/).check(); await p.getByRole('button', { name: 'Agree and continue' }).click(); }
+  await p.getByLabel(/^Name/).fill('J'); await p.getByRole('button', { name: 'Get started' }).click();
+  await p.getByRole('button', { name: /Diet/ }).last().click();
+  await p.getByRole('button', { name: '+ Add' }).nth(2).click();
+  await p.getByPlaceholder(/Search foods/).fill('färs');
+  const hits = await p.locator('.list-item.click .grow > div:first-child').allInnerTexts();
+  console.log('search "färs":', hits.slice(0, 4));
+  await p.getByPlaceholder(/Search foods/).fill('lax');
+  console.log('search "lax":', (await p.locator('.list-item.click .grow > div:first-child').allInnerTexts()).slice(0, 3));
+  await p.getByPlaceholder(/Search foods/).fill('entrecote');
+  await p.getByText('Build the exact cut & fat %').click();
+  await p.getByLabel('Cut').selectOption('mince');
+  await p.getByLabel('Fat percent').fill('12');
+  await p.waitForTimeout(100);
+  await p.screenshot({ path: SP + '/meat-tab.png', fullPage: false });
+  await p.getByRole('button', { name: /^Continue with/ }).click();
+  await p.getByRole('button', { name: /^Add / }).click();
+  const st = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
+  const e = st.entries[0];
+  console.log('logged:', e.name, e.grams + 'g', Math.round(e.nutrients.kcal) + ' kcal', 'P' + e.nutrients.protein.toFixed(1), 'F' + e.nutrients.fat.toFixed(1));
+  await p.getByRole('button', { name: '+ Add' }).nth(2).click();
+  console.log('recent shows it:', (await p.locator('.list-item.click .grow > div:first-child').allInnerTexts()).some(t => t.includes('12% fat')));
+  console.log('errors:', errs.length ? errs : 'none');
+  await b.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });
