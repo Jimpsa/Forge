@@ -16,6 +16,11 @@ create table if not exists public.user_state (
 
 alter table public.user_state enable row level security;
 
+-- Explicit API access, so this works whether or not the project auto-grants access to new tables.
+-- Signed-in users only (and Row Level Security below limits them to their own row); anonymous visitors get nothing.
+revoke all on table public.user_state from anon, public;
+grant select, insert, update on table public.user_state to authenticated;
+
 drop policy if exists "own state: read"   on public.user_state;
 drop policy if exists "own state: insert" on public.user_state;
 drop policy if exists "own state: update" on public.user_state;
