@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Voimo hammer badge, one colour (white). -->
+  <circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff" stroke-width="5"/>
+  <g transform="translate(21 17.8) scale(.58)" fill="#ffffff">
+    <polygon points="14,16 86,16 91,24 88,42 73,37 50,39 27,37 12,42 9,24"/>
+    <rect x="43.5" y="38" width="13" height="44" rx="3"/>
+    <circle cx="50" cy="89" r="6" fill="none" stroke="#ffffff" stroke-width="4.5"/>
+  </g>
+</svg>
