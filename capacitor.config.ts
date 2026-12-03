@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.forge.fitness',
+  appId: 'com.voimoapp.app',
   appName: 'Voimo',
   webDir: 'dist',
   android: { backgroundColor: '#0f1115' },

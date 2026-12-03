@@ -4,7 +4,7 @@ android {
     namespace = "app.forge.fitness"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.forge.fitness"
+        applicationId "com.voimoapp.app" // permanent ID on Google Play (namespace below is just the Java package)
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes the build number so every build can be installed over the previous one.
@@ -27,13 +27,23 @@ android {
             keyAlias "forge"
             keyPassword "forgetest"
         }
+        // RELEASE builds (Google Play + GitHub APK): the private upload key, provided by CI from GitHub secrets.
+        // Google Play re-signs with its own app signing key (Play App Signing), so this key can be reset if lost.
+        if (System.getenv("VOIMO_UPLOAD_KEYSTORE")) {
+            voimoUpload {
+                storeFile file(System.getenv("VOIMO_UPLOAD_KEYSTORE"))
+                storePassword System.getenv("VOIMO_UPLOAD_STORE_PASSWORD")
+                keyAlias System.getenv("VOIMO_UPLOAD_KEY_ALIAS")
+                keyPassword System.getenv("VOIMO_UPLOAD_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.forgeTest
         }
         release {
-            signingConfig signingConfigs.forgeTest
+            signingConfig System.getenv("VOIMO_UPLOAD_KEYSTORE") ? signingConfigs.voimoUpload : signingConfigs.forgeTest
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

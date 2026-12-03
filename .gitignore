@@ -4,3 +4,8 @@ dist-single
 *.zip
 dist-artifact
 *.tsbuildinfo
+
+# Signing keys never go in the repository
+*.jks
+*.keystore.b64
+voimo-upload*

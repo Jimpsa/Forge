@@ -80,17 +80,40 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
-      - name: Build APK
-        working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - name: Rename APK
+      - name: Use the private upload key (if the GitHub secrets are set)
+        env:
+          KEYSTORE_B64: ${{ secrets.VOIMO_UPLOAD_KEYSTORE_B64 }}
+          STORE_PW: ${{ secrets.VOIMO_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.VOIMO_UPLOAD_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.VOIMO_UPLOAD_KEY_PASSWORD }}
         run: |
-          mkdir -p out
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/voimo-upload.jks"
+            echo "VOIMO_UPLOAD_KEYSTORE=$RUNNER_TEMP/voimo-upload.jks" >> "$GITHUB_ENV"
+            echo "VOIMO_UPLOAD_STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
+            echo "VOIMO_UPLOAD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "VOIMO_UPLOAD_KEY_PASSWORD=$KEY_PW" >> "$GITHUB_ENV"
+            echo "Signing with the private upload key."
+          else
+            echo "No upload key secrets: signing with the test key."
+          fi
+      - name: Build APK and app bundle (.aab for Google Play)
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Collect outputs
+        run: |
+          mkdir -p out play
           cp android/app/build/outputs/apk/release/app-release.apk out/voimo-${FORGE_VERSION}.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab play/voimo-${FORGE_VERSION}.aab
       - uses: actions/upload-artifact@v4
         with:
           name: voimo-android-${{ env.FORGE_VERSION }}
           path: out/*.apk
+      - name: Upload Google Play bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: voimo-play-bundle-${{ env.FORGE_VERSION }}
+          path: play/*.aab
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -100,6 +123,7 @@ jobs:
           files: out/*.apk
           body: |
             **Install on Android:** download `voimo-${{ env.FORGE_VERSION }}.apk` below on your phone and open it.
-            (First time: allow your browser to "install unknown apps".) Installing over an older version keeps your data.
+            (First time: allow your browser to "install unknown apps".) Installing over an older Voimo version keeps your data.
+            Coming from the old "Forge" app? Voimo installs as a new app: sign in under Profile → Account & backup in the old app first, then sign in in Voimo to get your data.
 
             Changes: ${{ github.event.head_commit.message }}
