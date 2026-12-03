@@ -14,8 +14,8 @@ h1{font-size:30px;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
 .col{display:flex;flex-direction:column;align-items:center}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,122,61,.15);color:#ff7a3d;margin-bottom:8px}
 </style></head><body>
-<h1>Logo concepts · the bear</h1>
-<p class="sub">Inspired by faceted, geometric animal marks, but a calm bear with round ears and a soft muzzle, in Voimo colours. Shown as app icon and small sizes.</p>
+<h1>Bear logo · round 2: eyes</h1>
+<p class="sub">Fiercer eyes for the orange-on-dark bear (1) and fuller eyes for the dark-on-orange bear (2), next to the originals.</p>
 <div class="grid" id="grid"></div>
 <script>
 // Facets for the LEFT half of a front-facing bear head (viewBox 100x100); the right half is mirrored.
@@ -34,11 +34,31 @@ const L = [
 const EYE = [[32,47],[39,46],[37,50]];
 const NOSE = [[42,57],[50,55.5],[58,57],[56,62],[50,65],[44,62]];
 const mirror = (pts) => pts.map(([x,y]) => [100-x,y]);
+const both = (fn) => fn(false) + fn(true);
+const mx = (x, m) => (m ? 100 - x : x);
+const P = (pts, m) => (m ? mirror(pts) : pts).map((q) => q.join(',')).join(' ');
+const EYES = {
+  // Fierce A: narrow, angled eye under a heavy brow (inner corner low = frowning).
+  fierceA: (ink, glow) => both((m) => `<polygon points="${P([[27,41],[43,45.5],[42,48],[28,44.5]], m)}" fill="${ink}"/>` +
+    `<polygon points="${P([[30,47],[41,48.5],[39,51.5],[32,50.5]], m)}" fill="${ink}"/>` +
+    `<circle cx="${mx(37,m)}" cy="49.4" r="1.1" fill="${glow}"/>`),
+  // Fierce B: glowing amber eye, slanted, with a dark brow ridge.
+  fierceB: (ink, glow) => both((m) => `<polygon points="${P([[26,40.5],[44,45],[43,48],[27,44]], m)}" fill="${ink}"/>` +
+    `<polygon points="${P([[30,47],[42,48.8],[39.5,52],[32,51]], m)}" fill="${glow}"/>` +
+    `<polygon points="${P([[35.5,48],[38.5,48.4],[37.5,51.6],[35.8,51.3]], m)}" fill="${ink}"/>`),
+  // Full A: bright almond eye with a dark pupil and a highlight (alive, friendly-strong).
+  fullA: (ink, glow) => both((m) => `<polygon points="${P([[30,46.5],[35,44.5],[41,45.5],[40,50.5],[35,52],[31,50]], m)}" fill="${glow}"/>` +
+    `<circle cx="${mx(36,m)}" cy="48.3" r="2.6" fill="${ink}"/><circle cx="${mx(36.9,m)}" cy="47.3" r=".8" fill="#fff6ea"/>`),
+  // Full B: calm, determined: bright eye with a straight brow line above.
+  fullB: (ink, glow) => both((m) => `<polygon points="${P([[28,42.5],[42,43.5],[42,45.3],[28.5,44.6]], m)}" fill="${glow}"/>` +
+    `<polygon points="${P([[30,47.5],[41,47],[40,51],[32,51.5]], m)}" fill="${glow}"/>` +
+    `<circle cx="${mx(36.5,m)}" cy="49.2" r="2.2" fill="${ink}"/><circle cx="${mx(37.2,m)}" cy="48.4" r=".7" fill="#fff6ea"/>`),
+};
 const poly = (pts, fill) => `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="${fill}" stroke-width=".6" stroke-linejoin="round"/>`;
 function bear(shades, eye, opts={}) {
   let s = '';
   for (const [pts, i] of L) { s += poly(pts, shades[i]); s += poly(mirror(pts), shades[Math.min(5, i + (opts.flat ? 0 : 1))]); }
-  s += poly(EYE, eye) + poly(mirror(EYE), eye) + poly(NOSE, eye);
+  s += (opts.eyes ? EYES[opts.eyes](opts.ink ?? eye, opts.glow ?? eye) : poly(EYE, eye) + poly(mirror(EYE), eye)) + poly(NOSE, opts.nose ?? eye);
   return `<svg viewBox="5 4 90 90">${s}</svg>`;
 }
 // Rounded geometric bear (non-faceted alternative)
@@ -59,12 +79,12 @@ const CREAM = ['#fff6ea','#ffe9cf','#f8d9b6','#efc79c','#e2b183','#cfa06e'];
 const MONO_G = ['#d9ffe6','#b8f5c8','#8fe3a6','#5fd08a','#33b56f','#1f8a52'];
 const T = { ember: 'linear-gradient(145deg,#ff7a3d,#ffb547)', dark: '#1a1418', cream: '#f6f2ef', green: 'linear-gradient(145deg,#4fd88a,#b8f5a6)' };
 const C = [
-  ['Faceted bear · on dark', 'Warm orange facets on a dark tile. Bold and premium, but the closest to Brave’s look (orange faceted head), so the riskiest.', '', (bg) => bear(EMBER, '#1a0f0a'), T.dark],
-  ['Faceted bear · on orange', 'Dark-brown facets on the Voimo orange gradient. Keeps the colour of the app icon but swaps the light/dark roles, clearly different from Brave.', 'Pick: most Voimo', () => bear(DARKS, '#ffb547'), T.ember],
-  ['Faceted bear · cream', 'Cream facets on orange: softer and friendlier, feels calm rather than fierce.', '', () => bear(CREAM, '#1a0f0a'), T.ember],
-  ['Hexagon bear', 'A faceted bear inside a rounded hexagon: a badge of strength, nice for achievements too.', '', () => hexBear(EMBER, '#1a0f0a', '#ff9147'), T.dark],
-  ['Line-art bear', 'The facets drawn as fine lines only. Very modern and light, but loses detail at small sizes.', '', () => lineBear('#1a0f0a'), T.ember],
-  ['Round bear (not faceted)', 'For comparison: a friendly bear from simple circles. Calm and cute, works great as a mascot.', '', () => roundBear('#1a0f0a', '#ffb547'), T.ember],
+  ['1 · Fierce brow', 'Orange facets on dark. A heavy angled brow over narrow eyes gives a focused, determined stare.', 'Your #1', () => bear(EMBER, '#1a0f0a', { eyes: 'fierceA', ink: '#1a0f0a', glow: '#ffd27a' }), T.dark],
+  ['1 · Fierce glow', 'Same bear with glowing amber eyes and slit pupils under the brow. The most intense.', 'Your #1', () => bear(EMBER, '#1a0f0a', { eyes: 'fierceB', ink: '#1a0f0a', glow: '#ffe08a', nose: '#1a0f0a' }), T.dark],
+  ['1 · Before', 'Original eyes, for comparison.', '', () => bear(EMBER, '#1a0f0a'), T.dark],
+  ['2 · Bright eyes', 'Dark bear on orange with full amber eyes, dark pupils and a small highlight. Alive and strong.', 'Your #2', () => bear(DARKS, '#ffb547', { eyes: 'fullA', ink: '#120a06', glow: '#ffb547', nose: '#ffb547' }), T.ember],
+  ['2 · Determined', 'Bright eyes plus a straight brow line: calm but focused. Fits the steady Voimo feel.', 'Your #2', () => bear(DARKS, '#ffb547', { eyes: 'fullB', ink: '#120a06', glow: '#ffb547', nose: '#ffb547' }), T.ember],
+  ['2 · Before', 'Original eyes, for comparison.', '', () => bear(DARKS, '#ffb547'), T.ember],
 ];
 const g = document.getElementById('grid');
 for (const [t, d, tag, make, bg] of C) {
