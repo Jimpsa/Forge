@@ -25,16 +25,23 @@ This takes about 15 minutes. You only need a browser.
    The app asks for the 6-digit code, so the email must contain `{{ .Token }}`.
 3. **Before inviting real users:** Supabase's built-in email sender only allows a few emails per hour and is meant for testing.
    Set up your own sender under **Authentication → SMTP Settings** (e.g. Resend or Brevo, both have free tiers),
-   sending from an address on your domain such as `noreply@voimoapp.com`.
+   sending from an address on your domain such as `noreply@voimoapp.com`. **Note:** Supabase only lets you edit
+   the email templates after custom SMTP is set up.
+   *Live setup:* Resend, domain voimoapp.com (EU), DNS records in Cloudflare (DKIM `resend._domainkey`,
+   CNAMEs `send` and `rsend`, DMARC `_dmarc` monitor-only). SMTP: `smtp.resend.com`, port 465, user `resend`,
+   password = a Resend *sending* key, sender `noreply@voimoapp.com`.
 
 ## 4. Connect the app
 1. **Project Settings → API Keys** (or **API**): copy the **Project URL** and the **anon / publishable** key.
    - These two are public by design (they end up inside the app), and safe to share.
    - **Never** copy the `service_role` / secret key anywhere: not into the app, GitHub, or chat.
-2. In GitHub: **jimpsa/Forge → Settings → Secrets and variables → Actions → Variables → New repository variable**:
-   - `VITE_SUPABASE_URL` = the Project URL
-   - `VITE_SUPABASE_ANON_KEY` = the anon / publishable key
-3. Push any change (or re-run the "Build & release" workflow). The next update shows **Profile → Account & backup**.
+2. Put them in **`.env.production`** at the project root (already done for the live project):
+   ```
+   VITE_SUPABASE_URL=https://<project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=sb_publishable_...
+   ```
+   Both are public by design (they ship inside the app); Row Level Security protects the data.
+3. Push any change. The next build shows **Profile → Account & backup**.
 
 ## 5. Paperwork
 - In the Supabase dashboard, accept their **Data Processing Agreement (DPA)** (organization settings → legal documents).

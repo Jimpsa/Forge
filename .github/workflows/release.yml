@@ -23,10 +23,7 @@ concurrency:
 env:
   FORGE_VERSION: 0.2.${{ github.run_number }}
   FORGE_BUILD_NUMBER: ${{ github.run_number }}
-  # Voimo accounts (Supabase). Public values, set under Settings → Secrets and variables → Actions → Variables.
-  # Leave unset to build without accounts. Never put the service_role / secret key here.
-  VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-  VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+  # Voimo accounts (Supabase) are configured in .env.production (public values).
 
 jobs:
   web:
