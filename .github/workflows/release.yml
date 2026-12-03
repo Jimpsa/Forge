@@ -93,7 +93,10 @@ jobs:
             printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/voimo-upload.jks"
             echo "VOIMO_UPLOAD_KEYSTORE=$RUNNER_TEMP/voimo-upload.jks" >> "$GITHUB_ENV"
             echo "VOIMO_UPLOAD_STORE_PASSWORD=$(clean "$STORE_PW")" >> "$GITHUB_ENV"
-            echo "VOIMO_UPLOAD_KEY_ALIAS=$(clean "$KEY_ALIAS")" >> "$GITHUB_ENV"
+            # Use the alias stored in the key file itself (it holds exactly one key); fall back to the secret.
+            FOUND=$(keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/voimo-upload.jks" -storepass "$(clean "$STORE_PW")" 2>/dev/null | awk -F', ' '/PrivateKeyEntry/ {print $1; exit}')
+            if [ -z "$FOUND" ]; then echo "::error::Could not open the upload key: check the VOIMO_UPLOAD_STORE_PASSWORD secret."; exit 1; fi
+            echo "VOIMO_UPLOAD_KEY_ALIAS=${FOUND:-$(clean "$KEY_ALIAS")}" >> "$GITHUB_ENV"
             echo "VOIMO_UPLOAD_KEY_PASSWORD=$(clean "$KEY_PW")" >> "$GITHUB_ENV"
             echo "Signing with the private upload key ($(wc -c < "$RUNNER_TEMP/voimo-upload.jks") bytes)."
           else
