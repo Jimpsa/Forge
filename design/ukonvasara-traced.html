@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Ukon vasara · traced shape</title>
+<style>
+body{margin:0;background:#121014;color:#f4ece8;font-family:Figtree,system-ui,sans-serif;padding:40px;width:1200px;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:#a39590;margin:0 0 28px;font-size:15px}
+.hero{display:flex;gap:40px;align-items:center;margin-bottom:28px}
+.big{width:320px;height:320px;border-radius:76px;display:grid;place-items:center;background:linear-gradient(145deg,#ff7a3d,#ffb547);box-shadow:0 30px 60px -30px rgba(255,122,61,.6)}
+.big svg{width:82%;height:82%}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.c{background:#1c181b;border:1px solid #2c2529;border-radius:28px;padding:22px}
+.c h2{margin:0 0 12px;font-size:18px}
+.row{display:flex;align-items:flex-end;gap:12px}
+.icon{width:108px;height:108px;border-radius:27px;display:grid;place-items:center;flex:none}
+.sm{width:48px;height:48px;border-radius:13px}.xs{width:28px;height:28px;border-radius:8px}
+.icon svg{width:84%;height:84%}
+.lab{font-size:11px;color:#8b7f7b;margin-top:6px;text-align:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.notes{color:#a39590;font-size:14px;line-height:1.5;max-width:560px}
+</style></head><body>
+<h1>Ukon vasara · traced shape</h1>
+<p class="sub">Silhouette traced closely from the traditional pendant (ring, flared shaft, short blunt left arm, long arm curving up), with the carvings from logo #2.</p>
+<div class="hero"><div class="big" id="hero"></div>
+<div class="notes"><b style="color:#f4ece8">What changed from #2</b><br>• The head is now asymmetric like the original: a short, blunt left end and a long right arm sweeping up into a rounded tip.<br>• The shaft is slimmer at the top and flares smoothly into the head.<br>• The ring sits on top of the shaft.<br>• Carvings kept: grip bands, the zigzag down the shaft, an inner edge line and a row of arcs along the head.</div></div>
+<div class="grid" id="grid"></div>
+<script>
+const SHAPE = 'M39.8 22Q43.8 20.3 47.8 22L48.4 44C48.8 52 52 62 60 68.5C70 66.5 82 63 89.5 59.8C91.8 58.9 93.3 60.6 92.4 62.8C90.5 67 86 73 80.2 76.6C73 81 64 85 54 87.8C46 89.6 40 90 34 90.3L11 91C9 91 7.8 89.8 7.8 88L8 82.5C8 80.8 9.2 79.9 10.8 79.8L29.5 77.5C35.5 74 39 62 39.3 46Z';
+function mark(fill, line, carve = true) {
+  let s = `<svg viewBox="2 4 96 92"><circle cx="43.8" cy="13.6" r="6.3" fill="none" stroke="${fill}" stroke-width="3.4"/><path d="${SHAPE}" fill="${fill}"/>`;
+  if (carve) {
+    s += [25, 28.6].map((y) => `<rect x="40.4" y="${y}" width="7.8" height="1.7" rx=".85" fill="${line}"/>`).join('');
+    s += `<polyline points="42,33 45.8,36.8 42,40.6 45.8,44.4 42.4,48.2" fill="none" stroke="${line}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<path d="M11.5 83.6L30.5 81.4C42 80.5 54 78.6 66 74.6C75 71.6 82.5 68 88.5 63.6" fill="none" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>`;
+    let d = '';
+    for (const x of [15, 22, 29, 36, 43, 50, 57, 64]) { const y = 88.4 - Math.max(0, x - 40) * 0.2; d += `M${x - 2.8} ${y}a2.8 2.8 0 0 1 5.6 0`; }
+    s += `<path d="${d}" fill="none" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>`;
+  }
+  return s + '</svg>';
+}
+const ORANGE = 'linear-gradient(145deg,#ff7a3d,#ffb547)', DARK = '#1a1418';
+document.getElementById('hero').innerHTML = mark('#1a0f0a', '#ff9a45');
+const C = [
+  ['With carvings (from #2)', () => mark('#1a0f0a', '#ff9a45'), ORANGE],
+  ['Bronze on dark', () => mark('#e3a447', '#1a1418'), DARK],
+  ['Silhouette only', () => mark('#1a0f0a', '', false), ORANGE],
+];
+const g = document.getElementById('grid');
+for (const [t, make, bg] of C) {
+  const tile = (cls) => `<div class="icon ${cls}" style="background:${bg}${bg === DARK ? ';border:1px solid #3a3036' : ''}">${make()}</div>`;
+  g.insertAdjacentHTML('beforeend', `<div class="c"><h2>${t}</h2><div class="row"><div class="col">${tile('')}<div class="lab">App icon</div></div><div class="col">${tile('sm')}<div class="lab">Home screen</div></div><div class="col">${tile('xs')}<div class="lab">Tiny</div></div></div></div>`);
+}
+</script></body></html>
