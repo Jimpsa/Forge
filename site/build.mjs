@@ -93,8 +93,8 @@ const write = (rel, html) => { const f = path.join(OUT, rel, 'index.html'); fs.m
 // ---------- home pages ----------
 const T = {
   en: {
-    title: 'Voimo — Training & Nutrition', desc: 'Strength training, food tracking and an AI coach in one calm app. Strength, one step at a time.',
-    tag: 'Strength, one step at a time.', sub: 'Training, nutrition and an AI coach in one calm, simple app.',
+    title: 'Voimo — Training & Nutrition', desc: 'Strength training, food tracking and an AI coach in one simple but smart app.',
+    tag: 'Training, nutrition and an AI coach in one simple but smart app.',
     soon: ['Coming soon to Google Play', 'App Store later'], cta: 'Get notified at launch',
     features: [['🏋️', 'Train smarter', 'Log workouts fast. Weight suggestions tell you when to add weight and when to hold back.'],
       ['🥗', 'Eat with a plan', 'Calories, macros, vitamins and Nordic foods. Meal plans that follow your training days.'],
@@ -106,8 +106,8 @@ const T = {
     links: ['Privacy policy', 'Terms of use', 'Health & safety'], contact: 'Contact', legalLang: 'en',
   },
   fi: {
-    title: 'Voimo — Treeni & Ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja tekoälyvalmentaja yhdessä selkeässä sovelluksessa. Vahvemmaksi askel kerrallaan.',
-    tag: 'Vahvemmaksi askel kerrallaan.', sub: 'Treeni, ravinto ja tekoälyvalmentaja yhdessä rauhallisessa ja selkeässä sovelluksessa.',
+    title: 'Voimo — Treeni & Ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja tekoälyvalmentaja yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
+    tag: 'Treeni, ravinto ja tekoälyvalmentaja yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
     soon: ['Tulossa pian Google Playhin', 'App Store myöhemmin'], cta: 'Ilmoita minulle julkaisusta',
     features: [['🏋️', 'Treenaa fiksummin', 'Kirjaa treenit nopeasti. Painoehdotukset kertovat, milloin nostaa ja milloin pitää maltti.'],
       ['🥗', 'Syö suunnitelmallisesti', 'Kalorit, makrot, vitamiinit ja suomalaiset ruoat. Ateriasuunnitelmat treenipäiviesi mukaan.'],
@@ -127,7 +127,7 @@ const footer = (t, l) => `<footer><div class="wrap"><div class="links"><a href="
 for (const [lang, t] of Object.entries(T)) {
   const shots = ['4-coach', '1-today', '2-workout', '3-diet', '5-progress'];
   const body = `${nav(lang, lang === 'en' ? '/' : '/fi/')}
-  <main><section class="hero wrap"><div class="mark">${badge}</div><h1>Voimo</h1><p class="tag">${t.tag}</p><p class="sub">${t.sub}</p>
+  <main><section class="hero wrap"><div class="mark">${badge}</div><h1>Voimo</h1><p class="tag">${t.tag}</p>
     <div class="soon">${t.soon.map((s) => `<span class="pill">${s}</span>`).join('')}</div>
     <a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(lang === 'fi' ? 'Ilmoita Voimon julkaisusta' : 'Notify me when Voimo launches')}">${t.cta}</a></section>
   <section class="phones wrap">${shots.map((s, i) => `<div class="phone${i === 2 ? ' big' : ''}"><img src="/assets/screen-${lang}-${s}.jpg" alt="" loading="${i === 2 ? 'eager' : 'lazy'}" width="520"></div>`).join('')}</section>

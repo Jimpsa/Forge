@@ -14,11 +14,11 @@ Demo screens use a sample profile ("Alex"/"Aino") with made-up numbers.
 **App name** (max 30): `Voimo: Training & Nutrition`
 
 **Short description** (max 80):
-`Strength training, food tracking and an AI coach in one calm app.`
+`Strength training, food tracking and an AI coach in one simple but smart app.`
 
 **Full description:**
 
-Voimo brings your training, nutrition and recovery together in one calm, simple app. Strength, one step at a time.
+Voimo brings your training, nutrition and recovery together in one simple but smart app.
 
 **Train smarter**
 • Log workouts quickly, with ready-made programs or your own
@@ -56,11 +56,11 @@ Voimo is a wellness app, not a medical device. It does not diagnose or treat any
 **Sovelluksen nimi** (max 30): `Voimo: Treeni & Ravinto`
 
 **Lyhyt kuvaus** (max 80):
-`Treenit, ruoka ja tekoälyvalmentaja yhdessä selkeässä sovelluksessa.`
+`Treenit, ruoka ja tekoälyvalmentaja – yksinkertainen mutta fiksu sovellus.`
 
 **Pitkä kuvaus:**
 
-Voimo kokoaa treenin, ravinnon ja palautumisen yhteen rauhalliseen ja selkeään sovellukseen. Vahvemmaksi askel kerrallaan.
+Voimo kokoaa treenin, ravinnon ja palautumisen yhteen yksinkertaiseen mutta fiksuun sovellukseen.
 
 **Treenaa fiksummin**
 • Kirjaa treenit nopeasti valmiilla ohjelmilla tai omillasi
