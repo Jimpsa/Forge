@@ -11,6 +11,7 @@ import { CycleCard } from '../components/Cycle';
 import { RecapCard, RingsCard, StreakCard } from '../components/Rewards';
 import { programInfo } from '../lib/program';
 import { PrepCard } from '../components/Prep';
+import { BackupNudge } from '../components/BackupNudge';
 import type { Tab } from '../App';
 import { tr, trs, locale } from '../i18n';
 
@@ -129,6 +130,7 @@ export function Today({ go }: { go: (t: Tab) => void }) {
         </div>
       </div>
 
+      <BackupNudge onBackup={() => go('profile')} />
       <PrepCard />
 
       <details className="more">

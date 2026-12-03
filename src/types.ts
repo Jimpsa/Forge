@@ -156,6 +156,7 @@ export interface AppState {
   program?: SavedProgram;
   mealPlan?: SavedMealPlan;
   celebrated?: Celebrated;
+  nudges?: { backupSnoozeUntil?: string; backupDismissed?: number }; // backup prompt: snoozed until date, times dismissed
 }
 
 export type Severity = 0 | 1 | 2 | 3; // none, mild, moderate, severe

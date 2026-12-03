@@ -11,6 +11,7 @@ import { fmt, today } from '../lib/util';
 import { Group, NumField, Seg, Stat } from '../components/ui';
 import { Cloud, Database, Palette, Ruler, ShieldCheck, Smartphone } from 'lucide-react';
 import { AccountCard } from '../components/Account';
+import { consumeOpenAccount } from '../components/BackupNudge';
 import { LegalSheet } from '../components/Legal';
 import { cloudAvailable, useAccount } from '../lib/cloud';
 import { askConfirm, notify } from '../components/confirm';
@@ -115,6 +116,7 @@ export function Profile() {
   const sync = useSyncStatus();
   const account = useAccount();
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [openAccount] = useState(consumeOpenAccount);
   const importFile = async (f: File) => {
     try {
       const data = JSON.parse(await f.text());
@@ -129,7 +131,7 @@ export function Profile() {
         <div className="grow"><div className="name">{s.profile.name?.trim() || tr("Profile")}</div><div className="hi">{fmt(s.profile.weightKg, 1)} kg · {tr(s.profile.goal === 'cut' ? 'Lose fat' : s.profile.goal === 'bulk' ? 'Build muscle' : 'Maintain')}</div></div>
       </div>
       {!IS_ARTIFACT && cloudAvailable() && (
-        <Group icon={<Cloud />} title="Account & backup" hint={account.user ? account.user.email : 'Back up your data and use Voimo on more phones'} solo>
+        <Group icon={<Cloud />} defaultOpen={openAccount} title="Account & backup" hint={account.user ? account.user.email : 'Back up your data and use Voimo on more phones'} solo>
           <AccountCard onDoc={() => setPrivacyOpen(true)} />
         </Group>
       )}

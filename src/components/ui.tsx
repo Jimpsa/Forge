@@ -131,9 +131,9 @@ export function EmptyState({ kind, title, text, action }: { kind: 'plate' | 'dum
 }
 
 /** A calm, collapsible settings section: icon + title + one-line hint; content opens in place. */
-export function Group({ icon, title, hint, solo, children }: { icon: ReactNode; title: string; hint?: string; solo?: boolean; children: ReactNode }) {
+export function Group({ icon, title, hint, solo, defaultOpen, children }: { icon: ReactNode; title: string; hint?: string; solo?: boolean; defaultOpen?: boolean; children: ReactNode }) {
   return (
-    <details className={'group' + (solo ? ' solo' : '')}>
+    <details className={'group' + (solo ? ' solo' : '')} open={defaultOpen || undefined}>
       <summary>
         <span className="group-ico">{icon}</span>
         <span className="grow"><span className="group-t">{tr(title)}</span>{hint && <span className="group-s">{tr(hint)}</span>}</span>
