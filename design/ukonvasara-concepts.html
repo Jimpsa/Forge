@@ -1,0 +1,56 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Ukon vasara pendant style</title>
+<style>
+body{margin:0;background:#121014;color:#f4ece8;font-family:Figtree,system-ui,sans-serif;padding:40px;min-width:1180px;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.sub{color:#a39590;margin:0 0 28px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.c{background:#1c181b;border:1px solid #2c2529;border-radius:28px;padding:22px}
+.c h2{margin:0;font-size:19px}.c p{margin:4px 0 16px;color:#a39590;font-size:13px;line-height:1.4;min-height:36px}
+.row{display:flex;align-items:flex-end;gap:12px}
+.icon{width:108px;height:108px;border-radius:27px;display:grid;place-items:center;flex:none;overflow:hidden}
+.sm{width:48px;height:48px;border-radius:13px}.xs{width:28px;height:28px;border-radius:8px}
+.icon svg{width:84%;height:84%}
+.lab{font-size:11px;color:#8b7f7b;margin-top:6px;text-align:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(255,122,61,.15);color:#ff7a3d;margin-bottom:8px}
+</style></head><body>
+<h1>Ukon vasara · pendant style</h1>
+<p class="sub">Inspired by the traditional Finnish Iron Age pendant shape: tapered shaft, ring on top, curved boat-like head. Our own simplified drawing and ornament, in Voimo colours.</p>
+<div class="grid" id="grid"></div>
+<script>
+let uid = 0;
+// Shapes (viewBox 0 0 100 100). Shaft up with a ring, head down.
+const ASYM = 'M43.5 18H56.5Q57 31 58.5 41Q61 52.5 73 53.5Q84.5 53.5 90.5 44Q93.5 40.5 95.5 43.5Q95 50 90.5 56.5Q80 71 60 75L14.5 79Q9 79 9 73.5V68Q9 63.5 14 63.5L35.5 61.5Q41.5 57.5 42 45Q42.5 31 43.5 18Z';
+const SYM = 'M43.5 18H56.5Q57 31 58.5 41Q61 52 73 54L88 52Q94.5 51 92.5 57.5Q86.5 72.5 64 77H36Q13.5 72.5 7.5 57.5Q5.5 51 12 52L27 54Q39 52 41.5 41Q43 31 43.5 18Z';
+const ring = (c) => `<circle cx="50" cy="10.5" r="6.5" fill="none" stroke="${c}" stroke-width="4.2"/>`;
+const grip = (c) => [23, 27].map((y) => `<rect x="44.5" y="${y}" width="11" height="2" rx="1" fill="${c}"/>`).join('');
+const zig = (c, w = 1.6) => `<polyline points="47.8,32 52.2,36 47.8,40 52.2,44 48.3,48" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const arcs = (c, sym, w = 1.5) => { let d = ''; const xs = sym ? [22, 31, 40, 49, 58, 67, 76] : [17, 25, 33, 41, 49, 57]; for (const x of xs) d += `M${x - 3.2} ${sym ? 72 : 75.5 - (x > 45 ? (x - 45) * 0.06 : 0)}a3.2 3.2 0 0 1 6.4 0`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+const edge = (c, sym) => `<path d="${sym ? 'M14 61C22 64 32 66 42 66H58C68 66 78 64 86 61' : 'M14 69H38C50 68.5 62 67 72 63C80 60 86 56 90 51'}" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`;
+function pendant({ fill, line, sym = false, ornament = true, facet = null }) {
+  const id = 'cp' + uid++; const shape = sym ? SYM : ASYM;
+  let s = `<svg viewBox="2 0 96 96"><defs><clipPath id="${id}"><path d="${shape}"/></clipPath></defs>${ring(fill)}<path d="${shape}" fill="${fill}"/>`;
+  if (facet) s += `<g clip-path="url(#${id})"><rect x="50" y="0" width="50" height="100" fill="${facet[0]}"/><path d="M0 66H100V100H0Z" fill="${facet[1]}" opacity=".55"/></g>`;
+  if (ornament) s += grip(line) + zig(line) + edge(line, sym) + arcs(line, sym);
+  return s + '</svg>';
+}
+const outline = (c, sym) => `<svg viewBox="2 0 96 96">${ring(c)}<path d="${sym ? SYM : ASYM}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>${zig(c, 2)}${arcs(c, sym, 1.8)}</svg>`;
+const BRONZE = 'url(#none)';
+const T = { ember: 'linear-gradient(145deg,#ff7a3d,#ffb547)', dark: '#1a1418' };
+const C = [
+  ['Pendant silhouette', 'The pure shape, dark on Voimo orange. Reads clearly even when tiny.', 'Clearest', () => pendant({ fill: '#1a0f0a', line: '#1a0f0a', ornament: false }), T.ember],
+  ['With ornament', 'Our own simplified decoration: grip bands, a zigzag down the shaft and a row of arcs along the head, like traditional patterns.', 'Most Finnish', () => pendant({ fill: '#1a0f0a', line: '#ff9a45' }), T.ember],
+  ['Bronze on dark', 'Warm bronze/gold on a dark tile, like the real pendant. Premium and timeless.', 'Most premium', () => pendant({ fill: '#e3a447', line: '#1a1418' }), T.dark],
+  ['Symmetric head', 'Both ends curve up evenly: calmer and more “logo-like”, like a boat or a crescent.', '', () => pendant({ fill: '#1a0f0a', line: '#ff9a45', sym: true }), T.ember],
+  ['Faceted (bear family)', 'Two-tone facets like the bears, so the hammer and bear could live in one visual family.', '', () => pendant({ fill: '#2e1a12', line: '#ff9a45', facet: ['#1a0f0a', '#120a06'] }), T.ember],
+  ['Line art', 'Drawn as a fine outline with the ornament. Elegant, but weaker at small sizes.', '', () => outline('#1a0f0a', false), T.ember],
+];
+const g = document.getElementById('grid');
+for (const [t, d, tag, make, bg] of C) {
+  const tile = (cls) => `<div class="icon ${cls}" style="background:${bg}${bg === T.dark ? ';border:1px solid #3a3036' : ''}">${make()}</div>`;
+  g.insertAdjacentHTML('beforeend', `<div class="c">${tag ? `<span class="tag">${tag}</span>` : ''}<h2>${t}</h2><p>${d}</p>
+  <div class="row"><div class="col">${tile('')}<div class="lab">App icon</div></div>
+  <div class="col">${tile('sm')}<div class="lab">Home screen</div></div>
+  <div class="col">${tile('xs')}<div class="lab">Tiny</div></div></div></div>`);
+}
+</script></body></html>
