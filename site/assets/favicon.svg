@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><linearGradient id="tile" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#261c21"/><stop offset="1" stop-color="#121014"/></linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#ff7a3d" stop-opacity=".25"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/></radialGradient></defs>
+  <rect width="512" height="512" rx="116" fill="url(#tile)"/><rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <g transform="translate(51 51) scale(4.1)">
+  
+  <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="43" fill="none" stroke="url(#ring)" stroke-width="5"/>
+  <g transform="translate(21 17.8) scale(.58)">
+    <polygon points="14,16 86,16 91,24 88,42 73,37 50,39 27,37 12,42 9,24" fill="#ffb547"/>
+    <polygon points="14,16 86,16 91,24 9,24" fill="#ffd27a"/>
+    <polygon points="50,24 91,24 88,42 73,37 50,39" fill="#e08a2e"/>
+    <rect x="43.5" y="38" width="13" height="44" rx="3" fill="#ffb547"/>
+    <rect x="50" y="38" width="6.5" height="44" fill="#e08a2e"/>
+    <g fill="#c9741f"><rect x="42.5" y="48" width="15" height="3" rx="1.5"/><rect x="42.5" y="56" width="15" height="3" rx="1.5"/><rect x="42.5" y="64" width="15" height="3" rx="1.5"/><rect x="42.5" y="72" width="15" height="3" rx="1.5"/></g>
+    <circle cx="50" cy="89" r="6" fill="none" stroke="#ffb547" stroke-width="4.5"/>
+  </g>
+</g>
+</svg>

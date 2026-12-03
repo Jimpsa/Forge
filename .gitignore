@@ -9,3 +9,4 @@ dist-artifact
 *.jks
 *.keystore.b64
 voimo-upload*
+site/dist/

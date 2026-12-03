@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run",
-    "test:e2e": "npm run build && npm run build:artifact && node tests/e2e/run.mjs"
+    "test:e2e": "npm run build && npm run build:artifact && node tests/e2e/run.mjs",
+    "site:build": "node site/build.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
