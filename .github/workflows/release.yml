@@ -88,12 +88,14 @@ jobs:
           KEY_PW: ${{ secrets.VOIMO_UPLOAD_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/voimo-upload.jks"
+            # Pasted secrets often carry a stray space or line break: strip them.
+            clean() { printf '%s' "$1" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+            printf '%s' "$KEYSTORE_B64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/voimo-upload.jks"
             echo "VOIMO_UPLOAD_KEYSTORE=$RUNNER_TEMP/voimo-upload.jks" >> "$GITHUB_ENV"
-            echo "VOIMO_UPLOAD_STORE_PASSWORD=$STORE_PW" >> "$GITHUB_ENV"
-            echo "VOIMO_UPLOAD_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-            echo "VOIMO_UPLOAD_KEY_PASSWORD=$KEY_PW" >> "$GITHUB_ENV"
-            echo "Signing with the private upload key."
+            echo "VOIMO_UPLOAD_STORE_PASSWORD=$(clean "$STORE_PW")" >> "$GITHUB_ENV"
+            echo "VOIMO_UPLOAD_KEY_ALIAS=$(clean "$KEY_ALIAS")" >> "$GITHUB_ENV"
+            echo "VOIMO_UPLOAD_KEY_PASSWORD=$(clean "$KEY_PW")" >> "$GITHUB_ENV"
+            echo "Signing with the private upload key ($(wc -c < "$RUNNER_TEMP/voimo-upload.jks") bytes)."
           else
             echo "No upload key secrets: signing with the test key."
           fi
