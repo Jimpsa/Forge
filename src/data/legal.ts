@@ -1,4 +1,4 @@
-// Legal texts live in docs/legal/*.md (also readable on GitHub) and are bundled into the app,
+// Legal texts live in docs/legal/*.md, are bundled into the app and are published on voimoapp.com,
 // in English, Finnish and Swedish. The English text is the reference version.
 import privacy from '../../docs/legal/privacy-policy.md?raw';
 import terms from '../../docs/legal/terms-of-use.md?raw';
@@ -24,4 +24,5 @@ export type LegalDoc = keyof typeof LEGAL_DOCS;
 /** The document in the app's current language. */
 export const legalText = (d: LegalDoc) => { const l = lang(); const x = LEGAL_DOCS[d]; return l === 'fi' ? x.fi : l === 'sv' ? x.sv : x.text; };
 
-export const LEGAL_URL = 'https://github.com/jimpsa/Forge/blob/main/docs/legal';
+/** The same document on the website, in the app's current language. */
+export const legalUrl = (d: LegalDoc) => { const l = lang(); return `https://voimoapp.com${l === 'en' ? '' : '/' + l}/${d}/`; };

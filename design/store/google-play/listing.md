@@ -96,6 +96,5 @@ Voimo on hyvinvointisovellus, ei lääkinnällinen laite. Se ei diagnosoi eikä 
 ## Other Play Console fields
 - **Category:** Health & Fitness
 - **Contact email:** hello.voimo@gmail.com
-- **Website:** https://voimoapp.com (once live)
-- **Privacy policy URL:** https://github.com/jimpsa/Forge/blob/main/docs/legal/privacy-policy.md
-  (move to voimoapp.com/privacy when the website exists)
+- **Website:** https://voimoapp.com
+- **Privacy policy URL:** https://voimoapp.com/privacy/

@@ -2,7 +2,7 @@ import { VoimoLogo } from './Brand';
 import { trs } from '../i18n';
 import { useState } from 'react';
 import { mutate, useAppState, replaceState, defaultState } from '../lib/storage';
-import { LEGAL_DOCS, LEGAL_URL, LEGAL_VERSION, legalText, type LegalDoc } from '../data/legal';
+import { LEGAL_DOCS, legalUrl, LEGAL_VERSION, legalText, type LegalDoc } from '../data/legal';
 import { Md } from './Markdown';
 import { Sheet } from './ui';
 import { askConfirm } from './confirm';
@@ -18,7 +18,7 @@ export function LegalSheet({ doc, onClose }: { doc: LegalDoc | null; onClose: ()
   return (
     <Sheet open onClose={onClose} title={trs(d.title)}>
       <div className="small legal-text"><Md text={legalText(doc).replace(/^# .*\n/, '')} /></div>
-      <p className="tiny muted" style={{ marginTop: 12 }}>{tr("Also available at")}{' '}{LEGAL_URL}</p>
+      <p className="tiny muted" style={{ marginTop: 12 }}>{tr("Also available at")}{' '}<a href={legalUrl(doc)} target="_blank" rel="noreferrer">{legalUrl(doc).replace('https://', '')}</a></p>
     </Sheet>
   );
 }
