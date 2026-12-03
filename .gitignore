@@ -10,3 +10,4 @@ dist-artifact
 *.keystore.b64
 voimo-upload*
 site/dist/
+site/voimo-site-upload.zip
