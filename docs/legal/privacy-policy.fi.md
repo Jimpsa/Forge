@@ -6,10 +6,9 @@ Tässä selosteessa kerrotaan, mitä henkilötietoja Voimo-sovellus käsittelee,
 
 ## 1. Rekisterinpitäjä
 
-- Rekisterinpitäjä: [KOKO NIMI TAI YRITYKSEN NIMI]
-- Y-tunnus: [Y-TUNNUS, jos yritys tai toiminimi]
-- Osoite: [KATUOSOITE, POSTINUMERO, KAUPUNKI, SUOMI]
-- Sähköposti tietosuoja-asioissa: [TIETOSUOJAYHTEYSHENKILÖN SÄHKÖPOSTI]
+- Rekisterinpitäjä: Jimmy Anders Holmi
+- Osoite: Franzeninkatu 3 B 78, 00500 Helsinki
+- Sähköposti tietosuoja-asioissa: hello.voimo@gmail.com
 
 Voimolla ei ole nimettyä tietosuojavastaavaa, koska laki ei sitä edellytä. Ota tietosuojakysymyksissä yhteyttä suoraan rekisterinpitäjään.
 

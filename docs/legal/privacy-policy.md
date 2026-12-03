@@ -6,10 +6,9 @@ This policy explains what personal data the Voimo app processes, why, and what r
 
 ## 1. Who is responsible (data controller)
 
-- Controller: [FULL NAME OR COMPANY NAME]
-- Business ID (Y-tunnus): [Y-TUNNUS, if a company or sole trader]
-- Address: [STREET ADDRESS, POSTCODE, CITY, FINLAND]
-- Email for privacy matters: [PRIVACY CONTACT EMAIL]
+- Controller: Jimmy Anders Holmi
+- Address: Franzeninkatu 3 B 78, 00500 Helsinki, Finland
+- Email for privacy matters: hello.voimo@gmail.com
 
 Voimo does not have a designated data protection officer, because it is not legally required. Contact the controller directly with any privacy question.
 

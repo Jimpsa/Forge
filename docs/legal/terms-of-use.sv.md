@@ -6,10 +6,9 @@ Dessa villkor gäller appen Voimo (Android-appen, webbappen och claude.ai-versio
 
 ## 1. Leverantör
 
-- [FULLSTÄNDIGT NAMN ELLER FÖRETAGSNAMN]
-- FO-nummer (Y-tunnus): [FO-NUMMER, om tillämpligt]
-- Adress: [GATUADRESS, POSTNUMMER, ORT, FINLAND]
-- E-post: [KONTAKT-E-POST]
+- Jimmy Anders Holmi
+- Adress: Franzeninkatu 3 B 78, 00500 Helsingfors, Finland
+- E-post: hello.voimo@gmail.com
 
 ## 2. Vad Voimo är (och inte är)
 

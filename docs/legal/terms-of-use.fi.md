@@ -6,10 +6,9 @@ Näitä ehtoja sovelletaan Voimo-sovellukseen (Android-sovellus, verkkosovellus 
 
 ## 1. Palveluntarjoaja
 
-- [KOKO NIMI TAI YRITYKSEN NIMI]
-- Y-tunnus: [Y-TUNNUS, jos on]
-- Osoite: [KATUOSOITE, POSTINUMERO, KAUPUNKI, SUOMI]
-- Sähköposti: [YHTEYSSÄHKÖPOSTI]
+- Jimmy Anders Holmi
+- Osoite: Franzeninkatu 3 B 78, 00500 Helsinki
+- Sähköposti: hello.voimo@gmail.com
 
 ## 2. Mitä Voimo on (ja mitä ei)
 

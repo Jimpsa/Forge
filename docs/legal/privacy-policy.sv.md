@@ -6,10 +6,9 @@ Den här policyn förklarar vilka personuppgifter appen Voimo behandlar, varför
 
 ## 1. Personuppgiftsansvarig
 
-- Personuppgiftsansvarig: [FULLSTÄNDIGT NAMN ELLER FÖRETAGSNAMN]
-- FO-nummer (Y-tunnus): [FO-NUMMER, om företag eller enskild näringsidkare]
-- Adress: [GATUADRESS, POSTNUMMER, ORT, FINLAND]
-- E-post för integritetsfrågor: [E-POST FÖR INTEGRITETSFRÅGOR]
+- Personuppgiftsansvarig: Jimmy Anders Holmi
+- Adress: Franzeninkatu 3 B 78, 00500 Helsingfors, Finland
+- E-post för integritetsfrågor: hello.voimo@gmail.com
 
 Voimo har inget utsett dataskyddsombud, eftersom det inte krävs enligt lag. Kontakta den personuppgiftsansvarige direkt med frågor om integritet.
 

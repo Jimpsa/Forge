@@ -6,10 +6,9 @@ These terms apply to the Voimo app (Android app, web app and the claude.ai versi
 
 ## 1. Provider
 
-- [FULL NAME OR COMPANY NAME]
-- Business ID (Y-tunnus): [Y-TUNNUS, if applicable]
-- Address: [STREET ADDRESS, POSTCODE, CITY, FINLAND]
-- Email: [CONTACT EMAIL]
+- Jimmy Anders Holmi
+- Address: Franzeninkatu 3 B 78, 00500 Helsinki, Finland
+- Email: hello.voimo@gmail.com
 
 ## 2. What Voimo is (and isn’t)
 

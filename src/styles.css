@@ -413,5 +413,8 @@ body { background:
 .btn.soft { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 700; }
 /* Brand */
 .brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand-tile { display: grid; place-items: center; flex: none; background: linear-gradient(145deg, #ff7a3d, #ffb547); box-shadow: 0 8px 20px -10px rgba(255, 122, 61, .6); }
+/* Badge colours: amber on dark, deeper orange on light (see design/brand-kit). */
+:root { --badge-ring-a: #ff7a3d; --badge-ring-b: #ffb547; --badge-main: #ffb547; --badge-top: #ffd27a; --badge-shade: #e08a2e; --badge-band: #c9741f; }
+:root[data-mode="light"] { --badge-ring-a: #ea6a2c; --badge-ring-b: #f59a3a; --badge-main: #ea6a2c; --badge-top: #ff9147; --badge-shade: #c5531c; --badge-band: #a8441b; }
+@media (prefers-color-scheme: light) { :root[data-mode="system"] { --badge-ring-a: #ea6a2c; --badge-ring-b: #f59a3a; --badge-main: #ea6a2c; --badge-top: #ff9147; --badge-shade: #c5531c; --badge-band: #a8441b; } }
 .brand-word { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: 1; }
