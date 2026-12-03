@@ -43,3 +43,9 @@ Local build (needs Android Studio / SDK): `npm run build && npx cap sync android
 
 Pushing to `main` runs `.github/workflows/release.yml`: web app → GitHub Pages, OTA bundle, and Android APK → GitHub Release.
 Enable Pages once under Settings → Pages → Source: **GitHub Actions**.
+
+## Releasing to Google Play
+Every push to `main` builds the Android app. Release builds are signed with the private upload key from the
+GitHub secrets `VOIMO_UPLOAD_KEYSTORE_B64`, `VOIMO_UPLOAD_STORE_PASSWORD`, `VOIMO_UPLOAD_KEY_ALIAS` and
+`VOIMO_UPLOAD_KEY_PASSWORD` (Play App Signing re-signs for the store). The `.aab` for Google Play is in the
+workflow run's artifacts (`voimo-play-bundle-<version>`); the `.apk` is attached to the GitHub Release.
