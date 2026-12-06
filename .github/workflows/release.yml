@@ -125,8 +125,12 @@ jobs:
           tag_name: v${{ env.FORGE_VERSION }}
           name: Voimo ${{ env.FORGE_VERSION }}
           make_latest: true
-          files: out/*.apk
+          files: |
+            out/*.apk
+            play/*.aab
           body: |
+            **Google Play:** upload `voimo-${{ env.FORGE_VERSION }}.aab` in Play Console (don't open it on a phone).
+
             **Install on Android:** download `voimo-${{ env.FORGE_VERSION }}.apk` below on your phone and open it.
             (First time: allow your browser to "install unknown apps".) Installing over an older Voimo version keeps your data.
             Coming from the old "Forge" app? Voimo installs as a new app: sign in under Profile → Account & backup in the old app first, then sign in in Voimo to get your data.
