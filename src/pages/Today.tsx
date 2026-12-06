@@ -5,7 +5,7 @@ import { dailyTargets, entriesFor, isTrainingDay, totalsFor } from '../lib/nutri
 import { fmt, fmtDuration, today } from '../lib/util';
 import { MEALS } from '../types';
 import { WaterCard } from './Diet';
-import { startWorkout } from './Train';
+import { requestOpenBuilder, startWorkout } from './Train';
 import { ReadinessCard } from '../components/Readiness';
 import { CycleCard } from '../components/Cycle';
 import { RecapCard, RingsCard, StreakCard } from '../components/Rewards';
@@ -50,8 +50,11 @@ export function Today({ go }: { go: (t: Tab) => void }) {
     return last(a.name) - last(b.name);
   })[0];
   const name = s.profile.name?.trim();
+  // New users: no program and no workouts yet. Don't pick a workout for them; let them choose.
+  const fresh = !programInfo(s) && s.sessions.length === 0 && !s.active;
 
-  const headline = s.active ? tr('Your workout is waiting')
+  const headline = fresh ? tr('Welcome! Let’s set up your training.')
+    : s.active ? tr('Your workout is waiting')
     : todays.length ? tr('Strong work today. Time to refuel.')
     : training ? tr('Ready for today’s session?')
     : tr('Rest day. Eat well and recover.');
@@ -82,11 +85,20 @@ export function Today({ go }: { go: (t: Tab) => void }) {
       <div className="hero">
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div className="tiny" style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em' }}>
-            {s.active ? tr('Workout in progress') : todays.length ? tr('Done today') : tr(training ? 'Today’s workout' : 'Next workout')}
+            {fresh ? tr('Get started') : s.active ? tr('Workout in progress') : todays.length ? tr('Done today') : tr(training ? 'Today’s workout' : 'Next workout')}
           </div>
           <button className="orb" onClick={() => go('train')} aria-label={tr('Open ›')}><ArrowUpRight /></button>
         </div>
-        {s.active ? (
+        {fresh ? (
+          <>
+            <div className="big">{tr('Choose how you want to train')}</div>
+            <div className="small muted">{tr('Build a program for your goal, schedule and equipment, or pick one of the ready-made workouts.')}</div>
+            <div className="grid2" style={{ marginTop: 14 }}>
+              <button className="btn primary" onClick={() => { requestOpenBuilder(); go('train'); }}>{tr('Build my program')}</button>
+              <button className="btn" onClick={() => go('train')}>{tr('Ready-made workouts')}</button>
+            </div>
+          </>
+        ) : s.active ? (
           <>
             <div className="big">{trs(s.active.name)}</div>
             <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => go('train')}>{tr('Continue')}</button>
@@ -116,7 +128,7 @@ export function Today({ go }: { go: (t: Tab) => void }) {
         <Tile title="This week" sub="sessions" value={String(week.sessions)} chip={sessDelta ? (sessDelta > 0 ? '+' : '') + sessDelta : undefined} down={sessDelta < 0} goal={week.sessions ? tr('avg effort {v0}/10', { v0: fmt(week.avgRpe, 1) }) : trs(ratio.status)} onClick={() => go('progress')} />
       </div>
 
-      {!todays.length && <ReadinessCard compact />}
+      {!todays.length && !fresh && <ReadinessCard compact />}
 
       <div className="card">
         <div className="row between" style={{ marginBottom: 4 }}><h2 style={{ margin: 0 }}>{tr('Your day')}</h2><button className="orb" style={{ color: 'var(--muted)' }} onClick={() => go('diet')} aria-label={tr('Log food ›')}><ArrowUpRight /></button></div>

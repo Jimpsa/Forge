@@ -30,13 +30,17 @@ export function startWorkout(t?: Template) {
   });
 }
 
+/** Lets the Today screen open the program builder directly. */
+export const requestOpenBuilder = () => { try { sessionStorage.setItem('voimo.openBuilder', '1'); } catch { /* ignore */ } };
+const consumeOpenBuilder = () => { try { const v = sessionStorage.getItem('voimo.openBuilder') === '1'; sessionStorage.removeItem('voimo.openBuilder'); return v; } catch { return false; } };
+
 export function Train() {
   const s = useAppState();
   const [cardioOpen, setCardioOpen] = useState(false);
   const [detail, setDetail] = useState<Session | null>(null);
   const [tplEdit, setTplEdit] = useState<Template | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
-  const [builder, setBuilder] = useState(false);
+  const [builder, setBuilder] = useState(consumeOpenBuilder);
   const summarySheet = summary && <SavedSummary summary={summary} onClose={() => setSummary(null)} />;
   if (s.active) return <><ActiveWorkoutView onSaved={setSummary} />{summarySheet}</>;
   const week = weeklySummaries(s, 1)[0];
