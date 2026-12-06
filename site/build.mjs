@@ -93,12 +93,12 @@ const write = (rel, html) => { const f = path.join(OUT, rel, 'index.html'); fs.m
 // ---------- home pages ----------
 const T = {
   en: {
-    title: 'Voimo — Training & Nutrition', desc: 'Strength training, food tracking and an AI coach in one simple but smart app.',
-    tag: 'Training, nutrition and an AI coach in one simple but smart app.',
+    title: 'Voimo — Training & Nutrition', desc: 'Strength training, food tracking and coaching in one simple but smart app.',
+    tag: 'Training, nutrition and coaching in one simple but smart app.',
     soon: ['Coming soon to Google Play', 'App Store later'], cta: 'Get notified at launch',
     features: [['🏋️', 'Train smarter', 'Log workouts fast. Weight suggestions tell you when to add weight and when to hold back.'],
       ['🥗', 'Eat with a plan', 'Calories, macros, vitamins and Nordic foods. Meal plans that follow your training days.'],
-      ['🧭', 'A coach that adapts', 'Clear advice from your real progress, plus an AI coach for your questions.'],
+      ['🧭', 'A coach that adapts', 'Clear advice from your real progress. An AI chat for your questions is coming soon.'],
       ['🌙', 'Listens to your body', 'Daily readiness check, optional cycle-aware advice and gut-health tools.'],
       ['🔥', 'Stay motivated', 'Streaks, badges, strength levels and weekly recaps.'],
       ['🇫🇮', 'Made in Finland', 'In English, Finnish and Swedish. Built around Nordic food and everyday life.']],
@@ -106,12 +106,12 @@ const T = {
     links: ['Privacy policy', 'Terms of use', 'Health & safety'], contact: 'Contact', legalLang: 'en',
   },
   fi: {
-    title: 'Voimo — Treeni & Ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja tekoälyvalmentaja yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
-    tag: 'Treeni, ravinto ja tekoälyvalmentaja yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
+    title: 'Voimo — Treeni & Ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
+    tag: 'Treeni, ravinto ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
     soon: ['Tulossa pian Google Playhin', 'App Store myöhemmin'], cta: 'Ilmoita minulle julkaisusta',
     features: [['🏋️', 'Treenaa fiksummin', 'Kirjaa treenit nopeasti. Painoehdotukset kertovat, milloin nostaa ja milloin pitää maltti.'],
       ['🥗', 'Syö suunnitelmallisesti', 'Kalorit, makrot, vitamiinit ja suomalaiset ruoat. Ateriasuunnitelmat treenipäiviesi mukaan.'],
-      ['🧭', 'Mukautuva valmentaja', 'Selkeät neuvot todellisen kehityksesi pohjalta ja tekoälyvalmentaja kysymyksiisi.'],
+      ['🧭', 'Mukautuva valmentaja', 'Selkeät neuvot todellisen kehityksesi pohjalta. Tekoälychat kysymyksillesi on tulossa pian.'],
       ['🌙', 'Kuuntelee kehoasi', 'Päivittäinen valmiuskysely, halutessasi kuukautiskierron huomiointi ja suoliston hyvinvoinnin työkalut.'],
       ['🔥', 'Pysy motivoituneena', 'Putket, merkit, voimatasot ja viikkoyhteenvedot.'],
       ['🇫🇮', 'Suomalainen', 'Suomeksi, ruotsiksi ja englanniksi. Tehty pohjoismaiseen ruokaan ja arkeen.']],
@@ -148,9 +148,36 @@ for (const l of ['en', 'fi', 'sv']) for (const [slug, file] of Object.entries(DO
   write(`${l === 'en' ? '' : l + '/'}${slug}`, page({ lang: l, title, desc: title, body, canonical: `${legalBase(l)}/${slug}/`, og: `og-${l === 'fi' ? 'fi' : 'en'}.jpg` }));
 }
 
+// ---------- account deletion page (required by Google Play) ----------
+const DEL = {
+  en: { title: 'Delete your Voimo account', html: `<h1>Delete your Voimo account</h1>
+<p>A Voimo account is optional. It stores your email address and a backup of your app data (training, food, body and other logs) in the EU.</p>
+<h2>Delete it in the app</h2>
+<ol><li>Open Voimo and go to <strong>Profile</strong>.</li><li>Open <strong>Account &amp; backup</strong>.</li><li>Tap <strong>Delete account</strong> and confirm.</li></ol>
+<p>This permanently deletes your account, your email address and your cloud backup right away. Data stored on your phone stays there until you delete it (Profile → Your data → Delete all data) or uninstall the app.</p>
+<h2>Can’t use the app?</h2>
+<p>Email <a href="mailto:hello.voimo@gmail.com?subject=Delete%20my%20Voimo%20account">hello.voimo@gmail.com</a> from the address you signed in with and ask us to delete your account. We delete the account and all its data within 30 days and confirm by email.</p>
+<h2>What is kept</h2>
+<p>Nothing from your account is kept after deletion, except copies in our hosting provider’s short-term system backups, which expire automatically on the provider’s own schedule. See the <a href="/privacy/">privacy policy</a> for details.</p>` },
+  fi: { title: 'Poista Voimo-tilisi', html: `<h1>Poista Voimo-tilisi</h1>
+<p>Voimo-tili on vapaaehtoinen. Siihen tallennetaan sähköpostiosoitteesi ja varmuuskopio sovelluksen tiedoista (treenit, ruoka, keho ja muut kirjaukset) EU:ssa.</p>
+<h2>Poista tili sovelluksessa</h2>
+<ol><li>Avaa Voimo ja siirry <strong>Profiiliin</strong>.</li><li>Avaa <strong>Tili ja varmuuskopio</strong>.</li><li>Napauta <strong>Poista tili</strong> ja vahvista.</li></ol>
+<p>Tili, sähköpostiosoitteesi ja pilvivarmuuskopio poistetaan pysyvästi heti. Puhelimeen tallennetut tiedot säilyvät, kunnes poistat ne (Profiili → Tietosi → Poista kaikki tiedot) tai poistat sovelluksen.</p>
+<h2>Etkö pääse sovellukseen?</h2>
+<p>Lähetä sähköpostia osoitteeseen <a href="mailto:hello.voimo@gmail.com?subject=Poista%20Voimo-tilini">hello.voimo@gmail.com</a> siitä osoitteesta, jolla kirjauduit, ja pyydä tilin poistoa. Poistamme tilin ja kaikki sen tiedot 30 päivän kuluessa ja vahvistamme poiston sähköpostilla.</p>
+<h2>Mitä säilytetään</h2>
+<p>Tilistäsi ei säilytetä mitään poiston jälkeen, lukuun ottamatta palveluntarjoajamme lyhytaikaisia järjestelmävarmuuskopioita, jotka vanhenevat automaattisesti palveluntarjoajan oman aikataulun mukaan. Lisätietoja <a href="/fi/privacy/">tietosuojaselosteessa</a>.</p>` },
+};
+for (const [l, d] of Object.entries(DEL)) {
+  const base = l === 'en' ? '' : '/fi';
+  write(`${l === 'en' ? '' : 'fi/'}delete-account`, page({ lang: l, title: d.title, desc: d.title, canonical: `${base}/delete-account/`, og: `og-${l}.jpg`,
+    body: `${nav(l, l === 'en' ? '/' : '/fi/')}<main class="doc">${d.html}</main>${footer(T[l], l)}` }));
+}
+
 // 404 + robots
 fs.writeFileSync(path.join(OUT, '404.html'), page({ lang: 'en', title: 'Voimo', desc: 'Page not found', canonical: '/', og: 'og-en.jpg', body: `${nav('en', '/')}<main class="hero wrap"><h1>404</h1><p class="sub">This page doesn’t exist. <a href="/">Go to the home page</a>.</p></main>` }));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-const urls = ['/', '/fi/', ...['', '/fi', '/sv'].flatMap((b) => Object.keys(DOCS).map((s) => `${b}/${s}/`))];
+const urls = ['/', '/fi/', '/delete-account/', '/fi/delete-account/', ...['', '/fi', '/sv'].flatMap((b) => Object.keys(DOCS).map((s) => `${b}/${s}/`))];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('')}</urlset>\n`);
 console.log('built', urls.length, 'pages into', path.relative(ROOT, OUT));

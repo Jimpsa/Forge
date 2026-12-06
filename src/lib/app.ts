@@ -16,5 +16,6 @@ export const REPO_URL = 'https://github.com/jimpsa/Forge';
  * receiving an over-the-air bundle that would need native code they don't have.
  */
 export const MIN_NATIVE_BUILD = 7; // build 7: adds the Haptics plugin (vibration)
-export const RELEASES_URL = `https://github.com/jimpsa/Forge/releases/latest`;
+// New native versions come from Google Play (Play policy: no updating the app from other sources).
+export const RELEASES_URL = 'https://play.google.com/store/apps/details?id=com.voimoapp.app';
 export const UPDATE_BASE = 'https://jimpsa.github.io/Forge/ota';
