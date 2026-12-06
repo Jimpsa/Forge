@@ -13,6 +13,7 @@ import { progression, readiness } from '../lib/readiness';
 import { ReadinessCard } from '../components/Readiness';
 import { ProgramBuilder, ProgramCard } from './ProgramBuilder';
 import { tr } from '../i18n';
+import { ImportWorkoutSheet } from '../components/ImportWorkout';
 
 const MUSCLES: MuscleGroup[] = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core', 'Full body'];
 
@@ -24,7 +25,8 @@ export function startWorkout(t?: Template) {
       exercises: (t?.exercises ?? []).map((te) => {
         // Pre-fill with today's suggestion (progression + readiness).
         const p = progression(s, te.exerciseId, te.reps, readiness(s));
-        return { exerciseId: te.exerciseId, restSec: te.restSec, targetReps: te.reps, sets: Array.from({ length: te.sets }, () => ({ reps: p.reps, weight: p.weight, done: false })) };
+        const weight = p.kind === 'first' && te.weight ? te.weight : p.weight; // first time: use the plan's weight if it has one
+        return { exerciseId: te.exerciseId, restSec: te.restSec, targetReps: te.reps, sets: Array.from({ length: te.sets }, () => ({ reps: p.reps, weight, done: false })) };
       }),
     };
   });
@@ -41,6 +43,7 @@ export function Train() {
   const [tplEdit, setTplEdit] = useState<Template | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [builder, setBuilder] = useState(consumeOpenBuilder);
+  const [importing, setImporting] = useState(false);
   const summarySheet = summary && <SavedSummary summary={summary} onClose={() => setSummary(null)} />;
   if (s.active) return <><ActiveWorkoutView onSaved={setSummary} />{summarySheet}</>;
   const week = weeklySummaries(s, 1)[0];
@@ -69,7 +72,11 @@ export function Train() {
             <button className="btn sm" onClick={() => startWorkout(t)}>{tr("Start")}</button>
           </div>
         ))}
-        <button className="btn sm ghost" style={{ marginTop: 8 }} onClick={() => setTplEdit({ id: 't-' + uid(), name: 'New template', exercises: [] })}>{tr("+ New template")}</button>
+        <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+          <button className="btn sm ghost" onClick={() => setTplEdit({ id: 't-' + uid(), name: 'New template', exercises: [] })}>{tr("+ New template")}</button>
+          <button className="btn sm ghost" onClick={() => setImporting(true)}>{tr("📋 Import from text")}</button>
+        </div>
+        <ImportWorkoutSheet open={importing} onClose={() => setImporting(false)} />
       </div>
 
       <div className="card">
@@ -404,7 +411,7 @@ function CardioSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 
 // ---------------- Pickers, details, templates ----------------
 
-function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
+export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
   const s = useAppState();
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup | ''>('');

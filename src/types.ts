@@ -96,7 +96,7 @@ export interface Session {
   notes?: string;
 }
 
-export interface TemplateExercise { exerciseId: string; sets: number; reps: number; restSec: number }
+export interface TemplateExercise { exerciseId: string; sets: number; reps: number; restSec: number; weight?: number /* starting weight (kg), e.g. from an imported plan */ }
 export interface Template { id: string; name: string; exercises: TemplateExercise[] }
 
 export interface ActiveWorkout {
