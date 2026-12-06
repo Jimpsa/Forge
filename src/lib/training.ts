@@ -1,8 +1,11 @@
+import { trs } from '../i18n';
 import type { AppState, CardioLog, Exercise, Session, SetLog } from '../types';
 import { BUILTIN_EXERCISES, CARDIO } from '../data/exercises';
 import { addDays, today, weekStart } from './util';
 
 export const allExercises = (s: AppState): Exercise[] => [...s.exercises, ...BUILTIN_EXERCISES];
+/** A workout's display name: Voimo's own names are translated, names the user wrote are shown as written. */
+export const workoutName = (x: { name: string; custom?: boolean }, name = x.name) => (x.custom ? name : trs(name));
 export const exerciseName = (s: AppState, id: string) => allExercises(s).find((e) => e.id === id)?.name ?? 'Unknown exercise';
 
 /** Epley estimated one-rep max. Only trusted up to ~12 reps. */

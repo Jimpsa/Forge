@@ -57,7 +57,15 @@ Face pulls`;
     const active = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')).active);
     check('started the imported workout', active && active.name === 'Day 1 - Upper');
     check('first-time weight from the plan', active && active.exercises[0].sets[0].weight === 80);
-    // Finnish UI shows the import button too.
+    // In Finnish, the user's own names stay as written; Voimo's own workouts are translated.
+    await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('forge.state.v1')); st.active = undefined; st.settings.lang = 'fi';
+      st.templates.push({ id: 't-mine', name: 'Legs', custom: true, exercises: [{ exerciseId: 'x-leg-press', sets: 1, reps: 20, restSec: 90 }] });
+      localStorage.setItem('forge.state.v1', JSON.stringify(st)); });
+    await p.reload(); await p.waitForTimeout(700);
+    await p.locator('.tabs button').nth(2).click(); await p.waitForTimeout(500);
+    const list = await p.locator('.list-item .grow > div:first-child').allInnerTexts();
+    check('own names kept in Finnish', list.includes('Legs') && list.includes('Day 1 - Upper'));
+    check('built-in workout translated', list.includes('Jalat'));
   } catch (e) { console.log('FAIL', e.message); process.exitCode = 1; }
   console.log('errors:', errs.length ? errs : 'none');
   if (errs.length) process.exitCode = 1;

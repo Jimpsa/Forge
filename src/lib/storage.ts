@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { AppState, FoodEntry, Session } from '../types';
 import { DEFAULT_TEMPLATES } from '../data/exercises';
+import { setUserNames } from '../i18n';
 
 const KEY = 'forge.state.v1';
 
@@ -28,10 +29,24 @@ function loadLocal(): AppState {
 }
 
 let state: AppState = loadLocal();
+
+/** Older data has no "custom" flag on workouts: Voimo's own are the default ones and those made by the program
+ *  builder; every other workout name was written by the user and must not be translated. */
+function markUserNames(st: AppState) {
+  const ours = new Set(DEFAULT_TEMPLATES.map((t) => t.id));
+  if (st.program?.inputs) for (const id of st.program.templateIds) ours.add(id);
+  for (const t of st.templates) if (t.custom === undefined && !ours.has(t.id)) t.custom = true;
+  const custom = new Set(st.templates.filter((t) => t.custom).map((t) => t.name));
+  const builtin = new Set(st.templates.filter((t) => !t.custom).map((t) => t.name));
+  for (const x of st.sessions) if (x.custom === undefined && custom.has(x.name) && !builtin.has(x.name)) x.custom = true;
+  setUserNames([...st.exercises.filter((e) => e.custom).map((e) => e.name), ...st.foods.filter((f) => f.source === 'custom' || f.source === 'recipe').map((f) => f.name)]);
+}
+markUserNames(state);
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 function persist() {
+  markUserNames(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   scheduleRemote();
   for (const fn of changeHooks) fn();
@@ -43,6 +58,7 @@ export const onLocalChange = (fn: () => void) => { changeHooks.add(fn); return (
 /** Replace the state with data that came from the cloud: saved locally, but not re-announced as a local change. */
 export function applyCloudState(next: AppState) {
   state = { ...defaultState(), ...next };
+  markUserNames(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   emit();
 }

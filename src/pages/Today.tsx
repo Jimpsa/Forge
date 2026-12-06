@@ -1,6 +1,6 @@
 import { ArrowUpRight, Settings as Gear } from 'lucide-react';
 import { useAppState } from '../lib/storage';
-import { exerciseName, loadRatio, sessionKcal, sessionKind, weeklySummaries } from '../lib/training';
+import { workoutName, exerciseName, loadRatio, sessionKcal, sessionKind, weeklySummaries } from '../lib/training';
 import { dailyTargets, entriesFor, isTrainingDay, totalsFor } from '../lib/nutrition';
 import { fmt, fmtDuration, today } from '../lib/util';
 import { MEALS } from '../types';
@@ -67,7 +67,7 @@ export function Today({ go }: { go: (t: Tab) => void }) {
       const kcal = list.reduce((a, e) => a + (e.nutrients.kcal ?? 0), 0);
       return { key: m.key, hour: MEAL_HOUR[m.key], done: list.length > 0, title: tr(m.label), sub: list.slice(0, 2).map((e) => trs(e.name).split(',')[0]).join(', ') + (list.length > 2 ? ' …' : ''), right: list.length ? `${fmt(kcal)} kcal` : '+', go: 'diet' as Tab };
     }),
-    ...todays.map((x) => ({ key: x.id, hour: new Date(x.startedAt).getHours() + new Date(x.startedAt).getMinutes() / 60, done: true, title: trs(x.name), sub: `${tr(sessionKind(x))} · ${fmtDuration(x.durationMin)} · ≈ ${fmt(sessionKcal(x, s.profile.weightKg))} kcal`, right: hhmm(x.startedAt), go: 'train' as Tab })),
+    ...todays.map((x) => ({ key: x.id, hour: new Date(x.startedAt).getHours() + new Date(x.startedAt).getMinutes() / 60, done: true, title: workoutName(x), sub: `${tr(sessionKind(x))} · ${fmtDuration(x.durationMin)} · ≈ ${fmt(sessionKcal(x, s.profile.weightKg))} kcal`, right: hhmm(x.startedAt), go: 'train' as Tab })),
   ].sort((a, b) => a.hour - b.hour);
 
   const sessDelta = prevWeek && prevWeek.sessions ? week.sessions - prevWeek.sessions : 0;
@@ -100,18 +100,18 @@ export function Today({ go }: { go: (t: Tab) => void }) {
           </>
         ) : s.active ? (
           <>
-            <div className="big">{trs(s.active.name)}</div>
+            <div className="big">{workoutName(s.active)}</div>
             <button className="btn primary block" style={{ marginTop: 12 }} onClick={() => go('train')}>{tr('Continue')}</button>
           </>
         ) : todays.length ? (
           <>
-            <div className="big">{todays.map((x) => trs(x.name)).join(' + ')}</div>
+            <div className="big">{todays.map((x) => workoutName(x)).join(' + ')}</div>
             <div className="small muted">{fmtDuration(todays.reduce((a, x) => a + x.durationMin, 0))} · ≈ {fmt(burned)}{' '}{tr('kcal burned in training')}</div>
             <button className="btn block" style={{ marginTop: 12 }} onClick={() => go('train')}>{tr('Other workout')}</button>
           </>
         ) : (
           <>
-            <div className="big">{next ? trs(next.name.split(' · ')[0]) : tr('Free workout')}</div>
+            <div className="big">{next ? workoutName(next, next.name.split(' · ')[0]) : tr('Free workout')}</div>
             {next && <div className="small muted">{next.exercises.slice(0, 4).map((e) => trs(exerciseName(s, e.exerciseId))).join(' · ')}{next.exercises.length > 4 ? ' …' : ''}</div>}
             <div className="grid2" style={{ marginTop: 14 }}>
               {next && <button className="btn primary" onClick={() => { startWorkout(next); go('train'); }}>{tr('Start')}</button>}

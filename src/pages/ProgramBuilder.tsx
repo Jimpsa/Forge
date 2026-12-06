@@ -9,7 +9,7 @@ import { today, uid } from '../lib/util';
 import { Bar, Seg, Sheet } from '../components/ui';
 import { askConfirm } from '../components/confirm';
 import { startWorkout } from './Train';
-import { exerciseName } from '../lib/training';
+import { exerciseName, workoutName } from '../lib/training';
 import { tr } from '../i18n';
 
 const DEFAULTS: ProgramInputs = { goal: 'muscle', days: 3, minutes: 60, level: 'beginner', equipment: 'gym', pullupBar: true, avoid: [], priorities: all('normal'), seed: 0 };
@@ -36,15 +36,15 @@ export function ProgramCard({ onBuild }: { onBuild: () => void }) {
       </div>
       {deload && <p className="small" style={{ color: 'var(--warn)', marginTop: 4 }}>{tr("Deload week: do about half the sets with lighter weights (RPE 6). You’ll come back stronger.")}</p>}
       <div className="row" style={{ marginTop: 10 }}>
-        <button className="btn primary grow" onClick={() => startWorkout(next)}>{tr("Start")}{' '}{trs(next.name.split(' · ')[0])}</button>
+        <button className="btn primary grow" onClick={() => startWorkout(next)}>{tr("Start")}{' '}{workoutName(next, next.name.split(' · ')[0])}</button>
         <button className="btn" onClick={() => setView(true)}>{tr("View")}</button>
       </div>
-      <p className="tiny muted" style={{ marginTop: 6 }}>{tr("Next:")}{' '}{trs(next.name)}</p>
+      <p className="tiny muted" style={{ marginTop: 6 }}>{tr("Next:")}{' '}{workoutName(next)}</p>
       <Sheet open={view} onClose={() => setView(false)} title={trs(program.name)}>
         <p className="small muted">{trs(program.summary)} · {trs(program.weekdays.join(', '))}</p>
         {templates.map((t) => (
           <div key={t.id} className="list-item" style={{ display: 'block' }}>
-            <div className="row between"><strong className="small">{trs(t.name)}</strong><button className="btn sm" onClick={() => { setView(false); startWorkout(t); }}>{tr("Start")}</button></div>
+            <div className="row between"><strong className="small">{workoutName(t)}</strong><button className="btn sm" onClick={() => { setView(false); startWorkout(t); }}>{tr("Start")}</button></div>
             <div className="tiny muted">{trs(t.exercises.map((e) => `${exerciseName(s, e.exerciseId)} ${e.sets}×${e.reps}`).join(' · '))}</div>
           </div>
         ))}

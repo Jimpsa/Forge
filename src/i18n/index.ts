@@ -123,6 +123,9 @@ export function t(text: string, vars?: Record<string, string | number>): string 
 }
 export const tr = t;
 /** Translate a value that may be missing or not a string (render helpers). */
-export const trs = <T,>(x: T): T => (typeof x === 'string' ? (lookup(x) as unknown as T) : x);
+/** Names the user wrote themselves (their own exercises, foods, recipes): always shown as written. */
+const USER_NAMES = new Set<string>();
+export const setUserNames = (names: Iterable<string>) => { USER_NAMES.clear(); for (const n of names) USER_NAMES.add(n); };
+export const trs = <T,>(x: T): T => (typeof x === 'string' ? (USER_NAMES.has(x) ? x : (lookup(x) as unknown as T)) : x);
 /** Has the active language a translation for this exact text? */
 export const hasTr = (text: string) => current !== 'en' && DICTS[current][text] !== undefined;

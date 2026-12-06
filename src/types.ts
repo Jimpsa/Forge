@@ -87,6 +87,7 @@ export interface Session {
   id: string;
   date: string;
   name: string;
+  custom?: boolean; // name written by the user: never translated
   startedAt: number;
   endedAt?: number;
   durationMin: number;
@@ -97,10 +98,11 @@ export interface Session {
 }
 
 export interface TemplateExercise { exerciseId: string; sets: number; reps: number; restSec: number; weight?: number /* starting weight (kg), e.g. from an imported plan */ }
-export interface Template { id: string; name: string; exercises: TemplateExercise[] }
+export interface Template { id: string; name: string; exercises: TemplateExercise[]; custom?: boolean /* name written by the user: never translated */ }
 
 export interface ActiveWorkout {
   name: string;
+  custom?: boolean; // name written by the user: never translated
   startedAt: number;
   exercises: ExerciseLog[];
   cardio: CardioLog[];

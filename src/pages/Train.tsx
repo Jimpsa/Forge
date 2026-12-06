@@ -2,7 +2,7 @@ import { trs } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CardioActivity, CardioLog, MuscleGroup, Session, Template } from '../types';
 import { mutate, useAppState, getState } from '../lib/storage';
-import { e1rm, workingSets, allExercises, detectPRs, exerciseHistory, exerciseName, loadRatio, pace, RPE_LABELS, sessionKcal, sessionKind, sessionLoad, sessionSets, sessionVolume, weeklySummaries } from '../lib/training';
+import { workoutName, e1rm, workingSets, allExercises, detectPRs, exerciseHistory, exerciseName, loadRatio, pace, RPE_LABELS, sessionKcal, sessionKind, sessionLoad, sessionSets, sessionVolume, weeklySummaries } from '../lib/training';
 import { CARDIO } from '../data/exercises';
 import { fmt, fmtDuration, fmtPace, prettyDate, today, uid } from '../lib/util';
 import { EmptyState, NumField, Sheet, Stat } from "../components/ui";
@@ -21,7 +21,7 @@ export function startWorkout(t?: Template) {
   const s = getState();
   mutate((st) => {
     st.active = {
-      name: t?.name ?? 'Workout', startedAt: Date.now(), cardio: [], restSec: 120,
+      name: t?.name ?? 'Workout', custom: t?.custom, startedAt: Date.now(), cardio: [], restSec: 120,
       exercises: (t?.exercises ?? []).map((te) => {
         // Pre-fill with today's suggestion (progression + readiness).
         const p = progression(s, te.exerciseId, te.reps, readiness(s));
@@ -65,7 +65,7 @@ export function Train() {
         {s.templates.map((t) => (
           <div key={t.id} className="list-item">
             <div className="grow click" style={{ cursor: 'pointer' }} onClick={() => startWorkout(t)}>
-              <div>{trs(t.name)}</div>
+              <div>{workoutName(t)}</div>
               <div className="tiny muted">{trs(t.exercises.map((e) => exerciseName(s, e.exerciseId)).join(' · '))}</div>
             </div>
             <button className="btn sm ghost" onClick={() => setTplEdit(t)}>{tr("Edit")}</button>
@@ -73,7 +73,7 @@ export function Train() {
           </div>
         ))}
         <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
-          <button className="btn sm ghost" onClick={() => setTplEdit({ id: 't-' + uid(), name: 'New template', exercises: [] })}>{tr("+ New template")}</button>
+          <button className="btn sm ghost" onClick={() => setTplEdit({ id: 't-' + uid(), name: '', exercises: [], custom: true })}>{tr("+ New template")}</button>
           <button className="btn sm ghost" onClick={() => setImporting(true)}>{tr("📋 Import from text")}</button>
         </div>
         <ImportWorkoutSheet open={importing} onClose={() => setImporting(false)} />
@@ -99,7 +99,7 @@ export function Train() {
         {sessions.slice(0, 50).map((x) => (
           <div key={x.id} className="list-item click" onClick={() => setDetail(x)}>
             <div className="grow">
-              <div>{trs(x.name)} <span className="pill">{trs(sessionKind(x))}</span></div>
+              <div>{workoutName(x)} <span className="pill">{trs(sessionKind(x))}</span></div>
               <div className="tiny muted">{prettyDate(x.date)} · {fmtDuration(x.durationMin)}{' '}{tr("· effort")}{' '}{x.rpe}/10
                 {trs(x.exercises.length > 0 && tr(" · {v0} sets · {v1} kg", { v0: sessionSets(x), v1: fmt(sessionVolume(x)) }))}
                 {x.cardio.map((c, i) => <span key={i}> · {trs(CARDIO.find((a) => a.key === c.activity)?.label)}{trs(c.distanceKm ? tr(" {v0} km", { v0: fmt(c.distanceKm, 2) }) : '')}</span>)}
@@ -148,7 +148,7 @@ function ActiveWorkoutView({ onSaved }: { onSaved: (s: Summary) => void }) {
   return (
     <div>
       <div className="page-head">
-        <input value={trs(a.name)} onChange={(e) => upd((w) => { w.name = e.target.value; })} style={{ fontSize: '1.2rem', fontWeight: 700, maxWidth: 260 }} />
+        <input value={workoutName(a)} onChange={(e) => upd((w) => { w.name = e.target.value; w.custom = true; })} style={{ fontSize: '1.2rem', fontWeight: 700, maxWidth: 260 }} />
         <span className="num muted">{Math.floor(elapsed / 60)}:{trs(String(elapsed % 60).padStart(2, '0'))}</span>
       </div>
 
@@ -338,7 +338,7 @@ function FinishSheet({ open, onClose, onSaved, elapsedMin }: { open: boolean; on
     const st = getState();
     const a = st.active!;
     const session: Session = {
-      id: uid(), date: today(), name: a.name || 'Workout', startedAt: a.startedAt, endedAt: Date.now(), durationMin: dur ?? elapsedMin, rpe, notes: notes || undefined, cardio: a.cardio,
+      id: uid(), date: today(), name: a.name || 'Workout', ...(a.custom ? { custom: true } : {}), startedAt: a.startedAt, endedAt: Date.now(), durationMin: dur ?? elapsedMin, rpe, notes: notes || undefined, cardio: a.cardio,
       exercises: a.exercises.map((e) => ({ ...e, sets: e.sets.filter((x) => x.done) })).filter((e) => e.sets.length > 0),
     };
     const prs = detectPRs(st, session);
@@ -448,7 +448,7 @@ function SessionDetail({ session, onClose }: { session: Session | null; onClose:
   if (!session) return null;
   const x = session;
   return (
-    <Sheet open onClose={onClose} title={trs(x.name)}>
+    <Sheet open onClose={onClose} title={workoutName(x)}>
       <p className="small muted">{prettyDate(x.date)} · {trs(sessionKind(x))}{' '}{tr("· effort")}{' '}{x.rpe}/10 ({trs(RPE_LABELS[x.rpe])})</p>
       <div className="grid3" style={{ margin: '12px 0' }}>
         <Stat v={fmtDuration(x.durationMin)} l="duration" />
@@ -490,7 +490,7 @@ function TemplateEditor({ template, onClose }: { template: Template; onClose: ()
     <>
       <Sheet open={!adding} onClose={onClose} title={tr("Template")}>
         <div className="stack">
-          <label className="field"><span>{tr("Name")}</span><input value={t.name} onChange={(e) => setT({ ...t, name: e.target.value })} /></label>
+          <label className="field"><span>{tr("Name")}</span><input value={t.custom ? t.name : trs(t.name)} onChange={(e) => setT({ ...t, name: e.target.value, custom: true })} /></label>
           <div className="row tiny muted"><span className="grow">{tr("Exercise")}</span><span style={{ width: 56 }}>{tr("Sets")}</span><span style={{ width: 56 }}>{tr("Reps")}</span><span style={{ width: 64 }}>{tr("Rest s")}</span><span style={{ width: 30 }} /></div>
           {t.exercises.map((e, i) => (
             <div key={i} className="row">

@@ -72,7 +72,7 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
           }
           return { exerciseId: id, sets: r.sets, reps: r.reps, restSec: r.restSec, ...(r.weight ? { weight: r.weight } : {}) };
         });
-        newTemplates.push({ id: 't-' + uid(), name: d.name.trim() || tr('Imported workout'), exercises });
+        newTemplates.push({ id: 't-' + uid(), name: d.name.trim() || tr('Imported workout'), exercises, custom: true });
       }
       st.templates.push(...newTemplates);
       if (asProgram && newTemplates.length > 1) {
