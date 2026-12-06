@@ -1,5 +1,8 @@
 /* Theme: Ember (default) or Green, each with dark + light. Set on <html data-palette data-mode>. */
 :root {
+  /* Space for the iPhone notch / Dynamic Island and the Android status bar (0 on other screens). */
+  --sat: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+  --sab: max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
   --bg: #121014; --surface: #1c181b; --surface-2: #272125; --border: #3a3036;
   --text: #f4ece8; --muted: #a39590; --accent: #ff7a3d; --accent-2: #ffc24b; --accent-ink: #1a0f0a;
   --glow: rgba(255, 122, 61, .35); --accent-soft: rgba(255, 122, 61, .15);
@@ -51,7 +54,7 @@ p { margin: .25rem 0; }
 .tiny { font-size: .68rem; }
 .num { font-variant-numeric: tabular-nums; }
 
-.app { max-width: 760px; margin: 0 auto; padding: 16px 16px calc(84px + env(safe-area-inset-bottom)); }
+.app { max-width: 760px; margin: 0 auto; padding: calc(16px + var(--sat)) 16px calc(84px + var(--sab)); }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 16px; }
 
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
@@ -99,14 +102,14 @@ label.field > span { display: block; font-size: .8rem; color: var(--muted); marg
 .pill.accent { background: var(--accent-soft); color: var(--accent); }
 .pill.warn { background: rgba(245, 163, 91, .15); color: var(--warn); }
 
-.tabs { position: fixed; bottom: 0; left: 0; right: 0; background: var(--tabbar); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 20; }
+.tabs { position: fixed; bottom: 0; left: 0; right: 0; background: var(--tabbar); backdrop-filter: blur(10px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding-bottom: var(--sab); z-index: 20; }
 .tabs nav { display: flex; width: 100%; max-width: 760px; }
 .tabs button { flex: 1; min-width: 0; background: none; border: none; color: var(--muted); padding: 10px 0 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; }
 .tabs button .ico { font-size: 1.25rem; line-height: 1; }
 .tabs button.on { color: var(--accent); }
 
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
-.sheet { background: var(--surface); width: 100%; max-width: 760px; max-height: 92vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); border: 1px solid var(--border); }
+.sheet { background: var(--surface); width: 100%; max-width: 760px; max-height: calc(100dvh - var(--sat) - 12px); overflow: auto; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + var(--sab)); border: 1px solid var(--border); }
 @media (min-width: 800px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 18px; } }
 
 .set-row { display: grid; grid-template-columns: 34px 1fr 1fr 64px 40px; gap: 8px; align-items: center; margin-top: 6px; }
@@ -115,7 +118,7 @@ label.field > span { display: block; font-size: .8rem; color: var(--muted); marg
 .check { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; color: var(--muted); }
 .check.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-.rest-banner { position: sticky; top: 8px; z-index: 10; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 10px 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.rest-banner { position: sticky; top: calc(8px + var(--sat)); z-index: 10; background: var(--accent); color: var(--accent-ink); border-radius: 12px; padding: 10px 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .rpe-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .rpe-grid button { padding: 10px 0; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); cursor: pointer; font-weight: 600; }
 .rpe-grid button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -227,7 +230,7 @@ main.app > * { animation: fade-in .2s ease-out; }
 .empty-state svg.illu { width: 120px; height: 90px; }
 
 /* Toast (badge earned etc.) */
-.toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--border)); box-shadow: 0 12px 30px -12px rgba(0,0,0,.5); animation: rise .45s cubic-bezier(.2,.9,.3,1.3) both; max-width: calc(100% - 32px); }
+.toast { position: fixed; left: 50%; bottom: calc(86px + var(--sab)); transform: translateX(-50%); z-index: 70; display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent-2) 55%, var(--border)); box-shadow: 0 12px 30px -12px rgba(0,0,0,.5); animation: rise .45s cubic-bezier(.2,.9,.3,1.3) both; max-width: calc(100% - 32px); }
 
 /* Switch */
 .switch { position: relative; width: 44px; height: 26px; flex: none; display: inline-block; }
@@ -264,7 +267,7 @@ body { background:
 html, #root { background: transparent; }
 html { background: var(--bg); }
 
-.app { padding: 20px 16px calc(112px + env(safe-area-inset-bottom)); }
+.app { padding: calc(20px + var(--sat)) 16px calc(112px + var(--sab)); }
 
 /* Cards */
 .card { background: var(--glass); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px;
@@ -307,7 +310,7 @@ input, select, textarea { border-radius: 14px; border-color: var(--line); backgr
 @media (min-width: 800px) { .sheet { border-radius: 28px; } }
 
 /* Floating round tab bar */
-.tabs { left: 50%; right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(100% - 24px), 520px);
+.tabs { left: 50%; right: auto; bottom: calc(12px + var(--sab)); transform: translateX(-50%); width: min(calc(100% - 24px), 520px);
   padding: 8px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 78%, transparent);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 16px 40px -16px rgba(0,0,0,.55); }
 .tabs nav { align-items: center; }
@@ -320,7 +323,7 @@ input, select, textarea { border-radius: 14px; border-color: var(--line); backgr
 .tabs .tab-pill::after { content: ""; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); box-shadow: 0 8px 22px -8px var(--glow); }
 .tabs .dot { position: absolute; top: 4px; right: calc(50% - 22px); width: 9px; height: 9px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--surface); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.toast { bottom: calc(96px + env(safe-area-inset-bottom)); border-radius: 20px; }
+.toast { bottom: calc(96px + var(--sab)); border-radius: 20px; }
 
 /* Greeting header */
 .hello { display: flex; align-items: center; gap: 12px; margin: 4px 0 14px; }
@@ -418,3 +421,8 @@ body { background:
 :root[data-mode="light"] { --badge-ring-a: #ea6a2c; --badge-ring-b: #f59a3a; --badge-main: #ea6a2c; --badge-top: #ff9147; --badge-shade: #c5531c; --badge-band: #a8441b; }
 @media (prefers-color-scheme: light) { :root[data-mode="system"] { --badge-ring-a: #ea6a2c; --badge-ring-b: #f59a3a; --badge-main: #ea6a2c; --badge-top: #ff9147; --badge-shade: #c5531c; --badge-band: #a8441b; } }
 .brand-word { font-family: var(--font-display); font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+
+/* Status bar strip (iPhone notch / Dynamic Island, Android status bar): content scrolls under a soft fade
+   instead of colliding with the clock and battery icons. Zero height on screens without one. */
+body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); z-index: 25; pointer-events: none;
+  background: linear-gradient(var(--bg) 70%, color-mix(in srgb, var(--bg) 0%, transparent)); }
