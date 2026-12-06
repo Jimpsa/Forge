@@ -106,7 +106,7 @@ const T = {
     links: ['Privacy policy', 'Terms of use', 'Health & safety'], contact: 'Contact', legalLang: 'en',
   },
   fi: {
-    title: 'Voimo — Treeni & Ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
+    title: 'Voimo — Treeni & ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
     tag: 'Treeni, ravinto ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
     soon: ['Tulossa pian Google Playhin', 'App Store myöhemmin'], cta: 'Ilmoita minulle julkaisusta',
     features: [['🏋️', 'Treenaa fiksummin', 'Kirjaa treenit nopeasti. Painoehdotukset kertovat, milloin nostaa ja milloin pitää maltti.'],

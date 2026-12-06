@@ -53,7 +53,7 @@ Voimo is a wellness app, not a medical device. It does not diagnose or treat any
 
 ## Suomi
 
-**Sovelluksen nimi** (max 30): `Voimo: Treeni & Ravinto`
+**Sovelluksen nimi** (max 30): `Voimo: Treeni & ravinto`
 
 **Lyhyt kuvaus** (max 80):
 `Treenit, ruoka ja valmennus – yksinkertainen mutta fiksu sovellus.`
@@ -64,13 +64,13 @@ Voimo kokoaa treenin, ravinnon ja palautumisen yhteen yksinkertaiseen mutta fiks
 
 **Treenaa fiksummin**
 • Kirjaa treenit nopeasti valmiilla ohjelmilla tai omillasi
-• Painoehdotukset kertovat, milloin lisätä painoa ja milloin pitää maltti
+• Painoehdotukset kertovat, milloin lisätä painoa ja milloin pitää malttinsa
 • Päivittäinen valmiuskysely mukauttaa treenin vointiisi
 • Luo ohjelma tavoitteesi, aikataulusi ja välineidesi mukaan
 
 **Syö suunnitelmallisesti**
 • Seuraa kaloreita, proteiinia, hiilihydraatteja, rasvaa, vitamiineja ja kivennäisaineita
-• Laaja ruokatietokanta suomalaisine ruokineen, viivakoodiskanneri ja lihan rasvaprosentin säätö
+• Laaja ruokatietokanta, jossa myös suomalaiset ruoat, viivakoodinlukija ja lihan rasvaprosentin valinta
 • Ateriasuunnitelmat eri ruokavalioille treenipäiviesi mukaan
 • Tavoitteet, jotka mukautuvat todelliseen painokehitykseesi
 
@@ -79,13 +79,13 @@ Voimo kokoaa treenin, ravinnon ja palautumisen yhteen yksinkertaiseen mutta fiks
 • Tulossa pian: tekoälyvalmentaja, jolta voit kysyä treenistä, ravinnosta ja suoliston hyvinvoinnista
 
 **Pysy motivoituneena**
-• Putket, merkit, voimatasot ja viikkoyhteenvedot
+• Treeniputket, merkit, voimatasot ja viikkoyhteenvedot
 • Halutessasi kuukautiskierron huomioivat treenivinkit
-• Halutessasi suoliston hyvinvoinnin ja histamiinin työkalut
+• Halutessasi työkalut suoliston hyvinvointiin ja histamiinin seurantaan
 
 **Yksityisyys edellä**
 • Toimii täysin ilman tiliä – tietosi pysyvät puhelimessasi
-• Vapaaehtoinen ilmainen tili varmuuskopiointiin ja usealle puhelimelle, tallennus EU:ssa
+• Vapaaehtoinen ilmainen tili varmuuskopiointiin ja käyttöön usealla puhelimella – tiedot tallennetaan EU:ssa
 • Ei mainoksia, tietoja ei myydä
 • Suomeksi, ruotsiksi ja englanniksi
 
