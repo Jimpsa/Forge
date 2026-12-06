@@ -41,6 +41,7 @@ function md(text) {
 
 // ---------- shared page shell ----------
 const css = `
+:focus-visible{outline:3px solid #ffb547;outline-offset:3px;border-radius:6px}
 @font-face{font-family:Brico;font-weight:800;font-display:swap;src:url(/assets/bricolage-grotesque-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:Fig;font-weight:400;font-display:swap;src:url(/assets/figtree-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Fig;font-weight:600;font-display:swap;src:url(/assets/figtree-latin-600-normal.woff2) format('woff2')}
@@ -126,11 +127,15 @@ const footer = (t, l) => `<footer><div class="wrap"><div class="links"><a href="
   <p>${t.contact}: <a href="mailto:${EMAIL}">${EMAIL}</a> · © ${YEAR} Voimo · Jimmy Anders Holmi, Helsinki</p></div></footer>`;
 for (const [lang, t] of Object.entries(T)) {
   const shots = ['4-coach', '1-today', '2-workout', '3-diet', '5-progress'];
+  const ALT = {
+    en: { '4-coach': 'Voimo coach screen with advice from your progress', '1-today': 'Voimo Today screen with the next workout, calories and protein', '2-workout': 'Logging a workout in Voimo with weight suggestions', '3-diet': 'Voimo food log with calories and macros', '5-progress': 'Voimo progress screen with strength levels and streaks' },
+    fi: { '4-coach': 'Voimon valmentaja-näkymä: neuvot kehityksesi pohjalta', '1-today': 'Voimon Tänään-näkymä: seuraava treeni, kalorit ja proteiini', '2-workout': 'Treenin kirjaus Voimossa painoehdotuksineen', '3-diet': 'Voimon ruokapäiväkirja: kalorit ja makrot', '5-progress': 'Voimon kehitysnäkymä: voimatasot ja treeniputket' },
+  }[lang];
   const body = `${nav(lang, lang === 'en' ? '/' : '/fi/')}
   <main><section class="hero wrap"><div class="mark">${badge}</div><h1>Voimo</h1><p class="tag">${t.tag}</p>
     <div class="soon">${t.soon.map((s) => `<span class="pill">${s}</span>`).join('')}</div>
     <a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(lang === 'fi' ? 'Ilmoita Voimon julkaisusta' : 'Notify me when Voimo launches')}">${t.cta}</a></section>
-  <section class="phones wrap">${shots.map((s, i) => `<div class="phone${i === 2 ? ' big' : ''}"><img src="/assets/screen-${lang}-${s}.jpg" alt="" loading="${i === 2 ? 'eager' : 'lazy'}" width="520"></div>`).join('')}</section>
+  <section class="phones wrap">${shots.map((s, i) => `<div class="phone${i === 2 ? ' big' : ''}"><img src="/assets/screen-${lang}-${s}.jpg" alt="${ALT[s]}" loading="${i === 2 ? 'eager' : 'lazy'}" width="520"></div>`).join('')}</section>
   <section class="features wrap">${t.features.map(([i, h, p]) => `<div class="card"><div class="ico">${i}</div><h3>${h}</h3><p>${p}</p></div>`).join('')}</section>
   <section class="private wrap"><h2>${t.privH}</h2><p>${t.privP}</p></section></main>${footer(t, t.legalLang)}`;
   write(lang === 'en' ? '' : 'fi', page({ lang, title: t.title, desc: t.desc, body, canonical: lang === 'en' ? '/' : '/fi/', og: `og-${lang}.jpg` }));
