@@ -1801,5 +1801,6 @@
 "This replaces your current program.": "Tämä korvaa nykyisen ohjelmasi.",
 "Save {v0} workouts": "Tallenna {v0} treeniä",
 "My imported program": "Tuotu ohjelmani",
-"{v0} workouts, imported from text": "{v0} treeniä, tuotu tekstistä"
+"{v0} workouts, imported from text": "{v0} treeniä, tuotu tekstistä",
+"Set {v0}/{v1}": "Sarja {v0}/{v1}"
 }

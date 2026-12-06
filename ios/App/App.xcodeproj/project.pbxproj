@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		13E137607792279918C71C81 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5E3EB128BB200B30ADF7E0E7 /* Foundation.framework */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -15,10 +16,42 @@
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		5BFEBD71E87B8C881801E1EB /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 067E4EF2E5FE354912CEF6FB /* MainViewController.swift */; };
+		79DB2C5FFA8CF83C1CF3EEDA /* VoimoLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6B3D0A8D82DD555B66FFD9F /* VoimoLiveActivity.swift */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		9F5EEF4F40E911FD39D774F9 /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */; };
+		AB588814EAEF2956B75728FE /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */; };
+		B50EF6036388BB17859889BD /* LiveActivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266D7C0FA5CB42FD55050BC5 /* LiveActivityPlugin.swift */; };
+		D1D1AB6E45AB5FF021EA34FD /* VoimoLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		91B804B63C7F80F0AA6F617B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 68E713B5A9821E9B1EB5A891;
+			remoteInfo = VoimoLiveActivity;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C590E7E137B04292747CC608 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D1D1AB6E45AB5FF021EA34FD /* VoimoLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		067E4EF2E5FE354912CEF6FB /* MainViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		266D7C0FA5CB42FD55050BC5 /* LiveActivityPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LiveActivityPlugin.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -28,8 +61,13 @@
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		504EC3131FED79650016851F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
+		5E3EB128BB200B30ADF7E0E7 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		78EF9782A430AE2B7AB49BFC /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		A6B3D0A8D82DD555B66FFD9F /* VoimoLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoimoLiveActivity.swift; sourceTree = "<group>"; };
+		CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
+		D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VoimoLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,15 +79,43 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		CDCCC527054E247DED3C81A0 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13E137607792279918C71C81 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		05B472363988A763CC1EA583 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		21E030C81917BCEC7310F55E /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				5E3EB128BB200B30ADF7E0E7 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
+				05B472363988A763CC1EA583 /* Shared */,
+				BA01172CB0846CFEB829851C /* Frameworks */,
+				5BF130E3A6C2D6E723BB1C54 /* VoimoLiveActivity */,
 			);
 			sourceTree = "<group>";
 		};
@@ -57,6 +123,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -73,8 +140,28 @@
 				504EC3131FED79650016851F /* Info.plist */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				266D7C0FA5CB42FD55050BC5 /* LiveActivityPlugin.swift */,
+				067E4EF2E5FE354912CEF6FB /* MainViewController.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		5BF130E3A6C2D6E723BB1C54 /* VoimoLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				A6B3D0A8D82DD555B66FFD9F /* VoimoLiveActivity.swift */,
+				78EF9782A430AE2B7AB49BFC /* Info.plist */,
+			);
+			name = VoimoLiveActivity;
+			path = VoimoLiveActivity;
+			sourceTree = "<group>";
+		};
+		BA01172CB0846CFEB829851C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				21E030C81917BCEC7310F55E /* iOS */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,10 +174,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				C590E7E137B04292747CC608 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				732E0CDD2524E32BE3368F18 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -99,6 +188,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		68E713B5A9821E9B1EB5A891 /* VoimoLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3741815AE0721D1176154481 /* Build configuration list for PBXNativeTarget "VoimoLiveActivity" */;
+			buildPhases = (
+				9F170A8ADB70D6DF50C61C22 /* Sources */,
+				CDCCC527054E247DED3C81A0 /* Frameworks */,
+				199B516BD898EE309396B704 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VoimoLiveActivity;
+			productName = VoimoLiveActivity;
+			productReference = D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -133,11 +239,19 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				68E713B5A9821E9B1EB5A891 /* VoimoLiveActivity */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		199B516BD898EE309396B704 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -160,10 +274,31 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				AB588814EAEF2956B75728FE /* WorkoutActivityAttributes.swift in Sources */,
+				B50EF6036388BB17859889BD /* LiveActivityPlugin.swift in Sources */,
+				5BFEBD71E87B8C881801E1EB /* MainViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9F170A8ADB70D6DF50C61C22 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				79DB2C5FFA8CF83C1CF3EEDA /* VoimoLiveActivity.swift in Sources */,
+				9F5EEF4F40E911FD39D774F9 /* WorkoutActivityAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		732E0CDD2524E32BE3368F18 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = VoimoLiveActivity;
+			target = 68E713B5A9821E9B1EB5A891 /* VoimoLiveActivity */;
+			targetProxy = 91B804B63C7F80F0AA6F617B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -185,6 +320,34 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		23B53E3EF59C244CDD699322 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoimoLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Voimo;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.voimoapp.app.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -338,9 +501,45 @@
 			};
 			name = Release;
 		};
+		7310AA5BE283B9B16804FD46 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = VoimoLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Voimo;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.voimoapp.app.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		3741815AE0721D1176154481 /* Build configuration list for PBXNativeTarget "VoimoLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				23B53E3EF59C244CDD699322 /* Release */,
+				7310AA5BE283B9B16804FD46 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

@@ -1795,5 +1795,6 @@
 "This replaces your current program.": "Detta ersätter ditt nuvarande program.",
 "Save {v0} workouts": "Spara {v0} pass",
 "My imported program": "Mitt importerade program",
-"{v0} workouts, imported from text": "{v0} pass, importerade från text"
+"{v0} workouts, imported from text": "{v0} pass, importerade från text",
+"Set {v0}/{v1}": "Set {v0}/{v1}"
 }

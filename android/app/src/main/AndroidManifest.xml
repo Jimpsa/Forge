@@ -41,4 +41,6 @@
     <!-- Barcode scanning of food packages -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Live workout notification (rest timer on the lock screen) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>
