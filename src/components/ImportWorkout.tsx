@@ -1,5 +1,5 @@
 // Training → "Import from text": paste a workout from your notes, check what was understood, save it.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Sheet } from './ui';
 import { notify } from './confirm';
 import { ExercisePicker } from '../pages/Train';
@@ -33,6 +33,16 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
   const [skipped, setSkipped] = useState<string[]>([]);
   const [asProgram, setAsProgram] = useState(false);
   const [picking, setPicking] = useState<{ d: number; r: number } | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  // Switching between the text and the review list: close the keyboard and start from the top,
+  // otherwise the list opens where the text box was scrolled to and its first part is hidden.
+  const step = days === null ? 'text' : 'review';
+  useEffect(() => {
+    if (!open) return;
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const sheet = top.current?.closest('.sheet') as HTMLElement | null;
+    requestAnimationFrame(() => { sheet?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); });
+  }, [step, open]);
 
   const close = () => { setDays(null); setSkipped([]); setPicking(null); onClose(); };
   const read = () => {
@@ -80,6 +90,7 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
   return (
     <>
       <Sheet open={!picking} onClose={close} title={tr('Import from text')}>
+        <div ref={top} />
         {!days ? (
           <div className="stack">
             <p className="small">{tr('Paste a workout from your notes. Write one exercise per line with sets and reps, like “Bench press 3x8 80kg”. A line like “Day 1” or “Push:” starts a new workout.')}</p>

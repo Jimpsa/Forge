@@ -26,7 +26,10 @@ Face pulls`;
     const read = p.getByRole('button', { name: 'Read workout' });
     check('read disabled while empty', await read.isDisabled());
     await p.locator('[role=dialog] textarea').fill(TEXT);
-    await read.click(); await p.waitForTimeout(300);
+    // Scroll the sheet down first (as when typing on a phone), then read: the review must start at the top.
+    await p.locator('.sheet').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    await read.click(); await p.waitForTimeout(400);
+    check('review opens at the top', (await p.locator('.sheet').evaluate((el) => el.scrollTop)) === 0);
     check('found 6 exercises', (await p.getByText('Found 6 exercises').count()) === 1);
     const names = await p.locator('[role=dialog] input').evaluateAll((els) => els.filter((e) => !e.type || e.type === 'text').map((e) => e.value));
     check('day names kept', names.join('|') === 'Day 1 - Upper|Day 2 - Lower');
