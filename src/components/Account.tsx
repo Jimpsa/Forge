@@ -4,6 +4,7 @@ import { mutate, useAppState, useSyncStatus } from '../lib/storage';
 import { today } from '../lib/util';
 import { askConfirm, notify } from './confirm';
 import { tr, trs } from '../i18n';
+import { useCaptcha } from './Captcha';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -11,6 +12,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function friendly(e: unknown) {
   const m = String((e as Error)?.message ?? e ?? '').toLowerCase();
   if (/expired|invalid|otp|token/.test(m)) return tr('That code is wrong or has expired. Check it, or send a new code.');
+  if (/captcha/.test(m)) return tr('The security check failed. Please try again.');
   if (/rate|too many|security purposes|seconds/.test(m)) return tr('Too many attempts. Please wait a minute and try again.');
   if (/fetch|network|failed to|timeout|offline/.test(m)) return tr('No connection. Check your internet and try again.');
   return tr('Something went wrong. Please try again.');
@@ -27,6 +29,7 @@ export function AccountCard({ onDoc }: { onDoc?: () => void }) {
   const [agree, setAgree] = useState(!!s.consent?.cloud);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const captcha = useCaptcha();
   // After signing out or deleting the account, start the sign-in form from the beginning.
   useEffect(() => { if (!user) { setStep('email'); setCode(''); } }, [user]);
 
@@ -72,8 +75,8 @@ export function AccountCard({ onDoc }: { onDoc?: () => void }) {
             <span>{tr('I agree that my Voimo data, including health data, is backed up to my account on servers in the EU, as described in the')}{' '}
               {onDoc ? <button type="button" className="btn-link" onClick={onDoc}>{tr('Privacy policy')}</button> : tr('Privacy policy')}.</span>
           </label>
-          <button className="btn primary block" disabled={busy || !agree || !EMAIL.test(email.trim())} onClick={() => run(async () => {
-            await sendCode(email);
+          <button className="btn primary block" disabled={busy || !agree || !EMAIL.test(email.trim()) || !captcha.ready} onClick={() => run(async () => {
+            try { await sendCode(email, captcha.token); } finally { captcha.reset(); }
             mutate((st) => { if (st.consent) st.consent.cloud = today(); });
             setStep('code'); setCode('');
           })}>{busy ? tr('Sending…') : tr('Send sign-in code')}</button>
@@ -90,11 +93,12 @@ export function AccountCard({ onDoc }: { onDoc?: () => void }) {
             notify(tr('Signed in. Your data is now backed up.'));
           })}>{busy ? tr('Signing in…') : tr('Sign in')}</button>
           <div className="grid2">
-            <button className="btn sm" disabled={busy} onClick={() => run(() => sendCode(email))}>{tr('Send a new code')}</button>
+            <button className="btn sm" disabled={busy || !captcha.ready} onClick={() => run(async () => { try { await sendCode(email, captcha.token); } finally { captcha.reset(); } })}>{tr('Send a new code')}</button>
             <button className="btn sm ghost" disabled={busy} onClick={() => { setStep('email'); setErr(''); }}>{tr('Use another email')}</button>
           </div>
         </div>
       )}
+      <div style={{ marginTop: 8 }}>{captcha.view}</div>
       {err && <p className="small" style={{ color: 'var(--danger)', marginTop: 8 }}>{err}</p>}
     </div>
   );

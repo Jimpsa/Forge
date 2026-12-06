@@ -17,7 +17,8 @@ const isConflict = (e: unknown) => e instanceof ConflictError || (e as { conflic
 /** Everything the app needs from a cloud backend. Tests plug in an in-memory fake via window.__voimoBackend. */
 export interface Backend {
   getUser(): Promise<CloudUser | null>;
-  sendCode(email: string): Promise<void>;
+  /** captchaToken: one-time bot-check token, required once captcha is switched on in Supabase. */
+  sendCode(email: string, captchaToken?: string): Promise<void>;
   verifyCode(email: string, code: string): Promise<CloudUser>;
   signOut(): Promise<void>;
   load(): Promise<{ data: AppState; rev: number } | null>;
@@ -39,7 +40,7 @@ function supabaseBackend(url: string, key: string): Backend {
   const fail = (e: { message?: string } | null) => { if (e) throw new Error(e.message || 'Request failed'); };
   return {
     async getUser() { const c = await client(); const { data } = await c.auth.getSession(); return user(data.session?.user); },
-    async sendCode(email) { const c = await client(); const { error } = await c.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }); fail(error); },
+    async sendCode(email, captchaToken) { const c = await client(); const { error } = await c.auth.signInWithOtp({ email, options: { shouldCreateUser: true, captchaToken } }); fail(error); },
     async verifyCode(email, code) {
       const c = await client(); const { data, error } = await c.auth.verifyOtp({ email, token: code, type: 'email' }); fail(error);
       const u = user(data.user); if (!u) throw new Error('Sign-in failed'); return u;
@@ -146,7 +147,7 @@ export async function startCloud() {
   } catch { setAccount({ ready: true }); }
 }
 
-export async function sendCode(email: string) { await getBackend()!.sendCode(email.trim().toLowerCase()); }
+export async function sendCode(email: string, captchaToken?: string) { await getBackend()!.sendCode(email.trim().toLowerCase(), captchaToken); }
 
 /** Finish sign-in. On a new device, the account's data is merged with whatever is on this phone. */
 export async function verifyCode(email: string, code: string) {

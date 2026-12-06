@@ -11,8 +11,12 @@ create table if not exists public.user_state (
   data       jsonb       not null,
   rev        bigint      not null default 1,
   updated_at timestamptz not null default now(),
-  constraint user_state_size check (octet_length(data::text) < 15000000)  -- ~15 MB safety cap
+  constraint user_state_size check (octet_length(data::text) < 5000000)  -- ~5 MB cap (years of normal use; limits abuse)
 );
+
+-- Tighten the size cap on projects created with the older 15 MB limit.
+alter table public.user_state drop constraint if exists user_state_size;
+alter table public.user_state add constraint user_state_size check (octet_length(data::text) < 5000000);
 
 alter table public.user_state enable row level security;
 

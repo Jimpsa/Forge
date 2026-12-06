@@ -1771,5 +1771,8 @@
 "📝 Log today": "📝 Kirjaa tänään",
 "🚫 Avoid": "🚫 Vältä",
 "🥩 Build the exact cut & fat %": "🥩 Kokoa tarkka leikkuu ja rasva-%",
-"Coming soon: ask the coach anything about training, food and gut health, and get answers based on your own data. Until then, the Insights tab gives you advice from your real progress.": "Tulossa pian: kysy valmentajalta mitä tahansa treenistä, ruoasta ja suoliston hyvinvoinnista, ja saat vastaukset omien tietojesi pohjalta. Sillä välin Näkemykset-välilehti antaa neuvoja todellisen kehityksesi pohjalta."
+"Coming soon: ask the coach anything about training, food and gut health, and get answers based on your own data. Until then, the Insights tab gives you advice from your real progress.": "Tulossa pian: kysy valmentajalta mitä tahansa treenistä, ruoasta ja suoliston hyvinvoinnista, ja saat vastaukset omien tietojesi pohjalta. Sillä välin Näkemykset-välilehti antaa neuvoja todellisen kehityksesi pohjalta.",
+"The security check could not load. Check your internet and try again.": "Turvatarkistus ei latautunut. Tarkista internetyhteys ja yritä uudelleen.",
+"Running a quick security check…": "Tehdään nopea turvatarkistus…",
+"The security check failed. Please try again.": "Turvatarkistus epäonnistui. Yritä uudelleen."
 }
