@@ -426,3 +426,7 @@ body { background:
    instead of colliding with the clock and battery icons. Zero height on screens without one. */
 body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--sat); z-index: 25; pointer-events: none;
   background: linear-gradient(var(--bg) 70%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+
+/* Filter chips (recipes): outlined when off, filled when on. */
+.btn.fchip:not(.primary) { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.recipe-row { text-align: left; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 10px 0; cursor: pointer; color: inherit; font: inherit; }

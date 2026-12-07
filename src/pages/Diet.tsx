@@ -10,6 +10,7 @@ import { Bar, NumField, Ring, Seg, Sheet } from '../components/ui';
 import { FoodPicker, NutrientTable } from '../components/FoodPicker';
 import { askConfirm } from '../components/confirm';
 import { MealPlanCard, MealPlanner } from './MealPlanner';
+import { RecipesCard, RecipesSheet } from '../components/Recipes';
 import { HistBadge } from '../components/Histamine';
 import { tr } from '../i18n';
 
@@ -107,6 +108,7 @@ export function Diet() {
   const [view, setView] = useState<'log' | 'nutrients'>('log');
   const [myFoods, setMyFoods] = useState(false);
   const [planner, setPlanner] = useState(false);
+  const [recipesOpen, setRecipesOpen] = useState(false);
   const entries = entriesFor(s, date);
   const yesterday = entriesFor(s, addDays(date, -1));
   const totals = sum(entries.map((e) => e.nutrients));
@@ -121,6 +123,8 @@ export function Diet() {
       <div className="card"><MacroSummary date={date} /></div>
       {date === today() && <MealPlanCard onBuild={() => setPlanner(true)} />}
       <MealPlanner open={planner} onClose={() => setPlanner(false)} />
+      <RecipesCard onOpen={() => setRecipesOpen(true)} />
+      <RecipesSheet open={recipesOpen} onClose={() => setRecipesOpen(false)} />
       <div style={{ marginBottom: 14 }}>
         <Seg value={view} onChange={setView} options={[{ value: 'log', label: tr("Food log") }, { value: 'nutrients', label: tr("Vitamins & minerals") }]} />
       </div>

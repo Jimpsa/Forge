@@ -1,0 +1,287 @@
+// Diet → Recipes: browse the recipe library, plan a week of recipes, keep a shopping list,
+// and log a portion that fits the day.
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, ChefHat, Clock } from 'lucide-react';
+import { Share } from '@capacitor/share';
+import { Seg, Sheet } from './ui';
+import { askConfirm, notify } from './confirm';
+import { getState, mutate, useAppState } from '../lib/storage';
+import { dailyTargets, entriesFor, isTrainingDay, sum } from '../lib/nutrition';
+import {
+  addPlanToShopping, addToShopping, defaultMeal, filterRecipes, logRecipe, planDayKcal, planDayProtein, planWeek,
+  recipeById, recipes, rSteps, rText, shopGrams, type Filter, type PlanDiet, type Recipe,
+} from '../lib/recipes';
+import { fmt, today, uid } from '../lib/util';
+import { tr, trs } from '../i18n';
+import { MEALS, type Meal, type RecipePlanMeal } from '../types';
+import type { RecipeMeal } from '../data/recipes';
+
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: 'high-protein', label: 'High protein' },
+  { key: 'quick', label: 'Quick' },
+  { key: 'vegetarian', label: 'Vegetarian' },
+  { key: 'vegan', label: 'Vegan' },
+  { key: 'pescetarian', label: 'Fish' },
+  { key: 'meal-prep', label: 'Meal prep' },
+  { key: 'nordic', label: 'Nordic' },
+];
+const SLOT_MEAL: Record<RecipePlanMeal['slot'], Meal> = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snacks' };
+const SLOT_LABEL: Record<RecipePlanMeal['slot'], string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
+const WEEKDAY = () => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+
+export function RecipesCard({ onOpen }: { onOpen: () => void }) {
+  const s = useAppState();
+  const day = s.recipePlan?.days.find((d) => d.weekday === WEEKDAY());
+  const todayNames = day?.meals.filter((m) => m.slot === 'lunch' || m.slot === 'dinner').map((m) => recipeById(m.recipeId)).filter(Boolean).map((r) => rText(r!.name));
+  return (
+    <button type="button" className="promo" onClick={onOpen}>
+      <span className="promo-ico"><ChefHat /></span>
+      <span className="grow"><span className="promo-t">{tr('Recipes')}</span>
+        <span className="promo-s">{todayNames?.length ? tr('Today: {v0}', { v0: todayNames.join(' · ') }) : tr('{v0} high-protein recipes, from breakfast to dinner', { v0: recipes.length })}</span></span>
+      <ArrowUpRight className="promo-arrow" />
+    </button>
+  );
+}
+
+const Macros = ({ r, k = 1 }: { r: Recipe; k?: number }) => (
+  <span className="num">{fmt((r.perServing.kcal ?? 0) * k)} kcal · {fmt((r.perServing.protein ?? 0) * k)} g {tr('protein')}</span>
+);
+
+type View = 'recipes' | 'plan' | 'shopping';
+interface Open { r: Recipe; portions?: number; meal?: Meal }
+
+export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const s = useAppState();
+  const [view, setView] = useState<View>('recipes');
+  const [sel, setSel] = useState<Open | null>(null);
+  if (!open) return null;
+  const openCount = (s.shopping ?? []).filter((i) => !i.done).length;
+  return (
+    <>
+      <Sheet open={!sel} onClose={onClose} title={tr('Recipes')}>
+        <div className="stack">
+          <Seg value={view} onChange={setView} options={[
+            { value: 'recipes', label: tr('Recipes') },
+            { value: 'plan', label: tr('Week plan') },
+            { value: 'shopping', label: openCount ? tr('Shopping ({v0})', { v0: openCount }) : tr('Shopping') },
+          ]} />
+          {view === 'recipes' ? <Library onOpen={(r) => setSel({ r })} />
+            : view === 'plan' ? <WeekPlan onOpen={setSel} onShopping={() => setView('shopping')} />
+            : <ShoppingList />}
+        </div>
+      </Sheet>
+      {sel && <RecipeDetail key={sel.r.id} {...sel} onBack={() => setSel(null)} onDone={() => { setSel(null); onClose(); }} />}
+    </>
+  );
+}
+
+function Library({ onOpen }: { onOpen: (r: Recipe) => void }) {
+  const [meal, setMeal] = useState<RecipeMeal | 'all'>('all');
+  const [filters, setFilters] = useState<Filter[]>([]);
+  const [q, setQ] = useState('');
+  const list = useMemo(() => filterRecipes(recipes, meal, filters, q), [meal, filters, q]);
+  const toggle = (f: Filter) => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));
+  return (
+    <>
+      <Seg value={meal} onChange={setMeal} options={[{ value: 'all', label: tr('All') }, { value: 'breakfast', label: tr('Breakfast') }, { value: 'main', label: tr('Lunch & dinner') }, { value: 'snack', label: tr('Snacks') }]} />
+      <input type="search" placeholder={tr('Search recipes or ingredients')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        {FILTERS.map((f) => (
+          <button key={f.key} type="button" className={'btn sm fchip' + (filters.includes(f.key) ? ' primary' : '')} aria-pressed={filters.includes(f.key)} onClick={() => toggle(f.key)}>{tr(f.label)}</button>
+        ))}
+      </div>
+      {list.length === 0 && <p className="small muted">{tr('No recipes match. Try removing a filter.')}</p>}
+      {list.map((r) => (
+        <button key={r.id} type="button" className="list-item recipe-row" onClick={() => onOpen(r)}>
+          <div className="grow">
+            <div style={{ fontWeight: 600 }}>{rText(r.name)}</div>
+            <div className="tiny muted"><Macros r={r} /> · {tr('{v0} min', { v0: r.minutes })}</div>
+          </div>
+          {r.highProtein && <span className="pill accent">{tr('High protein')}</span>}
+        </button>
+      ))}
+    </>
+  );
+}
+
+// ---------------- week plan ----------------
+function WeekPlan({ onOpen, onShopping }: { onOpen: (o: Open) => void; onShopping: () => void }) {
+  const s = useAppState();
+  const plan = s.recipePlan;
+  const [diet, setDiet] = useState<PlanDiet>(plan?.diet ?? 'any');
+  const trainDays = s.program?.weekdays ?? ['Mon', 'Wed', 'Fri'];
+  const make = (seed: number, d = diet) => {
+    const days = planWeek((training) => dailyTargets(getState().profile, training).kcal, trainDays, d, seed);
+    mutate((st) => { st.recipePlan = { createdAt: today(), diet: d, seed, days }; });
+  };
+  const dietSeg = <Seg value={diet} onChange={(d) => { setDiet(d); if (plan) make(plan.seed, d); }} options={[{ value: 'any', label: tr('Everything') }, { value: 'vegetarian', label: tr('Vegetarian') }, { value: 'vegan', label: tr('Vegan') }, { value: 'pescetarian', label: tr('Fish') }]} />;
+
+  if (!plan) return (
+    <>
+      <p className="small">{tr('Get a week of recipes sized to your calorie goal: breakfast, lunch, dinner and a snack every day. Training days get bigger portions, and meal-prep dinners turn into the next day’s lunch.')}</p>
+      {dietSeg}
+      <button className="btn primary block" onClick={() => make(Date.now() % 100000)}>{tr('Plan my week')}</button>
+    </>
+  );
+
+  const wd = WEEKDAY();
+  const order = [...plan.days.slice(plan.days.findIndex((d) => d.weekday === wd)), ...plan.days.slice(0, plan.days.findIndex((d) => d.weekday === wd))];
+  return (
+    <>
+      {dietSeg}
+      {order.map((d) => {
+        const target = dailyTargets(s.profile, d.training).kcal;
+        const isToday = d.weekday === wd;
+        return (
+          <div key={d.weekday} className="card flat" style={{ margin: 0, padding: 12, borderColor: isToday ? 'var(--accent)' : undefined }}>
+            <div className="row between">
+              <strong>{isToday ? tr('Today') : trs(d.weekday)}{d.training ? <span className="pill" style={{ marginLeft: 6 }}>{tr('Training day')}</span> : null}</strong>
+              <span className="tiny muted num">{tr('{v0} of {v1} kcal · {v2} g protein', { v0: fmt(planDayKcal(d)), v1: fmt(target), v2: fmt(planDayProtein(d)) })}</span>
+            </div>
+            {d.meals.map((m) => {
+              const r = recipeById(m.recipeId); if (!r) return null;
+              return (
+                <div key={m.slot} className="row" style={{ gap: 8, marginTop: 8 }}>
+                  <span className="tiny muted" style={{ width: 68, flex: 'none' }}>{tr(SLOT_LABEL[m.slot])}</span>
+                  <button type="button" className="btn-link grow small" style={{ textAlign: 'left' }} onClick={() => onOpen({ r, portions: m.portions, meal: SLOT_MEAL[m.slot] })}>
+                    {rText(r.name)}{m.portions !== 1 ? ` ${fmt(m.portions, 1)}×` : ''}{m.leftover ? <span className="pill" style={{ marginLeft: 6 }}>{tr('Leftovers')}</span> : null}
+                  </button>
+                  <span className="tiny muted num">{fmt((r.perServing.kcal ?? 0) * m.portions)}</span>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })}
+      <button className="btn primary block" onClick={() => { mutate((st) => addPlanToShopping(st, plan.days)); onShopping(); }}>{tr('🛒 Add the week to my shopping list')}</button>
+      <div className="grid2">
+        <button className="btn" onClick={() => make((plan.seed * 7 + 13) % 100000)}>{tr('New suggestions')}</button>
+        <button className="btn ghost" onClick={async () => { if (await askConfirm(tr('Remove this week plan?'), tr('Remove'))) mutate((st) => { st.recipePlan = undefined; }); }}>{tr('Remove plan')}</button>
+      </div>
+      <p className="tiny muted">{tr('Tap a meal to see the recipe and log it. Portions are sized to your calorie goal; protein follows from the recipes.')}</p>
+    </>
+  );
+}
+
+// ---------------- shopping list ----------------
+function ShoppingList() {
+  const s = useAppState();
+  const list = s.shopping ?? [];
+  const [text, setText] = useState('');
+  const label = (i: (typeof list)[number]) => (i.grams ? `${fmt(shopGrams(i.grams))} g ${trs(i.name)}` : trs(i.name));
+  const share = async () => {
+    const body = [tr('Shopping list'), ...list.filter((i) => !i.done).map((i) => '• ' + label(i))].join('\n');
+    try { await Share.share({ title: tr('Shopping list'), text: body }); }
+    catch { try { await navigator.clipboard.writeText(body); notify(tr('Copied to the clipboard.')); } catch { /* nothing to do */ } }
+  };
+  const add = () => { const name = text.trim(); if (!name) return; mutate((st) => { (st.shopping ??= []).push({ id: uid(), name }); }); setText(''); };
+  const sorted = [...list.filter((i) => !i.done), ...list.filter((i) => i.done)];
+  return (
+    <>
+      <form className="row" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); add(); }}>
+        <input placeholder={tr('Add an item, e.g. coffee')} value={text} onChange={(e) => setText(e.target.value)} />
+        <button className="btn" disabled={!text.trim()}>{tr('Add')}</button>
+      </form>
+      {list.length === 0 && <p className="small muted">{tr('Your shopping list is empty. Add a recipe’s ingredients from the recipe, or the whole week from the week plan.')}</p>}
+      {sorted.map((i) => (
+        <label key={i.id} className="row small" style={{ gap: 10, padding: '6px 0', borderBottom: '1px solid var(--border)', opacity: i.done ? 0.5 : 1 }}>
+          <input type="checkbox" style={{ width: 'auto' }} checked={!!i.done} onChange={(e) => mutate((st) => { const x = st.shopping?.find((y) => y.id === i.id); if (x) x.done = e.target.checked; })} />
+          <span className="grow" style={{ textDecoration: i.done ? 'line-through' : undefined }}>{label(i)}</span>
+          <button type="button" className="icon-btn" style={{ width: 28 }} aria-label={tr('Remove')} onClick={(e) => { e.preventDefault(); mutate((st) => { st.shopping = st.shopping?.filter((y) => y.id !== i.id); }); }}>✕</button>
+        </label>
+      ))}
+      {list.length > 0 && (
+        <div className="grid2">
+          <button className="btn" onClick={share}>{tr('Share list')}</button>
+          <button className="btn ghost" onClick={async () => {
+            const done = list.some((i) => i.done);
+            if (done) mutate((st) => { st.shopping = st.shopping?.filter((y) => !y.done); });
+            else if (await askConfirm(tr('Clear the whole shopping list?'), tr('Clear'))) mutate((st) => { st.shopping = []; });
+          }}>{list.some((i) => i.done) ? tr('Remove ticked items') : tr('Clear list')}</button>
+        </div>
+      )}
+    </>
+  );
+}
+
+// ---------------- recipe ----------------
+function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone }: Open & { onBack: () => void; onDone: () => void }) {
+  const s = useAppState();
+  const t = today();
+  const target = dailyTargets(s.profile, isTrainingDay(s, t));
+  const eaten = sum(entriesFor(s, t).map((e) => e.nutrients));
+  const left = target.kcal - (eaten.kcal ?? 0);
+  const perKcal = r.perServing.kcal ?? 1;
+  // From the week plan: the planned portion. Otherwise 1, or half a portion when little is left today.
+  const [portions, setPortions] = useState(planned ?? (left > 0 && left < perKcal * 0.75 ? 0.5 : 1));
+  const [meal, setMeal] = useState<Meal>(plannedMeal ?? defaultMeal(r));
+  const [cookFor, setCookFor] = useState(r.servings);
+  const k = cookFor / r.servings;
+  const after = left - perKcal * portions;
+
+  const log = () => {
+    mutate((st) => logRecipe(st, r, portions, meal, t));
+    onDone();
+    notify(tr('Logged {v0} to {v1}.', { v0: rText(r.name), v1: tr(MEALS.find((m) => m.key === meal)!.label).toLowerCase() }));
+  };
+
+  return (
+    <Sheet open onClose={onBack} title={rText(r.name)}>
+      <div className="stack">
+        <div className="row small muted" style={{ gap: 10, flexWrap: 'wrap' }}>
+          <span className="row" style={{ gap: 4 }}><Clock size={14} />{tr('{v0} min', { v0: r.minutes })}</span>
+          {r.highProtein && <span className="pill accent">{tr('High protein')}</span>}
+          {r.tags.map((x) => <span key={x} className="pill">{tr(FILTERS.find((f) => f.key === x)?.label ?? x)}</span>)}
+        </div>
+        <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
+          {(['kcal', 'protein', 'carbs', 'fat'] as const).map((n) => (
+            <div key={n} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
+              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{fmt(r.perServing[n] ?? 0)}{n === 'kcal' ? '' : ' g'}</div>
+              <div className="tiny muted">{tr(n === 'kcal' ? 'kcal' : n === 'protein' ? 'Protein' : n === 'carbs' ? 'Carbs' : 'Fat')}</div>
+            </div>
+          ))}
+        </div>
+        <p className="tiny muted" style={{ marginTop: -6 }}>{tr('Per portion (about {v0} g).', { v0: r.servingGrams })}</p>
+
+        <div>
+          <div className="row between"><h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
+            <div className="row" style={{ gap: 6 }}>
+              <span className="tiny muted">{tr('Portions')}</span>
+              <button className="btn sm ghost" aria-label={tr('Fewer portions')} onClick={() => setCookFor((x) => Math.max(1, x - 1))}>−</button>
+              <span className="num" style={{ minWidth: 18, textAlign: 'center' }}>{cookFor}</span>
+              <button className="btn sm ghost" aria-label={tr('More portions')} onClick={() => setCookFor((x) => Math.min(12, x + 1))}>+</button>
+            </div>
+          </div>
+          <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>
+            {r.foods.map((x) => <li key={x.food.id}><span className="num">{fmt(Math.round((x.grams * k) / 5) * 5 || x.grams * k)} g</span> {trs(x.food.name)}</li>)}
+            {r.extra?.map((x, i) => <li key={i} className="muted">{rText(x)}</li>)}
+          </ul>
+          <button className="btn sm block" onClick={() => { mutate((st) => addToShopping(st, r, cookFor)); notify(tr('Added to your shopping list.')); }}>{tr('🛒 Add to shopping list')}</button>
+        </div>
+
+        <div>
+          <h3 style={{ margin: 0 }}>{tr('Method')}</h3>
+          <ol className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{rSteps(r).map((x, i) => <li key={i} style={{ marginTop: 4 }}>{x}</li>)}</ol>
+        </div>
+
+        <div className="card flat" style={{ margin: 0 }}>
+          <h3 style={{ marginTop: 0 }}>{tr('Log it')}</h3>
+          <div className="row between">
+            <span className="small">{tr('Portion size')}</span>
+            <div className="row" style={{ gap: 6 }}>
+              <button className="btn sm ghost" aria-label={tr('Smaller portion')} onClick={() => setPortions((x) => Math.max(0.5, x - 0.5))}>−</button>
+              <span className="num" style={{ minWidth: 34, textAlign: 'center' }}>{fmt(portions, 1)}×</span>
+              <button className="btn sm ghost" aria-label={tr('Bigger portion')} onClick={() => setPortions((x) => Math.min(3, x + 0.5))}>+</button>
+            </div>
+          </div>
+          <p className="tiny muted" style={{ margin: '6px 0' }}>
+            <Macros r={r} k={portions} /> · {after >= 0 ? tr('{v0} kcal left today after this', { v0: fmt(after) }) : tr('{v0} kcal over today’s goal', { v0: fmt(-after) })}
+          </p>
+          <Seg value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.key, label: tr(m.label) }))} />
+          <button className="btn primary block" style={{ marginTop: 10 }} onClick={log}>{portions === 1 ? tr('Log 1 portion') : tr('Log {v0} portions', { v0: fmt(portions, 1) })}</button>
+        </div>
+        <button className="btn block ghost" onClick={onBack}>{tr('Back')}</button>
+      </div>
+    </Sheet>
+  );
+}

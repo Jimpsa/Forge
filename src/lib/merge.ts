@@ -21,6 +21,7 @@ const KEYED: Record<string, (x: never) => string> = {
   gut: (x: { date: string }) => x.date,
   chat: (x: { at: number; role: string }) => `${x.at}:${x.role}`,
   periodStarts: (x: string) => x,
+  shopping: (x: { id: string }) => x.id,
 };
 const RECORDS = new Set(['water']);
 

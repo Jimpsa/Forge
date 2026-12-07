@@ -157,6 +157,8 @@ export interface AppState {
   consent?: Consent;
   program?: SavedProgram;
   mealPlan?: SavedMealPlan;
+  shopping?: ShoppingItem[];   // shopping list (from recipes or typed in)
+  recipePlan?: RecipePlan;     // a week of recipes
   celebrated?: Celebrated;
   nudges?: { backupSnoozeUntil?: string; backupDismissed?: number }; // backup prompt: snoozed until date, times dismissed
 }
@@ -224,6 +226,12 @@ export interface SavedProgram {
 export interface MealItem { foodId: string; name: string; grams: number; test?: boolean }
 export interface PlannedMeal { slot: string; title: string; items: MealItem[] }
 export interface PlannedDay { weekday: string; training: boolean; meals: PlannedMeal[] }
+/** A line on the shopping list: a food from the database (grams add up) or free text. */
+export interface ShoppingItem { id: string; name: string; foodId?: string; grams?: number; done?: boolean }
+export interface RecipePlanMeal { slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'; recipeId: string; portions: number; leftover?: boolean }
+export interface RecipePlanDay { weekday: string; training: boolean; meals: RecipePlanMeal[] }
+export interface RecipePlan { createdAt: string; diet: 'any' | 'vegetarian' | 'vegan' | 'pescetarian'; seed: number; days: RecipePlanDay[] }
+
 export interface SavedMealPlan { id: string; style: string; createdAt: string; days: PlannedDay[]; notes: string[]; inputs?: { meals: 3 | 4 | 5; trainTime: 'morning' | 'midday' | 'evening'; seed: number }; protocolKey?: string }
 
 /** Record of what the user agreed to (GDPR: consent must be demonstrable). */

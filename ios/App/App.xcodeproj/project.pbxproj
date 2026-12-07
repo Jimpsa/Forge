@@ -23,6 +23,7 @@
 		AB588814EAEF2956B75728FE /* WorkoutActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */; };
 		B50EF6036388BB17859889BD /* LiveActivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 266D7C0FA5CB42FD55050BC5 /* LiveActivityPlugin.swift */; };
 		D1D1AB6E45AB5FF021EA34FD /* VoimoLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		E54A748A76A672E65D24CEAE /* BarcodeScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = F865AB9ADD4BFD9CF6B841F5 /* BarcodeScannerPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -68,6 +69,7 @@
 		A6B3D0A8D82DD555B66FFD9F /* VoimoLiveActivity.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VoimoLiveActivity.swift; sourceTree = "<group>"; };
 		CC75568A757092BE3A828D48 /* WorkoutActivityAttributes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutActivityAttributes.swift; sourceTree = "<group>"; };
 		D5067A5B36F2FD192A770555 /* VoimoLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = VoimoLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F865AB9ADD4BFD9CF6B841F5 /* BarcodeScannerPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BarcodeScannerPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -142,6 +144,7 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 				266D7C0FA5CB42FD55050BC5 /* LiveActivityPlugin.swift */,
 				067E4EF2E5FE354912CEF6FB /* MainViewController.swift */,
+				F865AB9ADD4BFD9CF6B841F5 /* BarcodeScannerPlugin.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -277,6 +280,7 @@
 				AB588814EAEF2956B75728FE /* WorkoutActivityAttributes.swift in Sources */,
 				B50EF6036388BB17859889BD /* LiveActivityPlugin.swift in Sources */,
 				5BFEBD71E87B8C881801E1EB /* MainViewController.swift in Sources */,
+				E54A748A76A672E65D24CEAE /* BarcodeScannerPlugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

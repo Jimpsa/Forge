@@ -8,6 +8,8 @@ import { lookupBarcode, searchOff } from '../lib/off';
 import { fmt, uid } from '../lib/util';
 import { NumField, Seg, Sheet } from './ui';
 import { IS_ARTIFACT } from '../lib/env';
+import { PLATFORM } from '../lib/app';
+import { registerPlugin } from '@capacitor/core';
 import { haptic, sound } from '../lib/fx';
 import { HistBadge, HistNote } from './Histamine';
 import { CUTS, SPECIES, buildMeatFood, looksLikeMeat, type Species } from '../data/meats';
@@ -164,11 +166,21 @@ function MeatTab({ onPick }: { onPick: (f: Food) => void }) {
   );
 }
 
+// iPhone: Apple's own scanner through a small native plugin (the web view has no BarcodeDetector there).
+const NativeScanner = registerPlugin<{ scan(): Promise<{ value?: string; cancelled?: boolean }> }>('BarcodeScanner');
+const NATIVE_SCAN = PLATFORM === 'ios';
+
 function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
-  const supported = typeof window !== 'undefined' && !!window.BarcodeDetector;
+  const supported = !NATIVE_SCAN && typeof window !== 'undefined' && !!window.BarcodeDetector;
+  const scanNative = async () => {
+    setMsg('');
+    try { const r = await NativeScanner.scan(); if (r.value) lookup(r.value); }
+    catch { setMsg('Camera unavailable. Enter the barcode number instead.'); }
+  };
+  useEffect(() => { if (NATIVE_SCAN) void scanNative(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lookup = async (c: string) => {
     const local = allFoods(getState()).find((f) => f.barcode === c);
@@ -203,7 +215,8 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
 
   return (
     <div className="stack">
-      {supported ? <video ref={video} className="scanner" muted playsInline /> : <p className="small muted">{tr("Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:")}</p>}
+      {NATIVE_SCAN ? <button className="btn primary block" onClick={scanNative}>{tr("📷 Scan a barcode")}</button>
+        : supported ? <video ref={video} className="scanner" muted playsInline /> : <p className="small muted">{tr("Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:")}</p>}
       <form className="row" onSubmit={(e) => { e.preventDefault(); if (code.trim()) lookup(code.trim()); }}>
         <input inputMode="numeric" placeholder={tr("Barcode number")} value={code} onChange={(e) => setCode(e.target.value)} />
         <button className="btn primary">{tr("Look up")}</button>
