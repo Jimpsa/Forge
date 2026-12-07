@@ -184,7 +184,7 @@ const scanError = (e: unknown) => {
     : 'Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.';
   if (code === 'unsupported') return 'This phone can’t scan barcodes with the camera. Type the barcode number below.';
   if (code === 'unavailable') return 'The scanner is still being downloaded by Google Play services. Try again in a minute, or type the barcode below.';
-  if (code === 'UNIMPLEMENTED') return 'Scanning needs the latest version of the app. Type the barcode number below.';
+  if (code === 'UNIMPLEMENTED' || /unable to find plugin|not implemented/i.test(String((e as Error)?.message ?? ''))) return 'Scanning needs the latest version of the app. Type the barcode number below.';
   return 'Camera unavailable. Enter the barcode number instead.';
 };
 
