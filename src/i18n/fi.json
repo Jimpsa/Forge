@@ -1885,5 +1885,10 @@
 "Pieces": "Kappaletta",
 "1 pcs ≈ {v0} g": "1 kpl ≈ {v0} g",
 "For {v0} portions (about {v1} g).": "{v0} annosta (noin {v1} g).",
-"All {v0} portions: {v1} kcal · {v2} g protein": "Kaikki {v0} annosta: {v1} kcal · {v2} g proteiinia"
+"All {v0} portions: {v1} kcal · {v2} g protein": "Kaikki {v0} annosta: {v1} kcal · {v2} g proteiinia",
+"Suggested: {v0} (≈ {v1} kcal) fits your {v2}": "Ehdotus: {v0} (≈ {v1} kcal) sopii aterialle: {v2}",
+"Use": "Käytä",
+"{v0} pcs": "{v0} kpl",
+"{v0} portions": "{v0} annosta",
+"Your {v0} is already full for today. Logging more goes over your plan.": "Tämän päivän ateria ({v0}) on jo täynnä. Lisääminen menee yli suunnitelman."
 }

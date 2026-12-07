@@ -89,3 +89,18 @@ export function recipePer100(s: AppState, ingredients: { foodId: string; grams: 
   const grams = ingredients.reduce((a, i) => a + i.grams, 0) || 1;
   return scale(total, (100 * 100) / grams);
 }
+
+/** How the day's calories are usually spread over the meals. */
+export const MEAL_SHARE: Record<string, number> = { breakfast: 0.25, lunch: 0.32, dinner: 0.33, snacks: 0.1 };
+
+/**
+ * Calories that fit one meal: its share of the day's goal minus what is already logged in it,
+ * never more than what is left for the whole day. 0 when the meal (or the day) is already full.
+ */
+export function mealBudget(s: AppState, date: string, meal: string): number {
+  const goal = dailyTargets(s.profile, isTrainingDay(s, date)).kcal;
+  const entries = entriesFor(s, date);
+  const eatenDay = entries.reduce((a, e) => a + (e.nutrients.kcal ?? 0), 0);
+  const eatenMeal = entries.filter((e) => e.meal === meal).reduce((a, e) => a + (e.nutrients.kcal ?? 0), 0);
+  return Math.max(0, Math.min(goal * (MEAL_SHARE[meal] ?? 0.25) - eatenMeal, goal - eatenDay));
+}

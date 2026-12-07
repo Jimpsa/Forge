@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Food, Meal, NutrientKey, Nutrients } from '../types';
 import { NUTRIENTS, MEALS } from '../types';
 import { getState, mutate, useAppState } from '../lib/storage';
-import { allFoods, findFood, recipePer100, scale } from '../lib/nutrition';
+import { allFoods, findFood, mealBudget, recipePer100, scale } from '../lib/nutrition';
 import { lookupBarcode, searchOff } from '../lib/off';
 import { fmt, uid } from '../lib/util';
 import { NumField, Seg, Sheet } from './ui';
@@ -32,7 +32,7 @@ export function FoodPicker({ open, onClose, date, meal: initialMeal }: { open: b
   return (
     <Sheet open={open} onClose={onClose} title={trs(picked ? tr("Amount") : tr("Add food"))}>
       {picked ? (
-        <AmountStep food={picked} meal={meal} setMeal={setMeal} onBack={() => setPicked(null)}
+        <AmountStep food={picked} date={date} meal={meal} setMeal={setMeal} onBack={() => setPicked(null)}
           onAdd={(grams) => {
             mutate((s) => { s.entries.push({ id: uid(), date, meal, foodId: picked.id, name: picked.name, grams, nutrients: scale(picked.per100, grams) }); });
             haptic('tick'); sound('tick');
@@ -226,7 +226,7 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
   );
 }
 
-function AmountStep({ food, meal, setMeal, onAdd, onBack }: { food: Food; meal: Meal; setMeal: (m: Meal) => void; onAdd: (g: number) => void; onBack: () => void }) {
+function AmountStep({ food, date, meal, setMeal, onAdd, onBack }: { food: Food; date: string; meal: Meal; setMeal: (m: Meal) => void; onAdd: (g: number) => void; onBack: () => void }) {
   const state = useAppState();
   const servings = [...food.servings, { label: tr("grams"), grams: 1 }];
   const [si, setSi] = useState(0);
@@ -236,6 +236,18 @@ function AmountStep({ food, meal, setMeal, onAdd, onBack }: { food: Food; meal: 
   const [pcs, setPcs] = useState<number | undefined>(1);
   const grams = mode === 'pcs' && food.piece ? (pcs ?? 0) * food.piece : (qty ?? 0) * servings[si].grams;
   const n = scale(food.per100, grams);
+  // Suggest an amount that fits this meal's share of the day's calories.
+  const budget = mealBudget(state, date, meal);
+  const kcal100 = food.per100.kcal ?? 0;
+  const sugGrams = kcal100 > 0 ? (budget * 100) / kcal100 : 0;
+  // A single food rarely makes up a whole meal: cap at a realistic amount (6 pieces / 400 g); the rest of the
+  // meal's calories are left for other foods.
+  const sugPcs = food.piece ? Math.min(6, Math.round((sugGrams / food.piece) * 2) / 2) : 0;
+  const sugG = Math.min(400, sugGrams >= 100 ? Math.round(sugGrams / 10) * 10 : Math.round(sugGrams / 5) * 5);
+  const suggestion = budget < 30 || kcal100 <= 0 ? null
+    : mode === 'pcs' && food.piece ? (sugPcs >= 0.5 ? { label: tr('{v0} pcs', { v0: fmt(sugPcs, 1) }), kcal: (sugPcs * food.piece * kcal100) / 100, use: () => setPcs(sugPcs) } : null)
+    : sugG >= 5 ? { label: `${fmt(sugG)} g`, kcal: (sugG * kcal100) / 100, use: () => { setSi(servings.length - 1); setQty(sugG); } } : null;
+  const mealName = tr(MEALS.find((m) => m.key === meal)?.label ?? '').toLowerCase();
   const toggleFav = () => mutate((s) => {
     const f = s.foods.find((x) => x.id === food.id);
     if (f) f.favorite = !f.favorite; else s.foods.unshift({ ...food, favorite: true });
@@ -265,6 +277,12 @@ function AmountStep({ food, meal, setMeal, onAdd, onBack }: { food: Food; meal: 
       <label className="field"><span>{tr("Meal")}</span>
         <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>{MEALS.map((m) => <option key={m.key} value={m.key}>{tr(m.label)}</option>)}</select>
       </label>
+      {suggestion ? (
+        <div className="row small" style={{ gap: 8, padding: '8px 10px', borderRadius: 12, background: 'var(--accent-soft)' }}>
+          <span className="grow">{tr('Suggested: {v0} (≈ {v1} kcal) fits your {v2}', { v0: suggestion.label, v1: fmt(suggestion.kcal), v2: mealName })}</span>
+          <button type="button" className="btn sm" onClick={suggestion.use}>{tr('Use')}</button>
+        </div>
+      ) : budget < 30 ? <p className="tiny muted" style={{ margin: 0 }}>{tr('Your {v0} is already full for today. Logging more goes over your plan.', { v0: mealName })}</p> : null}
       <HistNote name={food.name} />
       <NutrientTable n={n} />
       <div className="row">

@@ -6,7 +6,7 @@ import { Share } from '@capacitor/share';
 import { Seg, Sheet } from './ui';
 import { askConfirm, notify } from './confirm';
 import { getState, mutate, useAppState } from '../lib/storage';
-import { dailyTargets, entriesFor, isTrainingDay, sum } from '../lib/nutrition';
+import { dailyTargets, entriesFor, isTrainingDay, mealBudget, sum } from '../lib/nutrition';
 import { aiAvailable, callAi } from '../lib/cloud';
 import { errorText } from '../lib/ai';
 import { photoForAi } from '../lib/image';
@@ -296,6 +296,10 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
   const [cookFor, setCookFor] = useState(r.servings);
   const k = cookFor / r.servings;
   const after = left - perKcal * portions;
+  // Suggested portion: what fits this meal's share of the day's calories (half-portion steps).
+  const budget = mealBudget(s, t, meal);
+  const suggested = budget >= 30 ? Math.min(3, Math.max(0.5, Math.round((budget / perKcal) * 2) / 2)) : 0;
+  const mealName = tr(MEALS.find((m) => m.key === meal)!.label).toLowerCase();
 
   const log = () => {
     mutate((st) => logRecipe(st, r, portions, meal, t));
@@ -353,6 +357,12 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
               <button className="btn sm ghost" aria-label={tr('Bigger portion')} onClick={() => setPortions((x) => Math.min(3, x + 0.5))}>+</button>
             </div>
           </div>
+          {suggested > 0 && suggested !== portions && (
+            <div className="row small" style={{ gap: 8, padding: '8px 10px', borderRadius: 12, background: 'var(--accent-soft)', marginTop: 8 }}>
+              <span className="grow">{tr('Suggested: {v0} (≈ {v1} kcal) fits your {v2}', { v0: tr('{v0} portions', { v0: fmt(suggested, 1) }), v1: fmt(perKcal * suggested), v2: mealName })}</span>
+              <button type="button" className="btn sm" onClick={() => setPortions(suggested)}>{tr('Use')}</button>
+            </div>
+          )}
           <p className="tiny muted" style={{ margin: '6px 0' }}>
             <Macros r={r} k={portions} /> · {after >= 0 ? tr('{v0} kcal left today after this', { v0: fmt(after) }) : tr('{v0} kcal over today’s goal', { v0: fmt(-after) })}
           </p>

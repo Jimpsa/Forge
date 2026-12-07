@@ -19,6 +19,11 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     await p.locator('[role=dialog] input').first().fill('egg, whole'); await p.waitForTimeout(400);
     await p.locator('[role=dialog]').getByText('Egg, whole', { exact: true }).first().click(); await p.waitForTimeout(300);
     check('pieces is the default for eggs', (await p.getByText('1 pcs ≈ 50 g').count()) === 1);
+    const sug = p.getByText(/^Suggested: [\d.]+ pcs \(≈ \d+ kcal\) fits your breakfast$/);
+    check('suggests a number of eggs for breakfast', (await sug.count()) === 1);
+    const n = Number((await sug.innerText()).match(/Suggested: ([\d.]+)/)[1]);
+    await p.getByRole('button', { name: 'Use', exact: true }).click(); await p.waitForTimeout(200);
+    check('Use fills in the suggestion', Number(await p.getByLabel('Pieces').inputValue()) === n);
     await p.getByLabel('Pieces').fill('3'); await p.waitForTimeout(200);
     await p.getByRole('button', { name: /^Add 150 g/ }).click(); await p.waitForTimeout(400);
     let st = await state();
@@ -47,6 +52,9 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     const oneHalf = Number(await kcal());
     check('calories follow the portion size', Math.abs(oneHalf - one * 1.5) <= 2);
     check('portion caption updates', (await p.getByText(/^For 1.5 portions/).count()) === 1);
+    check('suggests a portion that fits the meal', (await p.getByText(/^Suggested: [\d.]+ portions/).count()) === 1);
+    await p.getByRole('button', { name: 'Use', exact: true }).click(); await p.waitForTimeout(200);
+    check('Use sets the suggested portion', Number(await kcal()) !== oneHalf);
     await p.getByRole('button', { name: 'More portions' }).click(); await p.waitForTimeout(200);
     check('total for the portions cooked', (await p.getByText(/^All 5 portions: /).count()) === 1);
   } catch (e) { console.log('FAIL', e.message); process.exitCode = 1; }

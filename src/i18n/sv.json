@@ -1880,5 +1880,10 @@
 "Pieces": "Antal",
 "1 pcs ≈ {v0} g": "1 st ≈ {v0} g",
 "For {v0} portions (about {v1} g).": "För {v0} portioner (cirka {v1} g).",
-"All {v0} portions: {v1} kcal · {v2} g protein": "Alla {v0} portioner: {v1} kcal · {v2} g protein"
+"All {v0} portions: {v1} kcal · {v2} g protein": "Alla {v0} portioner: {v1} kcal · {v2} g protein",
+"Suggested: {v0} (≈ {v1} kcal) fits your {v2}": "Förslag: {v0} (≈ {v1} kcal) passar måltiden: {v2}",
+"Use": "Använd",
+"{v0} pcs": "{v0} st",
+"{v0} portions": "{v0} portioner",
+"Your {v0} is already full for today. Logging more goes over your plan.": "Dagens måltid ({v0}) är redan full. Mer går över din plan."
 }
