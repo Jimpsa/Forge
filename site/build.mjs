@@ -1,7 +1,7 @@
 // Builds the static website for voimoapp.com into site/dist.
 // Pages in English (/) and Finnish (/fi/): home, features, pricing, roadmap, about (text in site/content.mjs);
-// legal pages from docs/legal in en/fi/sv.
-// Usage: node site/build.mjs   — then deploy site/dist (Cloudflare Pages).
+// legal pages from docs/legal in en/fi/sv. Fonts: Instrument Sans + Instrument Serif (Google Fonts, served from this site).
+// Usage: node site/build.mjs   — then copy site/dist to the voimo-site repository (GitHub Pages).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,8 +17,9 @@ const YEAR = new Date().getFullYear();
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(HERE, 'assets'), path.join(OUT, 'assets'), { recursive: true });
-for (const f of ['bricolage-grotesque/files/bricolage-grotesque-latin-800-normal.woff2', 'figtree/files/figtree-latin-400-normal.woff2', 'figtree/files/figtree-latin-600-normal.woff2', 'figtree/files/figtree-latin-700-normal.woff2'])
-  fs.copyFileSync(path.join(ROOT, 'node_modules/@fontsource', f), path.join(OUT, 'assets', path.basename(f)));
+const FONTS = [['instrument-sans', [400, 500, 600, 700], ['normal']], ['instrument-serif', [400], ['normal', 'italic']]];
+for (const [name, weights, styles] of FONTS) for (const w of weights) for (const st of styles)
+  fs.copyFileSync(path.join(ROOT, 'node_modules/@fontsource', name, 'files', `${name}-latin-${w}-${st}.woff2`), path.join(OUT, 'assets', `${name}-${w}-${st}.woff2`));
 const badge = fs.readFileSync(path.join(HERE, 'assets/voimo-badge.svg'), 'utf8').replace(/<!--[\s\S]*?-->/, '');
 
 // ---------- tiny Markdown → HTML (headings, lists, bold/italic, paragraphs) ----------
@@ -43,182 +44,180 @@ function md(text) {
 
 // ---------- shared page shell ----------
 const css = `
-:focus-visible{outline:3px solid #ffb547;outline-offset:3px;border-radius:6px}
-@font-face{font-family:Brico;font-weight:800;font-display:swap;src:url(/assets/bricolage-grotesque-latin-800-normal.woff2) format('woff2')}
-@font-face{font-family:Fig;font-weight:400;font-display:swap;src:url(/assets/figtree-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Fig;font-weight:600;font-display:swap;src:url(/assets/figtree-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Fig;font-weight:700;font-display:swap;src:url(/assets/figtree-latin-700-normal.woff2) format('woff2')}
-:root{--bg:#121014;--surface:#1c181b;--line:rgba(244,236,232,.09);--text:#f4ece8;--muted:#a39590;--accent:#ff7a3d;--accent2:#ffb547}
-*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}
-body{margin:0;background:radial-gradient(90% 60% at 50% -10%,rgba(255,122,61,.18),transparent 65%),var(--bg);color:var(--text);font-family:Fig,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:var(--accent2)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:800 24px Brico;letter-spacing:-.02em}
-.brand svg{width:36px;height:36px}
-.langs a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;margin-left:14px}
-.langs a.on{color:var(--text)}
-h1,h2,h3{font-family:Brico,sans-serif;letter-spacing:-.02em;line-height:1.1}
-.hero{text-align:center;padding:56px 0 24px}
-.hero .mark{width:120px;height:120px;margin:0 auto 18px;filter:drop-shadow(0 18px 40px rgba(255,122,61,.35))}
-.hero h1{font-size:clamp(44px,8vw,84px);margin:0}
-.tag{font-size:clamp(20px,3vw,28px);font-weight:700;color:#e8dcd6;margin:14px 0 6px}
-.sub{color:var(--muted);font-size:18px;max-width:620px;margin:0 auto}
-.soon{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:28px 0 0}
-.pill{border:1px solid rgba(255,145,71,.35);background:rgba(255,122,61,.12);color:var(--accent2);border-radius:99px;padding:10px 18px;font-weight:700}
-.btn{display:inline-block;background:var(--accent);color:#1a0f0a;text-decoration:none;font-weight:700;border-radius:99px;padding:12px 22px;margin-top:22px}
-.phones{display:flex;gap:18px;justify-content:center;align-items:flex-end;padding:48px 0 20px;overflow:hidden}
-.phone{width:220px;flex:none;border-radius:36px;padding:8px;background:#2a2327;box-shadow:0 40px 80px -30px #000,0 0 0 1px rgba(255,255,255,.06)}
-.phone img{width:100%;display:block;border-radius:29px}
-.phone.big{width:250px}
-@media(max-width:760px){.phone:nth-child(1),.phone:nth-child(5){display:none}.phone{width:150px}.phone.big{width:180px}}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:40px 0}
-@media(max-width:860px){.features{grid-template-columns:1fr 1fr}}@media(max-width:560px){.features{grid-template-columns:1fr}}
-.card{background:rgba(28,24,27,.8);border:1px solid var(--line);border-radius:22px;padding:22px}
-.card .ico{font-size:26px}.card h3{font-size:20px;margin:10px 0 6px}.card p{color:var(--muted);margin:0}
-.private{text-align:center;padding:30px 0 50px}.private h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px}.private p{color:var(--muted);max-width:640px;margin:0 auto}
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px}
-footer .links a{color:var(--muted);margin-right:16px}
-.doc{max-width:760px;margin:0 auto;padding:10px 22px 60px}
-.doc h1{font-size:clamp(32px,5vw,44px)}.doc h2{font-size:24px;margin-top:34px}.doc h3{font-size:19px}
-.doc p,.doc li{color:#e3d8d3}.doc li{margin:6px 0}
+@font-face{font-family:Sans;font-weight:400;font-display:swap;src:url(/assets/instrument-sans-400-normal.woff2) format('woff2')}
+@font-face{font-family:Sans;font-weight:500;font-display:swap;src:url(/assets/instrument-sans-500-normal.woff2) format('woff2')}
+@font-face{font-family:Sans;font-weight:600;font-display:swap;src:url(/assets/instrument-sans-600-normal.woff2) format('woff2')}
+@font-face{font-family:Sans;font-weight:700;font-display:swap;src:url(/assets/instrument-sans-700-normal.woff2) format('woff2')}
+@font-face{font-family:Serif;font-weight:400;font-style:normal;font-display:swap;src:url(/assets/instrument-serif-400-normal.woff2) format('woff2')}
+@font-face{font-family:Serif;font-weight:400;font-style:italic;font-display:swap;src:url(/assets/instrument-serif-400-italic.woff2) format('woff2')}
+:root{--page:#ece4dc;--bg:#f8f3ee;--card:#fffcf9;--ink:#1d1517;--muted:#6e615c;--line:rgba(29,21,23,.11);--accent:#d9531a;--peach:#ffe3d1;--peach2:#fff1e7}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--ink);font-family:Sans,system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;padding:18px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+a{color:var(--accent)}
+.frame{max-width:1240px;margin:0 auto;background:var(--bg);border-radius:30px;overflow:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:0 40px}
+h1,h2,h3{font-family:Sans,sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+h1 em,h2 em{font-family:Serif,serif;font-weight:400;font-style:italic;letter-spacing:-.01em;color:var(--accent)}
+nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px;letter-spacing:-.02em}
+.brand svg{width:32px;height:32px}
+.menu{display:flex;gap:34px}.menu a{color:var(--ink);opacity:.72;text-decoration:none;font-weight:500;font-size:15px}.menu a.on,.menu a:hover{opacity:1}
+.navr{display:flex;align-items:center;gap:16px}
+.langs a{color:var(--muted);text-decoration:none;font-weight:600;font-size:13px;margin-left:10px}.langs a.on{color:var(--ink)}
+.pill{display:inline-block;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;border-radius:99px;padding:9px 18px;font-weight:600;font-size:15px}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:99px;padding:14px 26px;font-size:16px}
+.btn.light{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+@media(max-width:900px){nav{flex-wrap:wrap}.menu{order:3;width:100%;gap:22px;overflow-x:auto}.navr .pill{display:none}}
+/* home hero */
+.hero{position:relative;padding:34px 0 0}
+.hero h1{font-size:clamp(54px,8.6vw,112px);margin:0;max-width:720px}
+.hero h1 em{display:block;font-size:1.1em;line-height:.95}
+.panel{position:relative;margin:34px 24px 24px;background:var(--peach);border-radius:24px;padding:44px 48px;min-height:330px;overflow:hidden}
+.panel p{font-size:19px;line-height:1.5;max-width:500px;margin:0}
+.panel .btn{margin-top:26px}
+.stores{display:flex;align-items:center;gap:12px;margin-top:34px;font-size:14px;color:var(--ink)}
+.stores span.chip{border:1.5px solid var(--ink);border-radius:99px;padding:6px 14px;font-weight:600}
+.swoosh{position:absolute;right:-20px;bottom:-10px;width:820px;color:#e7b89a;pointer-events:none}
+.heroPhone{position:absolute;right:90px;top:70px;z-index:2}
+.phone{position:relative;width:290px;aspect-ratio:9/19.5;border-radius:50px;background:linear-gradient(145deg,#4b4347,#161216);padding:10px;box-shadow:0 50px 90px -34px rgba(60,30,15,.55),inset 0 0 0 2px rgba(255,255,255,.12)}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:41px;display:block}
+.phone::after{content:"";position:absolute;top:21px;left:50%;transform:translateX(-50%);width:88px;height:26px;border-radius:20px;background:#000}
+@media(max-width:980px){.heroPhone{position:static;display:flex;justify-content:center;margin:30px 0 0}.panel{margin:30px 12px 12px;padding:32px 26px}.swoosh{display:none}}
+/* sections */
+section.sec{padding:70px 0}
+.sec h2{font-size:clamp(34px,4.6vw,56px);margin:0 0 14px}
+.lead{color:var(--muted);font-size:19px;max-width:640px;margin:0}
+.center{text-align:center}.center .lead{margin:0 auto}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
+.card .ico{font-size:24px}.card h3{font-size:21px;margin:12px 0 8px;letter-spacing:-.02em}.card p{color:var(--muted);margin:0}
+.shots{display:flex;gap:22px;justify-content:center;align-items:flex-end;padding:50px 0 0;overflow:hidden}
+.shots .phone{width:210px;flex:none}.shots .phone.big{width:250px}
+@media(max-width:800px){.shots .phone:nth-child(1),.shots .phone:nth-child(5){display:none}.shots .phone{width:150px}.shots .phone.big{width:180px}}
+.soft{background:var(--peach2);border-radius:26px;margin:0 24px;padding:60px 0}
+/* page headers */
+.ph{padding:50px 0 20px}.ph h1{font-size:clamp(44px,7vw,88px);margin:0;max-width:900px}
+.ph .lead{margin-top:18px}
+/* features */
+.frow{display:grid;grid-template-columns:1fr 320px;gap:70px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.frow.flip{grid-template-columns:320px 1fr}.frow.flip .fshot{order:-1}
+.ftext h2{font-size:clamp(30px,3.6vw,44px);margin:0 0 10px}.fintro{color:var(--muted);font-size:19px;margin:0 0 16px}
+.ftext ul,.plan ul,.fsec ul{margin:0;padding-left:20px}.ftext li,.plan li,.fsec li{margin:8px 0}
+.fshot{display:flex;justify-content:center;position:relative}
+.fshot::before{content:"";position:absolute;inset:6% -6%;border-radius:40px;background:var(--peach)}
+.fshot .phone{width:270px}
+.fwide{margin:20px 0 60px}.fwide h2{font-size:32px;margin:0 0 8px}.fwide>p{color:var(--muted);margin:0 0 10px}
+@media(max-width:860px){.frow,.frow.flip{grid-template-columns:1fr;gap:34px}.frow.flip .fshot{order:0}.fshot .phone{width:230px}}
+.tagsoon{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(217,83,26,.4);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+/* pricing */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}@media(max-width:760px){.plans{grid-template-columns:1fr}}
+.plan h2{font-size:24px;margin:0}.plan .price{font:700 56px Sans;letter-spacing:-.04em;margin:14px 0 0}.plan .per{color:var(--muted);margin:2px 0 18px}
+.plan.prem{background:var(--peach);border-color:transparent}
+.small{color:var(--muted);margin:18px 0 0}
+.faq{max-width:780px;padding:60px 0 70px}.faq h2{font-size:40px}
+.faq details{border-top:1px solid var(--line);padding:18px 0}.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{font-weight:600;font-size:18px;cursor:pointer;list-style:none}.faq summary::after{content:"+";float:right;font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"–"}.faq p{color:var(--muted);margin:10px 0 0}
+/* roadmap */
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}@media(max-width:980px){.cols{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cols{grid-template-columns:1fr}}
+.col h2{font-size:22px;margin:0;display:flex;align-items:center;gap:9px;letter-spacing:-.02em}.col .when{color:var(--muted);font-size:14px;margin:6px 0 12px}
+.col ul{list-style:none;margin:0;padding:0}.col li{padding:10px 0;border-top:1px solid var(--line)}
+.col.now{background:var(--peach)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.d0{background:#2f9e5b}.d1{background:var(--accent)}.d2{background:#e8a53a}.d3{background:#a99c96}
+/* about + legal */
+.about{max-width:780px;padding-bottom:70px}.about p{font-size:19px}.about h2{font-size:34px;margin:44px 0 12px}.about li{margin:8px 0}
+.doc{max-width:780px;margin:0 auto;padding:20px 40px 70px}
+.doc h1{font-size:clamp(36px,5vw,52px)}.doc h2{font-size:26px;margin-top:36px}.doc h3{font-size:20px}.doc li{margin:6px 0}
 .doclangs{margin:6px 0 10px}.doclangs a{margin-right:14px;font-weight:600}
-.right{display:flex;align-items:center;gap:22px}
-.menu{display:flex;gap:20px;align-items:center}
-.menu a{color:var(--muted);text-decoration:none;font-weight:600;font-size:15px}.menu a.on,.menu a:hover{color:var(--text)}
-@media(max-width:760px){nav{flex-wrap:wrap;row-gap:10px}.right{display:contents}.langs{order:2}.menu{order:3;width:100%;gap:16px;overflow-x:auto;padding-bottom:4px}}
-.page-h{text-align:center;padding:44px 0 8px}.page-h h1{font-size:clamp(36px,6vw,58px);margin:0}
-.lead{color:var(--muted);font-size:19px;max-width:680px;margin:14px auto 0}
-.band{text-align:center;padding:36px 0}.band h2{font-size:clamp(26px,4vw,38px);margin:0 0 10px}.band p{color:var(--muted);max-width:660px;margin:0 auto}
-.btn.ghost{background:none;color:var(--text);border:1px solid var(--line);margin-left:8px}
-.fsecs{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:30px 0 50px}@media(max-width:760px){.fsecs{grid-template-columns:1fr}}
-.fsec h2{font-size:24px;margin:0 0 4px}.fsec>p{color:var(--muted);margin:0 0 10px}
-.fsec ul,.plan ul{margin:0;padding-left:20px}.fsec li,.plan li{margin:7px 0;color:#e3d8d3}
-.frows{padding:20px 0 50px}
-.frow{display:grid;grid-template-columns:1fr 300px;gap:56px;align-items:center;padding:44px 0;border-bottom:1px solid var(--line)}
-.frow.flip{grid-template-columns:300px 1fr}.frow.flip .fshot{order:-1}
-.ftext h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}.fintro{color:var(--muted);font-size:18px;margin:0 0 14px}
-.ftext ul{margin:0;padding-left:20px}.ftext li{margin:8px 0;color:#e3d8d3}
-.fshot{position:relative;display:flex;justify-content:center}
-.fshot::before{content:"";position:absolute;inset:8% -10%;background:radial-gradient(closest-side,rgba(255,122,61,.28),transparent);filter:blur(10px);z-index:-1}
-.fshot .phone{width:260px}
-.fwide{margin-top:40px}
-@media(max-width:760px){.frow,.frow.flip{grid-template-columns:1fr;gap:26px;padding:34px 0}.frow.flip .fshot{order:0}.fshot .phone{width:220px}}
-.tagsoon{display:inline-block;font-size:12px;font-weight:700;color:var(--accent2);border:1px solid rgba(255,181,71,.4);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:30px 0 10px;max-width:900px;margin:0 auto}@media(max-width:700px){.plans{grid-template-columns:1fr}}
-.plan h2{font-size:22px;margin:0}.plan .price{font:800 46px Brico;margin:10px 0 0;color:var(--text)}.plan .per{color:var(--muted);margin:0 0 16px}
-.plan.prem{border-color:rgba(255,122,61,.55);background:linear-gradient(160deg,rgba(255,122,61,.16),rgba(28,24,27,.85) 55%)}
-.small{color:var(--muted);text-align:center;margin:10px auto 0;max-width:720px}
-.faq{max-width:760px;margin:0 auto;padding:30px 0 50px}.faq h2{font-size:28px}
-.faq details{border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin:10px 0;background:rgba(28,24,27,.6)}
-.faq summary{font-weight:700;cursor:pointer}.faq p{color:var(--muted);margin:10px 0 0}
-.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:30px 0 20px}@media(max-width:980px){.cols{grid-template-columns:1fr 1fr}}@media(max-width:560px){.cols{grid-template-columns:1fr}}
-.col h2{font-size:21px;margin:0;display:flex;align-items:center;gap:8px}.col .when{color:var(--muted);font-size:14px;margin:4px 0 12px}
-.col ul{list-style:none;margin:0;padding:0}.col li{padding:9px 0;border-top:1px solid var(--line);color:#e3d8d3}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.d0{background:#5bd68a}.d1{background:var(--accent)}.d2{background:var(--accent2)}.d3{background:var(--muted)}
-.about{max-width:760px;margin:0 auto;padding:10px 22px 50px}.about p{color:#e3d8d3;font-size:18px}
-.about ul{padding-left:20px}.about li{margin:7px 0;color:#e3d8d3}
+footer{border-top:1px solid var(--line);padding:34px 0 40px;color:var(--muted);font-size:14px;margin-top:30px}
+footer .links a{color:var(--ink);opacity:.75;margin-right:18px;text-decoration:none}footer .links a:hover{opacity:1}
+@media(max-width:600px){body{padding:8px}.frame{border-radius:22px}.wrap,.doc{padding:0 20px}.soft{margin:0 8px}}
 `;
 const page = ({ lang, title, desc, body, canonical, og }) => `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${canonical}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website">
 <meta property="og:url" content="${SITE}${canonical}"><meta property="og:image" content="${SITE}/assets/${og}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#121014"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<style>${css}</style></head><body>${body}</body></html>`;
+<meta name="theme-color" content="#ece4dc"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/instrument-sans-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/instrument-serif-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>${css}</style></head><body><div class="frame">${body}</div></body></html>`;
 const write = (rel, html) => { const f = path.join(OUT, rel, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
 
-// ---------- home pages ----------
+// Labels shared with the legal pages.
 const T = {
-  en: {
-    title: 'Voimo — Training & Nutrition', desc: 'Strength training, food tracking and coaching in one simple but smart app.',
-    tag: 'Training, nutrition and coaching in one simple but smart app.',
-    soon: ['Coming soon to Google Play', 'App Store later'], cta: 'Get notified at launch',
-    features: [['🏋️', 'Train smarter', 'Log workouts fast. Weight suggestions tell you when to add weight and when to hold back.'],
-      ['🥗', 'Eat with a plan', 'Calories, macros, vitamins and Nordic foods. Meal plans that follow your training days.'],
-      ['🧭', 'A coach that adapts', 'Clear advice from your real progress. An AI chat for your questions is coming soon.'],
-      ['🌙', 'Listens to your body', 'Daily readiness check, optional cycle-aware advice and gut-health tools.'],
-      ['🔥', 'Stay motivated', 'Streaks, badges, strength levels and weekly recaps.'],
-      ['🇫🇮', 'Made in Finland', 'In English, Finnish and Swedish. Built around Nordic food and everyday life.']],
-    privH: 'Private by design', privP: 'Voimo works fully without an account — your data stays on your phone. An optional free account backs it up on servers in the EU. No ads, and we never sell your data.',
-    links: ['Privacy policy', 'Terms of use', 'Health & safety'], contact: 'Contact', legalLang: 'en',
-  },
-  fi: {
-    title: 'Voimo — Treeni & ravinto', desc: 'Voimaharjoittelu, ruokapäiväkirja ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
-    tag: 'Treeni, ravinto ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
-    soon: ['Tulossa pian Google Playhin', 'App Store myöhemmin'], cta: 'Ilmoita minulle julkaisusta',
-    features: [['🏋️', 'Treenaa fiksummin', 'Kirjaa treenit nopeasti. Painoehdotukset kertovat, milloin nostaa ja milloin pitää maltti.'],
-      ['🥗', 'Syö suunnitelmallisesti', 'Kalorit, makrot, vitamiinit ja suomalaiset ruoat. Ateriasuunnitelmat treenipäiviesi mukaan.'],
-      ['🧭', 'Mukautuva valmentaja', 'Selkeät neuvot todellisen kehityksesi pohjalta. Tekoälychat kysymyksillesi on tulossa pian.'],
-      ['🌙', 'Kuuntelee kehoasi', 'Päivittäinen valmiuskysely, halutessasi kuukautiskierron huomiointi ja suoliston hyvinvoinnin työkalut.'],
-      ['🔥', 'Pysy motivoituneena', 'Putket, merkit, voimatasot ja viikkoyhteenvedot.'],
-      ['🇫🇮', 'Suomalainen', 'Suomeksi, ruotsiksi ja englanniksi. Tehty pohjoismaiseen ruokaan ja arkeen.']],
-    privH: 'Yksityisyys edellä', privP: 'Voimo toimii täysin ilman tiliä – tietosi pysyvät puhelimessasi. Vapaaehtoinen ilmainen tili varmuuskopioi ne EU:ssa sijaitseville palvelimille. Ei mainoksia, eikä tietojasi myydä.',
-    links: ['Tietosuojaseloste', 'Käyttöehdot', 'Terveys ja turvallisuus'], contact: 'Yhteystiedot', legalLang: 'fi',
-  },
+  en: { links: ['Privacy policy', 'Terms of use', 'Health & safety'], contact: 'Contact', legalLang: 'en' },
+  fi: { links: ['Tietosuojaseloste', 'Käyttöehdot', 'Terveys ja turvallisuus'], contact: 'Yhteystiedot', legalLang: 'fi' },
 };
 const P = (lang, slug = '') => `${lang === 'fi' ? '/fi' : ''}/${slug ? slug + '/' : ''}`;
 const PAGES = ['features', 'pricing', 'roadmap', 'about'];
+const notify = (lang) => `mailto:${EMAIL}?subject=${encodeURIComponent(lang === 'fi' ? 'Ilmoita Voimon julkaisusta' : 'Notify me when Voimo launches')}`;
 // `slug` = the page shown (null on pages that exist in one language only: the language links go home).
-const nav = (lang, slug = null) => `<nav class="wrap"><a class="brand" href="${P(lang)}">${badge}<span>Voimo</span></a>
-  <div class="right"><div class="menu">${PAGES.map((p) => `<a href="${P(lang, p)}" class="${slug === p ? 'on' : ''}">${NAV[lang][p]}</a>`).join('')}</div>
-  <div class="langs"><a href="${P('en', slug ?? '')}" class="${lang === 'en' ? 'on' : ''}">EN</a><a href="${P('fi', slug ?? '')}" class="${lang === 'fi' ? 'on' : ''}">FI</a></div></div></nav>`;
+const nav = (lang, slug = null) => `<div class="wrap"><nav><a class="brand" href="${P(lang)}">${badge}<span>Voimo</span></a>
+  <div class="menu">${PAGES.map((p) => `<a href="${P(lang, p)}" class="${slug === p ? 'on' : ''}">${NAV[lang][p]}</a>`).join('')}</div>
+  <div class="navr"><div class="langs"><a href="${P('en', slug ?? '')}" class="${lang === 'en' ? 'on' : ''}">EN</a><a href="${P('fi', slug ?? '')}" class="${lang === 'fi' ? 'on' : ''}">FI</a></div>
+  <a class="pill" href="${notify(lang)}">${HOME[lang].getApp}</a></div></nav></div>`;
 const legalBase = (l) => (l === 'en' ? '' : '/' + l);
-const footer = (t, l) => `<footer><div class="wrap"><div class="links">${PAGES.map((p) => `<a href="${P(l === 'fi' ? 'fi' : 'en', p)}">${NAV[l === 'fi' ? 'fi' : 'en'][p]}</a>`).join('')}</div>
-  <div class="links" style="margin-top:8px"><a href="${legalBase(l)}/privacy/">${t.links[0]}</a><a href="${legalBase(l)}/terms/">${t.links[1]}</a><a href="${legalBase(l)}/health/">${t.links[2]}</a></div>
-  <p>${t.contact}: <a href="mailto:${EMAIL}">${EMAIL}</a> · © ${YEAR} Voimo · Jimmy Anders Holmi, Helsinki</p></div></footer>`;
-for (const [lang, t] of Object.entries(T)) {
-  const H = HOME[lang];
-  const shots = ['4-coach', '1-today', '2-workout', '3-diet', '5-progress'];
+const footer = (t, l) => { const L = l === 'fi' ? 'fi' : 'en'; return `<footer><div class="wrap"><div class="links">${PAGES.map((p) => `<a href="${P(L, p)}">${NAV[L][p]}</a>`).join('')}</div>
+  <div class="links" style="margin-top:10px"><a href="${legalBase(l)}/privacy/">${t.links[0]}</a><a href="${legalBase(l)}/terms/">${t.links[1]}</a><a href="${legalBase(l)}/health/">${t.links[2]}</a></div>
+  <p>${t.contact}: <a href="mailto:${EMAIL}">${EMAIL}</a> · © ${YEAR} Voimo · Jimmy Anders Holmi, Helsinki</p></div></footer>`; };
+const phone = (lang, shot, alt, eager = false, cls = '') => `<div class="phone ${cls}"><img src="/assets/screen-${lang}-${shot}.jpg" alt="${esc(alt)}" loading="${eager ? 'eager' : 'lazy'}" width="520" height="1125"></div>`;
+const swoosh = '<svg class="swoosh" viewBox="0 0 820 300" fill="none" aria-hidden="true"><path d="M0 250 C 170 140, 250 300, 400 210 S 650 70, 820 150" stroke="currentColor" stroke-width="28" stroke-linecap="round" opacity=".55"/></svg>';
+
+for (const lang of ['en', 'fi']) {
+  const t = T[lang], H = HOME[lang];
+  const shots = ['4-coach', '1-today', '2-workout', '3-diet', '7-recipe'];
   const ALT = {
-    en: { '4-coach': 'Voimo coach screen with advice from your progress', '1-today': 'Voimo Today screen with the next workout, calories and protein', '2-workout': 'Logging a workout in Voimo with weight suggestions', '3-diet': 'Voimo food log with calories and macros', '5-progress': 'Voimo progress screen with strength levels and streaks' },
-    fi: { '4-coach': 'Voimon valmentaja-näkymä: neuvot kehityksesi pohjalta', '1-today': 'Voimon Tänään-näkymä: seuraava treeni, kalorit ja proteiini', '2-workout': 'Treenin kirjaus Voimossa painoehdotuksineen', '3-diet': 'Voimon ruokapäiväkirja: kalorit ja makrot', '5-progress': 'Voimon kehitysnäkymä: voimatasot ja treeniputket' },
+    en: { '4-coach': 'Voimo coach screen with advice from your progress', '1-today': 'Voimo Today screen with the next workout, calories and protein', '2-workout': 'Logging a workout in Voimo with weight suggestions', '3-diet': 'Voimo food log with calories and macros', '7-recipe': 'A Voimo recipe with portions and calories' },
+    fi: { '4-coach': 'Voimon valmentaja-näkymä: neuvot kehityksesi pohjalta', '1-today': 'Voimon Tänään-näkymä: seuraava treeni, kalorit ja proteiini', '2-workout': 'Treenin kirjaus Voimossa painoehdotuksineen', '3-diet': 'Voimon ruokapäiväkirja: kalorit ja makrot', '7-recipe': 'Voimon resepti annoksineen ja kaloreineen' },
   }[lang];
-  const notify = `mailto:${EMAIL}?subject=${encodeURIComponent(lang === 'fi' ? 'Ilmoita Voimon julkaisusta' : 'Notify me when Voimo launches')}`;
   const body = `${nav(lang, '')}
-  <main><section class="hero wrap"><div class="mark">${badge}</div><h1>Voimo</h1><p class="tag">${H.tag}</p>
-    <div class="soon">${H.soon.map((x) => `<span class="pill">${x}</span>`).join('')}</div>
-    <a class="btn" href="${notify}">${H.cta}</a><a class="btn ghost" href="${P(lang, 'features')}">${H.more}</a></section>
-  <section class="phones wrap">${shots.map((x, i) => `<div class="phone${i === 2 ? ' big' : ''}"><img src="/assets/screen-${lang}-${x}.jpg" alt="${ALT[x]}" loading="${i === 2 ? 'eager' : 'lazy'}" width="520"></div>`).join('')}</section>
-  <section class="band wrap"><h2>${H.twoH}</h2><p>${H.twoP}</p></section>
-  <section class="features wrap">${H.highlights.map(([i, h, x]) => `<div class="card"><div class="ico">${i}</div><h3>${h}</h3><p>${x}</p></div>`).join('')}</section>
-  <section class="private wrap"><h2>${H.privH}</h2><p>${H.privP}</p></section>
-  <section class="band wrap"><h2>${H.nextH}</h2><p>${H.nextP}</p><a class="btn" href="${P(lang, 'roadmap')}">${H.nextCta}</a></section></main>${footer(t, t.legalLang)}`;
+  <main><section class="hero"><div class="wrap"><h1>${H.h1a}<em>${H.h1b}</em></h1></div>
+    <div class="heroPhone">${phone(lang, '1-today', ALT['1-today'], true)}</div>
+    <div class="panel">${swoosh}<p>${H.tag} ${lang === 'fi' ? 'Suomalaiset kauppojen tuotteet, fiksut painoehdotukset ja valmentaja, joka oppii kehityksestäsi.' : 'Finnish store products, smart weight suggestions and a coach that learns from your progress.'}</p>
+      <a class="btn" href="${notify(lang)}">${H.cta}</a>
+      <div class="stores"><span>${H.stores}</span><span class="chip">iPhone</span><span class="chip">Android</span></div></div></section>
+  <section class="sec center"><div class="wrap"><h2>${H.twoH.replace(/(\S+)$/, '<em>$1</em>')}</h2><p class="lead">${H.twoP}</p>
+    <div class="grid3" style="text-align:left">${H.highlights.map(([i, h, x]) => `<div class="card"><div class="ico">${i}</div><h3>${h}</h3><p>${x}</p></div>`).join('')}</div>
+    <p style="margin-top:30px"><a class="btn light" href="${P(lang, 'features')}">${H.more}</a></p></div></section>
+  <section class="soft center"><div class="wrap"><h2 class="sec" style="padding:0;margin:0 0 14px;font-size:clamp(34px,4.6vw,56px)">${H.privH.replace(/(\S+)$/, '<em>$1</em>')}</h2><p class="lead">${H.privP}</p>
+    <div class="shots">${shots.map((x, i) => phone(lang, x, ALT[x], false, i === 2 ? 'big' : '')).join('')}</div></div></section>
+  <section class="sec center"><div class="wrap"><h2>${H.nextH.replace(/(\S+)$/, '<em>$1</em>')}</h2><p class="lead">${H.nextP}</p><p style="margin-top:26px"><a class="btn" href="${P(lang, 'roadmap')}">${H.nextCta}</a></p></div></section></main>${footer(t, lang)}`;
   write(lang === 'en' ? '' : 'fi', page({ lang, title: H.title, desc: H.desc, body, canonical: P(lang), og: `og-${lang}.jpg` }));
 
   // Features
   const F = FEATURES[lang];
+  const list = (items) => `<ul>${items.map((it) => Array.isArray(it) ? `<li>${it[0]}<span class="tagsoon">${F.soonLabel}</span></li>` : `<li>${it}</li>`).join('')}</ul>`;
   write(P(lang, 'features').slice(1), page({ lang, title: F.title, desc: F.lead, canonical: P(lang, 'features'), og: `og-${lang}.jpg`,
-    body: `${nav(lang, 'features')}<main class="wrap"><section class="page-h"><h1>${F.h1}</h1><p class="lead">${F.lead}</p></section>
-    <section class="frows">${F.sections.map(([h, intro, items], i) => { const shot = F.shots[i];
-      const list = `<ul>${items.map((it) => Array.isArray(it) ? `<li>${it[0]}<span class="tagsoon">${F.soonLabel}</span></li>` : `<li>${it}</li>`).join('')}</ul>`;
-      return shot ? `<div class="frow${i % 2 ? ' flip' : ''}"><div class="ftext"><h2>${h}</h2><p class="fintro">${intro}</p>${list}</div>
-        <div class="fshot"><div class="phone"><img src="/assets/screen-${lang}-${shot}.jpg" alt="${h.replace(/^\S+\s/, '')} — Voimo" loading="lazy" width="520"></div></div></div>`
-        : `<div class="card fsec fwide"><h2>${h}</h2><p>${intro}</p>${list}</div>`; }).join('')}</section></main>${footer(t, t.legalLang)}` }));
+    body: `${nav(lang, 'features')}<main class="wrap"><section class="ph"><h1>${F.h1}</h1><p class="lead">${F.lead}</p></section>
+    ${F.sections.map(([h, intro, items], i) => { const shot = F.shots[i];
+      return shot ? `<div class="frow${i % 2 ? ' flip' : ''}"><div class="ftext"><h2>${h}</h2><p class="fintro">${intro}</p>${list(items)}</div>
+        <div class="fshot">${phone(lang, shot, h.replace(/^\S+\s/, '') + ' — Voimo')}</div></div>`
+        : `<div class="card fwide"><h2>${h}</h2><p>${intro}</p>${list(items)}</div>`; }).join('')}</main>${footer(t, lang)}` }));
 
   // Pricing
   const R = PRICING[lang];
   const plan = (x, cls) => `<div class="card plan ${cls}"><h2>${x.name}</h2><p class="price">${x.price}</p><p class="per">${x.per}${x.year ? `<br>${x.year}` : ''}</p><ul>${x.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`;
   write(P(lang, 'pricing').slice(1), page({ lang, title: R.title, desc: R.lead, canonical: P(lang, 'pricing'), og: `og-${lang}.jpg`,
-    body: `${nav(lang, 'pricing')}<main class="wrap"><section class="page-h"><h1>${R.h1}</h1><p class="lead">${R.lead}</p></section>
-    <section class="plans">${plan(R.free, '')}${plan(R.prem, 'prem')}</section>
-    <p class="small">${R.trial} ${R.founding}</p><p class="small"><strong>${R.note}</strong></p>
-    <section class="faq"><h2>${R.faqH}</h2>${R.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section></main>${footer(t, t.legalLang)}` }));
+    body: `${nav(lang, 'pricing')}<main class="wrap"><section class="ph"><h1>${R.h1}</h1><p class="lead">${R.lead}</p></section>
+    <div class="plans">${plan(R.free, '')}${plan(R.prem, 'prem')}</div>
+    <p class="small">${R.trial} ${R.founding}<br><strong style="color:var(--ink)">${R.note}</strong></p>
+    <section class="faq"><h2>${R.faqH}</h2>${R.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section></main>${footer(t, lang)}` }));
 
   // Roadmap
   const M = ROADMAP[lang];
   write(P(lang, 'roadmap').slice(1), page({ lang, title: M.title, desc: M.lead, canonical: P(lang, 'roadmap'), og: `og-${lang}.jpg`,
-    body: `${nav(lang, 'roadmap')}<main class="wrap"><section class="page-h"><h1>${M.h1}</h1><p class="lead">${M.lead}</p></section>
-    <section class="cols">${M.cols.map(([h, when, items], i) => `<div class="card col"><h2><span class="dot d${i}"></span>${h}</h2><p class="when">${when}</p><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</section>
-    <section class="band"><h2>${M.askH}</h2><p>${M.askP}</p><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(M.askSubject)}">${M.askCta}</a></section></main>${footer(t, t.legalLang)}` }));
+    body: `${nav(lang, 'roadmap')}<main class="wrap"><section class="ph"><h1>${M.h1}</h1><p class="lead">${M.lead}</p></section>
+    <div class="cols">${M.cols.map(([h, when, items], i) => `<div class="card col${i === 1 ? ' now' : ''}"><h2><span class="dot d${i}"></span>${h}</h2><p class="when">${when}</p><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+    <section class="sec center"><h2>${M.askH.replace(/(\S+)$/, '<em>$1</em>')}</h2><p class="lead">${M.askP}</p><p style="margin-top:26px"><a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent(M.askSubject)}">${M.askCta}</a></p></section></main>${footer(t, lang)}` }));
 
   // About
   const A = ABOUT[lang];
   write(P(lang, 'about').slice(1), page({ lang, title: A.title, desc: A.paras[0], canonical: P(lang, 'about'), og: `og-${lang}.jpg`,
-    body: `${nav(lang, 'about')}<main class="about"><section class="page-h" style="text-align:left"><h1>${A.h1}</h1></section>${A.paras.map((x) => `<p>${x}</p>`).join('')}
+    body: `${nav(lang, 'about')}<main class="wrap about"><section class="ph"><h1>${A.h1}</h1></section>${A.paras.map((x) => `<p>${x}</p>`).join('')}
     <h2>${A.promiseH}</h2><ul>${A.promise.map((x) => `<li>${x}</li>`).join('')}</ul>
-    <h2>${A.contactH}</h2><p>${A.contactP} <a href="mailto:${EMAIL}">${EMAIL}</a></p></main>${footer(t, t.legalLang)}` }));
+    <h2>${A.contactH}</h2><p>${A.contactP} <a href="mailto:${EMAIL}">${EMAIL}</a></p></main>${footer(t, lang)}` }));
 }
 
 // ---------- legal pages (en, fi, sv) ----------

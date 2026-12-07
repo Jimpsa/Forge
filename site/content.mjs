@@ -9,10 +9,11 @@ export const NAV = {
 export const HOME = {
   en: {
     title: 'Voimo — Training & Nutrition',
+    h1a: 'Train harder,', h1b: 'eat smarter',
     desc: 'Strength training, food tracking and coaching in one simple but smart app. Made in Finland.',
     tag: 'Training, nutrition and coaching in one simple but smart app.',
     soon: ['In testing on Google Play and iPhone', 'Public launch coming soon'],
-    cta: 'Get notified at launch', more: 'See all features',
+    cta: 'Get notified at launch', more: 'See all features', getApp: 'Get the app', stores: 'Coming to iPhone and Android',
     twoH: 'One app instead of two',
     twoP: 'Most people use one app for the gym and another for food. In Voimo they work together: training days get more calories, your readiness shapes the next workout, and the coach sees both.',
     highlights: [
@@ -29,10 +30,11 @@ export const HOME = {
   },
   fi: {
     title: 'Voimo — Treeni & ravinto',
+    h1a: 'Treenaa kovemmin,', h1b: 'syö fiksummin',
     desc: 'Voimaharjoittelu, ruokapäiväkirja ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa. Suomalainen.',
     tag: 'Treeni, ravinto ja valmennus yhdessä yksinkertaisessa mutta fiksussa sovelluksessa.',
     soon: ['Testissä Google Playssa ja iPhonella', 'Julkaisu pian'],
-    cta: 'Ilmoita minulle julkaisusta', more: 'Katso kaikki ominaisuudet',
+    cta: 'Ilmoita minulle julkaisusta', more: 'Katso kaikki ominaisuudet', getApp: 'Lataa sovellus', stores: 'Tulossa iPhonelle ja Androidille',
     twoH: 'Yksi sovellus kahden sijaan',
     twoP: 'Useimmat käyttävät yhtä sovellusta saliin ja toista ruokaan. Voimossa ne toimivat yhdessä: treenipäivinä saat enemmän kaloreita, palautumisesi ohjaa seuraavaa treeniä ja valmentaja näkee molemmat.',
     highlights: [
@@ -52,7 +54,7 @@ export const HOME = {
 // Feature page: sections of [title, intro, bullets]. "soon" marks what is built but not switched on yet.
 export const FEATURES = {
   en: {
-    title: 'Features — Voimo', h1: 'Everything in Voimo',
+    title: 'Features — Voimo', h1: 'Everything in <em>Voimo</em>',
     lead: 'Training, food and recovery in one app, built to work together.',
     soonLabel: 'coming soon',
     shots: ['2-workout', '3-diet', '7-recipe', '4-coach', '1-today', null],
@@ -103,7 +105,7 @@ export const FEATURES = {
     ],
   },
   fi: {
-    title: 'Ominaisuudet — Voimo', h1: 'Kaikki Voimon ominaisuudet',
+    title: 'Ominaisuudet — Voimo', h1: 'Kaikki, mitä <em>Voimo</em> osaa',
     lead: 'Treeni, ruoka ja palautuminen yhdessä sovelluksessa – suunniteltu toimimaan yhdessä.',
     soonLabel: 'tulossa',
     shots: ['2-workout', '3-diet', '7-recipe', '4-coach', '1-today', null],
@@ -157,7 +159,7 @@ export const FEATURES = {
 
 export const PRICING = {
   en: {
-    title: 'Pricing — Voimo', h1: 'Free to use. Premium when you want more.',
+    title: 'Pricing — Voimo', h1: 'Free to use. <em>Premium when you want more.</em>',
     lead: 'The free app is complete for logging training and food. Premium adds the features that plan and adapt for you.',
     note: 'Premium starts with the public launch. During the test, everything is free.',
     free: { name: 'Free', price: '€0', per: 'forever', items: [
@@ -177,7 +179,7 @@ export const PRICING = {
     ],
   },
   fi: {
-    title: 'Hinnat — Voimo', h1: 'Ilmainen käyttää. Premium, kun haluat enemmän.',
+    title: 'Hinnat — Voimo', h1: 'Ilmainen käyttää. <em>Premium, kun haluat enemmän.</em>',
     lead: 'Ilmaisversio riittää treenien ja ruoan kirjaamiseen. Premium tuo ominaisuudet, jotka suunnittelevat ja mukautuvat puolestasi.',
     note: 'Premium alkaa julkaisun yhteydessä. Testin aikana kaikki on ilmaista.',
     free: { name: 'Ilmainen', price: '0 €', per: 'aina', items: [
@@ -201,7 +203,7 @@ export const PRICING = {
 // Roadmap columns: [heading, note, items]. Newest first in "shipped".
 export const ROADMAP = {
   en: {
-    title: 'Roadmap — Voimo', h1: 'Roadmap',
+    title: 'Roadmap — Voimo', h1: 'Built <em>in the open</em>',
     lead: 'What just shipped, what we are building and what comes next. Voimo is built with its users: tell us what you want.',
     cols: [
       ['Just shipped', 'December 2026', [
@@ -220,7 +222,7 @@ export const ROADMAP = {
     askSubject: 'Voimo idea',
   },
   fi: {
-    title: 'Kehityssuunnitelma — Voimo', h1: 'Kehityssuunnitelma',
+    title: 'Kehityssuunnitelma — Voimo', h1: 'Kehitetään <em>avoimesti</em>',
     lead: 'Mitä juuri julkaistiin, mitä rakennetaan nyt ja mitä on tulossa. Voimoa kehitetään yhdessä käyttäjien kanssa: kerro, mitä haluat.',
     cols: [
       ['Juuri julkaistu', 'Joulukuu 2026', [
@@ -242,7 +244,7 @@ export const ROADMAP = {
 
 export const ABOUT = {
   en: {
-    title: 'About — Voimo', h1: 'About Voimo',
+    title: 'About — Voimo', h1: 'About <em>Voimo</em>',
     paras: [
       'Voimo is an independent app made in Helsinki, Finland. The name comes from voima, the Finnish word for strength.',
       'It started from a simple wish: one app for the gym and for food, that knows the foods we actually buy in Finland and speaks our language. Most apps do one of the two well, and none of them felt made for the Nordics.',
@@ -253,7 +255,7 @@ export const ABOUT = {
     contactH: 'Contact', contactP: 'Questions, ideas or feedback:',
   },
   fi: {
-    title: 'Tietoa — Voimo', h1: 'Tietoa Voimosta',
+    title: 'Tietoa — Voimo', h1: 'Tietoa <em>Voimosta</em>',
     paras: [
       'Voimo on itsenäinen, Helsingissä tehty sovellus. Nimi tulee sanasta voima.',
       'Se sai alkunsa yksinkertaisesta toiveesta: yksi sovellus saliin ja ruokaan, joka tuntee Suomessa oikeasti ostettavat ruoat ja puhuu kieltämme. Useimmat sovellukset tekevät hyvin vain toisen, eikä mikään niistä tuntunut pohjoismaiselta.',
