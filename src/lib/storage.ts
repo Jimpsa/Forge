@@ -5,7 +5,7 @@
 // the rest of the app only talks to `useAppState` and `mutate`.
 import { useSyncExternalStore } from 'react';
 import type { AppState, FoodEntry, Session } from '../types';
-import { DEFAULT_TEMPLATES } from '../data/exercises';
+import { DEFAULT_TEMPLATES, KETTLEBELL_TEMPLATE } from '../data/exercises';
 import { setUserNames } from '../i18n';
 
 const KEY = 'forge.state.v1';
@@ -30,6 +30,14 @@ function loadLocal(): AppState {
 
 let state: AppState = loadLocal();
 
+/** People who started before the Kettlebell workout existed get it once (deleting it later keeps it gone). */
+function offerKettlebell(st: AppState) {
+  if (st.settings?.kbOffered) return;
+  if (!st.templates.some((t) => t.id === KETTLEBELL_TEMPLATE.id)) st.templates = [...st.templates, KETTLEBELL_TEMPLATE];
+  st.settings = { ...st.settings, kbOffered: true } as AppState['settings'];
+}
+offerKettlebell(state);
+
 /** Older data has no "custom" flag on workouts: Voimo's own are the default ones and those made by the program
  *  builder; every other workout name was written by the user and must not be translated. */
 function markUserNames(st: AppState) {
@@ -39,6 +47,10 @@ function markUserNames(st: AppState) {
   const custom = new Set(st.templates.filter((t) => t.custom).map((t) => t.name));
   const builtin = new Set(st.templates.filter((t) => !t.custom).map((t) => t.name));
   for (const x of st.sessions) if (x.custom === undefined && custom.has(x.name) && !builtin.has(x.name)) x.custom = true;
+  refreshUserNames(st);
+}
+/** Names people wrote themselves (their exercises, foods, recipes) are shown as written, never translated. */
+function refreshUserNames(st: AppState) {
   setUserNames([...st.exercises.filter((e) => e.custom).map((e) => e.name), ...st.foods.filter((f) => f.source === 'custom' || f.source === 'recipe').map((f) => f.name)]);
 }
 markUserNames(state);
@@ -70,6 +82,7 @@ export function mutate(fn: (draft: AppState) => void) {
   const next = structuredClone(state);
   fn(next);
   state = next;
+  refreshUserNames(state);
   persist();
   emit();
 }

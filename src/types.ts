@@ -204,6 +204,7 @@ export interface Settings {
   histamine?: boolean; // histamine-aware mode (off by default)
   labs?: boolean; // early features still being planned (Gut, Reset): hidden unless switched on
   lang?: 'auto' | 'en' | 'fi' | 'sv';
+  kbOffered?: boolean; // the ready-made Kettlebell workout was added once for people who started before it existed
 }
 
 /** Remembers which one-off celebrations were already shown, so they never repeat. */

@@ -10,6 +10,14 @@ name: Build & release
 on:
   push:
     branches: [main]
+    # Only app changes make a new app version: the website, design files, setup notes and tools don't.
+    paths-ignore:
+      - 'site/**'
+      - 'design/**'
+      - 'tools/**'
+      - 'docs/setup/**'
+      - '**/README.md'
+      - '.github/workflows/model-test.yml'
   workflow_dispatch:
 
 permissions:

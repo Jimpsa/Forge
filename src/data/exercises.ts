@@ -79,6 +79,24 @@ export const BUILTIN_EXERCISES: Exercise[] = [
   E('Dumbbell Overhead Triceps Extension', 'Triceps', 'Dumbbell'),
   E('Band Curl', 'Biceps', 'Band'),
   E('Dead Bug', 'Core', 'Bodyweight'),
+  // Kettlebell
+  E('Single-Arm Kettlebell Swing', 'Full body', 'Kettlebell'),
+  E('Kettlebell Goblet Squat', 'Legs', 'Kettlebell'),
+  E('Kettlebell Deadlift', 'Legs', 'Kettlebell'),
+  E('Kettlebell Single-Leg Deadlift', 'Legs', 'Kettlebell'),
+  E('Kettlebell Front Rack Lunge', 'Legs', 'Kettlebell'),
+  E('Kettlebell Clean', 'Full body', 'Kettlebell'),
+  E('Kettlebell Clean and Press', 'Full body', 'Kettlebell'),
+  E('Kettlebell Snatch', 'Full body', 'Kettlebell'),
+  E('Kettlebell Thruster', 'Full body', 'Kettlebell'),
+  E('Turkish Get-Up', 'Full body', 'Kettlebell'),
+  E('Kettlebell Press', 'Shoulders', 'Kettlebell'),
+  E('Kettlebell Halo', 'Shoulders', 'Kettlebell'),
+  E('Kettlebell Floor Press', 'Chest', 'Kettlebell'),
+  E('Kettlebell Single-Arm Row', 'Back', 'Kettlebell'),
+  E('Kettlebell High Pull', 'Back', 'Kettlebell'),
+  E('Kettlebell Russian Twist', 'Core', 'Kettlebell'),
+  E('Kettlebell Windmill', 'Core', 'Kettlebell'),
 ];
 
 const id = (name: string) => BUILTIN_EXERCISES.find((e) => e.name === name)!.id;
@@ -88,11 +106,15 @@ const T = (name: string, list: [string, number, number, number?][]): Template =>
   exercises: list.map(([n, sets, reps, rest]) => ({ exerciseId: id(n), sets, reps, restSec: rest ?? 120 })),
 });
 
+/** A full-body workout with one kettlebell; also offered once to people who started before it existed. */
+export const KETTLEBELL_TEMPLATE: Template = T('Kettlebell', [['Kettlebell Swing', 4, 15, 60], ['Kettlebell Goblet Squat', 3, 10, 90], ['Kettlebell Clean and Press', 3, 6, 90], ['Kettlebell Single-Arm Row', 3, 10, 60], ['Turkish Get-Up', 2, 3, 90], ['Kettlebell Russian Twist', 3, 16, 45]]);
+
 export const DEFAULT_TEMPLATES: Template[] = [
   T('Push', [['Bench Press', 4, 6, 180], ['Overhead Press', 3, 8], ['Incline Dumbbell Press', 3, 10, 90], ['Lateral Raise', 3, 15, 60], ['Triceps Pushdown', 3, 12, 60]]),
   T('Pull', [['Deadlift', 3, 5, 180], ['Pull-Up', 4, 8], ['Barbell Row', 3, 8], ['Face Pull', 3, 15, 60], ['Barbell Curl', 3, 10, 60]]),
   T('Legs', [['Back Squat', 4, 6, 180], ['Romanian Deadlift', 3, 8], ['Leg Press', 3, 12, 90], ['Leg Curl', 3, 12, 60], ['Calf Raise', 4, 12, 60]]),
   T('Full Body', [['Back Squat', 3, 5, 180], ['Bench Press', 3, 5, 180], ['Barbell Row', 3, 8], ['Hanging Leg Raise', 3, 12, 60]]),
+  KETTLEBELL_TEMPLATE,
 ];
 
 export const CARDIO: { key: CardioActivity; label: string; met: number; distance: boolean }[] = [

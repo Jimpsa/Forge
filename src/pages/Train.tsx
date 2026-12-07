@@ -1,6 +1,6 @@
 import { trs } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CardioActivity, CardioLog, MuscleGroup, Session, Template } from '../types';
+import type { CardioActivity, CardioLog, Exercise, MuscleGroup, Session, Template } from '../types';
 import { mutate, useAppState, getState } from '../lib/storage';
 import { workoutName, e1rm, workingSets, allExercises, detectPRs, exerciseHistory, exerciseName, loadRatio, pace, RPE_LABELS, sessionKcal, sessionKind, sessionLoad, sessionSets, sessionVolume, weeklySummaries } from '../lib/training';
 import { CARDIO } from '../data/exercises';
@@ -411,35 +411,83 @@ function CardioSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 
 // ---------------- Pickers, details, templates ----------------
 
+const EQUIPMENT = ['Barbell', 'Dumbbell', 'Kettlebell', 'Machine', 'Cable', 'Bodyweight', 'Band', 'Other'];
+
 export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
   const s = useAppState();
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup | ''>('');
-  const list = useMemo(() => allExercises(s).filter((e) => (!muscle || e.muscle === muscle) && `${e.name} ${trs(e.name)}`.toLowerCase().includes(q.toLowerCase())), [s, q, muscle]);
-  const create = () => {
-    const id = 'cx-' + uid();
-    mutate((st) => { st.exercises.push({ id, name: q.trim(), muscle: muscle || 'Full body', equipment: 'Other', custom: true }); });
-    onPick(id); setQ('');
-  };
+  const [equip, setEquip] = useState('');
+  const [form, setForm] = useState<Exercise | null>(null);
+  const list = useMemo(() => allExercises(s)
+    .filter((e) => (!muscle || e.muscle === muscle) && (!equip || e.equipment === equip) && `${e.name} ${trs(e.name)}`.toLowerCase().includes(q.toLowerCase())),
+  [s, q, muscle, equip]);
+  const pick = (id: string) => { onPick(id); setQ(''); };
+  const newOne = () => setForm({ id: 'cx-' + uid(), name: q.trim(), muscle: muscle || 'Full body', equipment: equip || 'Other', custom: true });
   return (
-    <Sheet open={open} onClose={onClose} title={tr("Add exercise")}>
-      <div className="stack">
-        <input autoFocus placeholder={tr("Search exercises")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="row wrap" style={{ gap: 6 }}>
-          {MUSCLES.map((m) => <button key={m} className={'btn sm' + (muscle === m ? ' primary' : '')} onClick={() => setMuscle(muscle === m ? '' : m)}>{trs(m)}</button>)}
+    <Sheet open={open} onClose={() => { setForm(null); onClose(); }} title={form ? (s.exercises.some((e) => e.id === form.id) ? tr('Edit exercise') : tr('New exercise')) : tr('Add exercise')}>
+      {form ? (
+        <ExerciseForm initial={form} onCancel={() => setForm(null)}
+          onSaved={(id, isNew) => { setForm(null); if (isNew) pick(id); }} />
+      ) : (
+        <div className="stack">
+          <input autoFocus placeholder={tr('Search exercises')} value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="row wrap" style={{ gap: 6 }}>
+            {MUSCLES.map((m) => <button key={m} className={'btn sm' + (muscle === m ? ' primary' : '')} onClick={() => setMuscle(muscle === m ? '' : m)}>{trs(m)}</button>)}
+          </div>
+          <div className="row wrap" style={{ gap: 6 }} aria-label={tr('Equipment')}>
+            {EQUIPMENT.map((x) => <button key={x} className={'btn sm ghost' + (equip === x ? ' primary' : '')} onClick={() => setEquip(equip === x ? '' : x)}>{trs(x)}</button>)}
+          </div>
+          <button className="btn block" onClick={newOne}>{q.trim() ? tr('+ Create “{v0}”', { v0: q.trim() }) : tr('+ New exercise')}</button>
+          <div>
+            {list.length === 0 && <p className="small muted">{tr('No exercises found. Create your own above.')}</p>}
+            {list.map((e) => (
+              <div key={e.id} className="list-item click" onClick={() => pick(e.id)}>
+                <span className="grow">{trs(e.name)}{e.custom && <span className="pill accent" style={{ marginLeft: 6 }}>{tr('yours')}</span>}</span>
+                <span className="tiny muted">{trs(e.muscle)} · {trs(e.equipment)}</span>
+                {e.custom && <button className="icon-btn" aria-label={tr('Edit exercise')} onClick={(ev) => { ev.stopPropagation(); setForm(e); }}>✎</button>}
+              </div>
+            ))}
+          </div>
         </div>
-        <div>
-          {list.map((e) => (
-            <div key={e.id} className="list-item click" onClick={() => { onPick(e.id); setQ(''); }}>
-              <span className="grow">{trs(e.name)}</span><span className="tiny muted">{trs(e.muscle)} · {trs(e.equipment)}</span>
-            </div>
-          ))}
-          {q.trim() && !list.some((e) => [e.name, trs(e.name)].some((n) => n.toLowerCase() === q.trim().toLowerCase())) && (
-            <button className="btn block" style={{ marginTop: 8 }} onClick={create}>{tr("Create “")}{trs(q.trim())}”{trs(muscle ? ` (${muscle})` : '')}</button>
-          )}
-        </div>
-      </div>
+      )}
     </Sheet>
+  );
+}
+
+/** Create or edit one of your own exercises: name, muscle group and equipment. Unused ones can be deleted. */
+function ExerciseForm({ initial, onSaved, onCancel }: { initial: Exercise; onSaved: (id: string, isNew: boolean) => void; onCancel: () => void }) {
+  const s = useAppState();
+  const [x, setX] = useState(initial);
+  const isNew = !s.exercises.some((e) => e.id === initial.id);
+  const used = !isNew && (s.sessions.some((ss) => ss.exercises.some((e) => e.exerciseId === x.id))
+    || s.templates.some((t) => t.exercises.some((e) => e.exerciseId === x.id)) || !!s.active?.exercises.some((e) => e.exerciseId === x.id));
+  const name = x.name.trim();
+  const clash = allExercises(s).some((e) => e.id !== x.id && [e.name, trs(e.name)].some((n) => n.toLowerCase() === name.toLowerCase()));
+  const save = () => {
+    mutate((st) => {
+      const i = st.exercises.findIndex((e) => e.id === x.id);
+      const next = { ...x, name, custom: true };
+      if (i >= 0) st.exercises[i] = next; else st.exercises.push(next);
+    });
+    onSaved(x.id, isNew);
+  };
+  const del = () => { mutate((st) => { st.exercises = st.exercises.filter((e) => e.id !== x.id); }); onCancel(); };
+  return (
+    <div className="stack">
+      <label className="field"><span>{tr('Name')}</span>
+        <input autoFocus value={x.name} placeholder={tr('e.g. Landmine press')} onChange={(e) => setX({ ...x, name: e.target.value })} /></label>
+      <label className="field"><span>{tr('Muscle group')}</span>
+        <select value={x.muscle} onChange={(e) => setX({ ...x, muscle: e.target.value as MuscleGroup })}>{MUSCLES.map((m) => <option key={m} value={m}>{trs(m)}</option>)}</select></label>
+      <label className="field"><span>{tr('Equipment')}</span>
+        <select value={x.equipment} onChange={(e) => setX({ ...x, equipment: e.target.value })}>{EQUIPMENT.map((m) => <option key={m} value={m}>{trs(m)}</option>)}</select></label>
+      {clash && <p className="small muted">{tr('An exercise with this name already exists.')}</p>}
+      <button className="btn primary block" disabled={!name || clash} onClick={save}>{isNew ? tr('Create and add') : tr('Save')}</button>
+      <button className="btn block ghost" onClick={onCancel}>{tr('Back')}</button>
+      {!isNew && (used
+        ? <p className="tiny muted">{tr('This exercise is in your workouts or history, so it can’t be deleted. You can still rename it.')}</p>
+        : <button className="btn block ghost" style={{ color: 'var(--danger)' }} onClick={del}>{tr('Delete exercise')}</button>)}
+    </div>
   );
 }
 
