@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { clamp } from '../lib/util';
 import { tr } from '../i18n';
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
+/** `tall`: full height that doesn't change with the content, so a search field stays put while results change. */
+export function Sheet({ open, onClose, title, children, tall }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; tall?: boolean }) {
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -14,7 +15,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div className={tall ? 'sheet tall' : 'sheet'} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         {title && (
           <div className="row between" style={{ marginBottom: 12 }}>
             <h2 style={{ margin: 0 }}>{tr(title)}</h2>

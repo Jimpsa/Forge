@@ -30,7 +30,7 @@ export function FoodPicker({ open, onClose, date, meal: initialMeal }: { open: b
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={trs(picked ? tr("Amount") : tr("Add food"))}>
+    <Sheet open={open} onClose={onClose} tall={!picked} title={trs(picked ? tr("Amount") : tr("Add food"))}>
       {picked ? (
         <AmountStep food={picked} date={date} meal={meal} setMeal={setMeal} onBack={() => setPicked(null)}
           onAdd={(grams) => {
@@ -104,7 +104,7 @@ function SearchTab({ onPick, onMeat }: { onPick: (f: Food) => void; onMeat: () =
 
   return (
     <div>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); goOnline(); }}>
+      <form className="row search-bar" onSubmit={(e) => { e.preventDefault(); goOnline(); }}>
         <input autoFocus placeholder={tr("Search foods, e.g. 'oats' or a brand")} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
       <div style={{ marginTop: 8 }}>

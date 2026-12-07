@@ -430,3 +430,7 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 /* Filter chips (recipes): outlined when off, filled when on. */
 .btn.fchip:not(.primary) { background: transparent; border: 1px solid var(--border); color: var(--text); }
 .recipe-row { text-align: left; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 10px 0; cursor: pointer; color: inherit; font: inherit; }
+
+/* Food search: the sheet keeps its full height and the search field sticks to the top while results scroll. */
+.sheet.tall { height: calc(100dvh - var(--sat) - 12px); }
+.search-bar { position: sticky; top: -22px; z-index: 2; background: var(--surface); padding: 6px 0; margin: -6px 0 0; }
