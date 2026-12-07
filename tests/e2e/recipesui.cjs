@@ -49,6 +49,13 @@ const SHOTS = process.argv[3];
 
     // Shopping list from a recipe, then a week plan and its shopping list.
     await p.getByRole('button', { name: 'OK', exact: true }).click(); await p.waitForTimeout(200);
+    // Tapping the logged food shows the recipe; editing is a separate button.
+    await p.locator('.list-item.click', { hasText: 'Lean beef chili' }).click(); await p.waitForTimeout(300);
+    check('logged recipe shows its method', (await p.getByText('Brown the mince in a large pot.').count()) === 1);
+    check('ingredients for the logged amount (1.5 portions: about 188 g beef)', (await p.getByText(/^18[789] g$/).count()) >= 1);
+    await p.getByRole('button', { name: 'Edit amount or meal' }).click(); await p.waitForTimeout(300);
+    check('edit opens from the button', (await p.getByRole('button', { name: 'Save', exact: true }).count()) === 1);
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     await p.getByRole('button', { name: /^Recipes/ }).first().click(); await p.waitForTimeout(400);
     await p.locator('[role=dialog] input[type=search]').fill('teriyaki'); await p.waitForTimeout(200);
     await p.locator('[role=dialog] .list-item').first().click(); await p.waitForTimeout(300);

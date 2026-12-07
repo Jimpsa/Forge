@@ -35,6 +35,7 @@ export interface Food {
   source: 'builtin' | 'custom' | 'off' | 'recipe';
   barcode?: string;
   ingredients?: { foodId: string; grams: number }[]; // recipes only
+  method?: { ingredients: { name: string; grams: number }[]; steps: string[]; minutes?: number }; // meals from the AI: how to make them
   favorite?: boolean;
   keywords?: string; // extra search terms (e.g. Swedish names)
 }

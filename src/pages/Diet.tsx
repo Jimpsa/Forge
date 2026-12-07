@@ -11,6 +11,7 @@ import { FoodPicker, NutrientTable } from '../components/FoodPicker';
 import { askConfirm } from '../components/confirm';
 import { MealPlanCard, MealPlanner } from './MealPlanner';
 import { RecipesCard, RecipesSheet } from '../components/Recipes';
+import { recipeById, rSteps } from '../lib/recipes';
 import { HistBadge } from '../components/Histamine';
 import { tr } from '../i18n';
 
@@ -106,6 +107,7 @@ export function Diet() {
   const [date, setDate] = useState(today());
   const [picker, setPicker] = useState<Meal | null>(null);
   const [editing, setEditing] = useState<FoodEntry | null>(null);
+  const [viewing, setViewing] = useState<FoodEntry | null>(null);
   const [view, setView] = useState<'log' | 'nutrients'>('log');
   const [myFoods, setMyFoods] = useState(false);
   const [planner, setPlanner] = useState(false);
@@ -146,7 +148,7 @@ export function Diet() {
                 </div>
                 {list.length > 0 && <div style={{ marginTop: 8 }}>
                   {list.map((e) => (
-                    <div key={e.id} className="list-item click" onClick={() => setEditing(e)}>
+                    <div key={e.id} className="list-item click" onClick={() => setViewing(e)}>
                       <div className="grow">
                         <div className="small">{trs(e.name)} <HistBadge name={e.name} /></div>
                         <div className="tiny muted">{fmt(e.grams)} g · P {fmt(e.nutrients.protein)} · C {fmt(e.nutrients.carbs)} · F {fmt(e.nutrients.fat)}</div>
@@ -182,9 +184,72 @@ export function Diet() {
       )}
 
       <FoodPicker open={picker !== null} onClose={() => setPicker(null)} date={date} meal={picker ?? 'breakfast'} />
+      <ViewEntry entry={viewing} onClose={() => setViewing(null)} onEdit={() => { setEditing(viewing); setViewing(null); }} />
       <EditEntry entry={editing} onClose={() => setEditing(null)} />
       <MyFoods open={myFoods} onClose={() => setMyFoods(false)} />
     </div>
+  );
+}
+
+/** A logged food: what it is, its nutrition for the logged amount, and for recipes the ingredients and method. */
+function ViewEntry({ entry, onClose, onEdit }: { entry: FoodEntry | null; onClose: () => void; onEdit: () => void }) {
+  const s = useAppState();
+  if (!entry) return null;
+  const food = findFood(s, entry.foodId);
+  const lib = entry.foodId.startsWith('r-') ? recipeById(entry.foodId.slice(2)) : undefined;
+  const n = entry.nutrients;
+  // Ingredients for the amount that was logged.
+  let ingredients: { name: string; grams: number }[] = [];
+  let steps: string[] = [];
+  let minutes: number | undefined;
+  if (lib) {
+    const total = lib.foods.reduce((a, x) => a + x.grams, 0) || 1;
+    ingredients = lib.foods.map((x) => ({ name: trs(x.food.name), grams: (x.grams * entry.grams) / total }));
+    steps = rSteps(lib); minutes = lib.minutes;
+  } else if (food?.method) {
+    const total = food.method.ingredients.reduce((a, x) => a + x.grams, 0) || 1;
+    ingredients = food.method.ingredients.map((x) => ({ name: x.name, grams: (x.grams * entry.grams) / total }));
+    steps = food.method.steps; minutes = food.method.minutes;
+  } else if (food?.ingredients?.length) {
+    const total = food.ingredients.reduce((a, x) => a + x.grams, 0) || 1;
+    ingredients = food.ingredients.map((x) => ({ name: trs(findFood(s, x.foodId)?.name ?? '?'), grams: (x.grams * entry.grams) / total }));
+  }
+  const meal = MEALS.find((m) => m.key === entry.meal);
+  return (
+    <Sheet open onClose={onClose} title={trs(entry.name)}>
+      <div className="stack">
+        <p className="small muted" style={{ margin: 0 }}>{fmt(entry.grams)} g · {tr(meal?.label ?? '')}{minutes ? ` · ${tr('{v0} min', { v0: minutes })}` : ''}</p>
+        <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
+          {(['kcal', 'protein', 'carbs', 'fat'] as const).map((k) => (
+            <div key={k} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
+              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{n[k] === undefined ? '–' : fmt(n[k])}{k === 'kcal' || n[k] === undefined ? '' : ' g'}</div>
+              <div className="tiny muted">{tr(k === 'kcal' ? 'kcal' : k === 'protein' ? 'Protein' : k === 'carbs' ? 'Carbs' : 'Fat')}</div>
+            </div>
+          ))}
+        </div>
+        {ingredients.length > 0 && (
+          <div>
+            <h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
+            <p className="tiny muted" style={{ margin: '2px 0 0' }}>{tr('For the amount you logged.')}</p>
+            <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{ingredients.map((x, i) => <li key={i}><span className="num">{fmt(Math.max(1, Math.round(x.grams)))} g</span> {x.name}</li>)}</ul>
+          </div>
+        )}
+        {steps.length > 0 && (
+          <div>
+            <h3 style={{ margin: 0 }}>{tr('Method')}</h3>
+            <ol className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{steps.map((x, i) => <li key={i} style={{ marginTop: 4 }}>{x}</li>)}</ol>
+          </div>
+        )}
+        <details>
+          <summary className="small">{tr('All nutrients')}</summary>
+          <div style={{ marginTop: 8 }}><NutrientTable n={n} /></div>
+        </details>
+        <div className="grid2">
+          <button className="btn" onClick={onClose}>{tr('Close')}</button>
+          <button className="btn primary" onClick={onEdit}>{tr('Edit amount or meal')}</button>
+        </div>
+      </div>
+    </Sheet>
   );
 }
 

@@ -168,7 +168,7 @@ export function logAiMeal(st: AppState, m: AiMeal, meal: Meal, date: string) {
   const grams = Math.max(1, Math.round(m.ingredients.reduce((a, x) => a + (x.grams || 0), 0)));
   const id = 'ai-' + uid();
   const per100: Nutrients = { kcal: (m.kcal * 100) / grams, protein: (m.protein * 100) / grams };
-  st.foods.push({ id, name: m.name, per100, source: 'custom', servings: [{ label: '1 serving', grams }] });
+  st.foods.push({ id, name: m.name, per100, source: 'custom', servings: [{ label: '1 serving', grams }], method: { ingredients: m.ingredients, steps: m.steps, minutes: m.minutes } });
   st.entries.push({ id: uid(), date, meal, foodId: id, name: m.name, grams, nutrients: { kcal: m.kcal, protein: m.protein } });
 }
 
