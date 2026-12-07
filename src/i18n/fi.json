@@ -303,6 +303,7 @@
 "Calves": "Pohkeet",
 "Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:": "Kamerallinen skannaus ei toimi tässä selaimessa (toimii Chromessa Androidilla). Kirjoita viivakoodi:",
 "Camera unavailable. Enter the barcode number instead.": "Kamera ei ole käytettävissä. Syötä viivakoodin numero.",
+"Error code": "Virhekoodi",
 "Voimo isn’t allowed to use the camera. Turn it on in Settings → Voimo → Camera, or type the barcode below.": "Voimolla ei ole lupaa käyttää kameraa. Salli se kohdassa Asetukset → Voimo → Kamera tai kirjoita viivakoodi alle.",
 "Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.": "Voimolla ei ole lupaa käyttää kameraa. Salli se puhelimen asetuksista tai kirjoita viivakoodi alle.",
 "This phone can’t scan barcodes with the camera. Type the barcode number below.": "Tällä puhelimella ei voi skannata viivakoodeja kameralla. Kirjoita viivakoodin numero alle.",

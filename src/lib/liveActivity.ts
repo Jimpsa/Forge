@@ -1,6 +1,6 @@
 // Shows the ongoing workout outside the app: the Dynamic Island and lock screen on iPhone (Live Activity),
 // a live notification on Android. Mirrors the active workout whenever it changes; ends with the workout.
-import { registerPlugin } from '@capacitor/core';
+import { nativeCall } from './native';
 import { getState, onLocalChange } from './storage';
 import { exerciseName, workoutName } from './training';
 import { IS_NATIVE } from './app';
@@ -12,11 +12,6 @@ interface Payload {
   workoutName: string; startedAt: number; exercise: string; detail: string;
   restStartedAt?: number; restEndsAt?: number; restLabel: string; workoutLabel: string;
 }
-interface LiveActivityPlugin {
-  update(p: Payload): Promise<void>;
-  end(): Promise<void>;
-}
-const LiveActivity = registerPlugin<LiveActivityPlugin>('LiveActivity');
 
 /** What to show for the current workout, or null when no workout is running. */
 export function livePayload(s: AppState): Payload | null {
@@ -47,7 +42,7 @@ function sync() {
   const key = p ? JSON.stringify(p) : '';
   if (key === last) return;
   last = key;
-  (p ? LiveActivity.update(p) : LiveActivity.end()).catch(() => { /* not supported on this phone */ });
+  (p ? nativeCall('LiveActivity', 'update', { ...p }) : nativeCall('LiveActivity', 'end')).catch(() => { /* not supported on this phone */ });
 }
 
 export function startLiveActivity() {

@@ -302,6 +302,7 @@
 "Calves": "Vader",
 "Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:": "Kameraskanning stöds inte i den här webbläsaren (fungerar i Chrome på Android). Skriv streckkoden i stället:",
 "Camera unavailable. Enter the barcode number instead.": "Kameran är inte tillgänglig. Ange streckkodens nummer i stället.",
+"Error code": "Felkod",
 "Voimo isn’t allowed to use the camera. Turn it on in Settings → Voimo → Camera, or type the barcode below.": "Voimo får inte använda kameran. Slå på det under Inställningar → Voimo → Kamera, eller skriv streckkoden nedan.",
 "Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.": "Voimo får inte använda kameran. Tillåt det i telefonens inställningar, eller skriv streckkoden nedan.",
 "This phone can’t scan barcodes with the camera. Type the barcode number below.": "Den här telefonen kan inte skanna streckkoder med kameran. Skriv streckkodens nummer nedan.",

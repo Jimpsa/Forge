@@ -9,7 +9,7 @@ import { fmt, uid } from '../lib/util';
 import { NumField, Seg, Sheet } from './ui';
 import { IS_ARTIFACT } from '../lib/env';
 import { PLATFORM } from '../lib/app';
-import { registerPlugin } from '@capacitor/core';
+import { nativeCall, nativeCallWithin } from '../lib/native';
 import { haptic, sound } from '../lib/fx';
 import { HistBadge, HistNote } from './Histamine';
 import { CUTS, SPECIES, buildMeatFood, looksLikeMeat, type Species } from '../data/meats';
@@ -175,7 +175,6 @@ function MeatTab({ onPick }: { onPick: (f: Food) => void }) {
 
 // In the phone apps the web view has no camera barcode reader, so a small native plugin does it:
 // Apple's own scanner on iPhone, Google's code scanner on Android.
-const NativeScanner = registerPlugin<{ scan(): Promise<{ value?: string; cancelled?: boolean }> }>('BarcodeScanner');
 const NATIVE_SCAN = PLATFORM === 'ios' || PLATFORM === 'android';
 const scanError = (e: unknown) => {
   const code = (e as { code?: string })?.code;
@@ -192,11 +191,16 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
+  const [errCode, setErrCode] = useState('');
   const supported = !NATIVE_SCAN && typeof window !== 'undefined' && !!window.BarcodeDetector;
   const scanNative = async () => {
-    setMsg('');
-    try { const r = await NativeScanner.scan(); if (r.value) lookup(r.value); }
-    catch (e) { setMsg(scanError(e)); }
+    setMsg(''); setErrCode('');
+    try {
+      await nativeCallWithin(4000, 'BarcodeScanner', 'isSupported'); // answers at once if the scanner is in the app
+      const r = await nativeCall<{ value?: string; cancelled?: boolean }>('BarcodeScanner', 'scan');
+      if (r.value) lookup(r.value);
+    }
+    catch (e) { setMsg(scanError(e)); setErrCode(String((e as { code?: string })?.code ?? (e as Error)?.message ?? '')); }
   };
   useEffect(() => { if (NATIVE_SCAN) void scanNative(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -240,6 +244,7 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
         <button className="btn primary">{tr("Look up")}</button>
       </form>
       {msg && <p className="small muted">{trs(msg)}</p>}
+      {msg && errCode && <p className="tiny muted">{tr('Error code')}: {errCode}</p>}
     </div>
   );
 }
