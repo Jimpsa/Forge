@@ -4,7 +4,7 @@ import ActivityKit
 import Capacitor
 import Foundation
 
-@objc(LiveActivityPlugin)
+@objc(LiveActivity) // same as jsName: the bridge can then find the plugin by name even if it was never registered
 public class LiveActivityPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "LiveActivityPlugin"
     public let jsName = "LiveActivity"

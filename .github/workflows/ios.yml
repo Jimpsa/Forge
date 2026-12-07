@@ -58,6 +58,8 @@ jobs:
           npm ci
           npm run build
           npx cap sync ios
+          # Register Voimo's own plugins when the app starts, together with the npm plugins.
+          node -e "const f='ios/App/App/capacitor.config.json',c=require('./'+f);c.packageClassList=[...new Set([...(c.packageClassList||[]),'BarcodeScanner','LiveActivity'])];require('fs').writeFileSync(f,JSON.stringify(c,null,'\t'));console.log(c.packageClassList)"
       - name: Check that the iPhone app compiles (no signing; until the secrets are set)
         if: steps.check.outputs.skip == '1'
         run: |

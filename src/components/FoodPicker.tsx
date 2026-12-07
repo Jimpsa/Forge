@@ -10,6 +10,7 @@ import { NumField, Seg, Sheet } from './ui';
 import { IS_ARTIFACT } from '../lib/env';
 import { PLATFORM } from '../lib/app';
 import { nativeCall, nativeCallWithin } from '../lib/native';
+import { App } from '@capacitor/app';
 import { haptic, sound } from '../lib/fx';
 import { HistBadge, HistNote } from './Histamine';
 import { CUTS, SPECIES, buildMeatFood, looksLikeMeat, type Species } from '../data/meats';
@@ -200,7 +201,12 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
       const r = await nativeCall<{ value?: string; cancelled?: boolean }>('BarcodeScanner', 'scan');
       if (r.value) lookup(r.value);
     }
-    catch (e) { setMsg(scanError(e)); setErrCode(String((e as { code?: string })?.code ?? (e as Error)?.message ?? '')); }
+    catch (e) {
+      setMsg(scanError(e));
+      const code = String((e as { code?: string })?.code ?? (e as Error)?.message ?? '');
+      const build = await App.getInfo().then((i) => i.build, () => '?'); // which installed app build, for bug reports
+      setErrCode(`${code} · build ${build}`);
+    }
   };
   useEffect(() => { if (NATIVE_SCAN) void scanNative(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

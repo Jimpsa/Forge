@@ -6,7 +6,7 @@ import Capacitor
 import UIKit
 import VisionKit
 
-@objc(BarcodeScannerPlugin)
+@objc(BarcodeScanner) // same as jsName: the bridge can then find the plugin by name even if it was never registered
 public class BarcodeScannerPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "BarcodeScannerPlugin"
     public let jsName = "BarcodeScanner"
