@@ -151,7 +151,25 @@ export function parseLine(line: string): Parsed {
   return out;
 }
 
-const BULLET = /^\s*(?:[-*•–·>]+|\d{1,2}[.)]|[a-hA-H][.)])\s*/;
+/** Turns the AI reader's answer (from a photo or messy text) into the same result the text reader gives,
+ *  matching each exercise name against the app's exercise list. */
+export function fromAi(
+  ai: { days: { name: string; exercises: { name: string; sets: number; reps: number; weight: number | null; note?: string }[] }[]; unreadable?: string },
+  exercises: Exercise[], translations: Record<string, string>[] = [],
+): ImportResult {
+  const entries = buildIndex(exercises, translations);
+  const days = ai.days.map((d) => ({
+    name: d.name,
+    exercises: d.exercises.filter((e) => e.name.trim()).map((e) => {
+      const m = matchExercise(e.name, entries);
+      const reps = Math.min(Math.max(Math.round(e.reps) || 10, 1), 300);
+      return { raw: e.name + (e.note ? ` (${e.note})` : ''), name: e.name, exerciseId: m.id, match: m.match, sets: Math.min(Math.max(Math.round(e.sets) || 3, 1), 12), reps, weight: e.weight ?? undefined, restSec: restDefault(reps) };
+    }),
+  })).filter((d) => d.exercises.length);
+  return { days, skipped: ai.unreadable ? [ai.unreadable] : [] };
+}
+
+const BULLET =/^\s*(?:[-*•–·>]+|\d{1,2}[.)]|[a-hA-H][.)])\s*/;
 
 /** Parse pasted text into workouts. `exercises` = all exercises (built-in + custom); `translations` = fi/sv dictionaries. */
 export function importWorkout(text: string, exercises: Exercise[], translations: Record<string, string>[] = []): ImportResult {

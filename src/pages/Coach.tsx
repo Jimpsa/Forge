@@ -4,6 +4,7 @@ import type { GutLog, Severity } from '../types';
 import { getState, mutate, useAppState } from '../lib/storage';
 import { analyze, type Suggestion } from '../lib/coach';
 import { askCoach, errorText, getSample } from '../lib/ai';
+import { IS_ARTIFACT } from '../lib/env';
 import { BRISTOL, GUIDE, RED_FLAGS, SEVERITY, gutPatterns } from '../lib/gut';
 import { fmt, prettyDate, today } from '../lib/util';
 import { Bar, Seg, Stat } from '../components/ui';
@@ -219,7 +220,7 @@ function AskCoach({ draft, setDraft }: { draft: string; setDraft: (s: string) =>
         {busy ? <button type="button" className="btn" onClick={() => ctl.current?.abort()}>{tr("Stop")}</button> : <button className="btn primary" disabled={!draft.trim()}>{tr("Send")}</button>}
       </form>
       <div className="row between">
-        <span className="tiny muted">{tr("You’re chatting with an AI. It can make mistakes, and it’s not medical advice. Uses your Claude usage.")}</span>
+        <span className="tiny muted">{IS_ARTIFACT ? tr("You’re chatting with an AI. It can make mistakes, and it’s not medical advice. Uses your Claude usage.") : tr("You’re chatting with an AI. It can make mistakes, and it’s not medical advice.")}</span>
         {chat.length > 0 && <button className="btn sm ghost" onClick={async () => (await askConfirm(tr("Clear this conversation?"), tr("Clear"))) && mutate((st) => { st.chat = []; })}>{tr("New chat")}</button>}
       </div>
     </>

@@ -5,7 +5,10 @@ import { notify } from './confirm';
 import { ExercisePicker } from '../pages/Train';
 import { mutate, useAppState } from '../lib/storage';
 import { allExercises, exerciseName } from '../lib/training';
-import { importWorkout, type ImportedDay } from '../lib/importWorkout';
+import { fromAi, importWorkout, type ImportedDay, type ImportResult } from '../lib/importWorkout';
+import { aiAvailable, callAi } from '../lib/cloud';
+import { errorText } from '../lib/ai';
+import { photoForAi } from '../lib/image';
 import { SCHEDULE } from '../data/programs';
 import { today, uid } from '../lib/util';
 import { tr, trs } from '../i18n';
@@ -45,11 +48,25 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
   }, [step, open]);
 
   const close = () => { setDays(null); setSkipped([]); setPicking(null); onClose(); };
-  const read = () => {
-    const res = importWorkout(text, allExercises(s), [fi as Record<string, string>, sv as Record<string, string>]);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState('');
+  const photo = useRef<HTMLInputElement>(null);
+  const DICTS = [fi as Record<string, string>, sv as Record<string, string>];
+  const show = (res: ImportResult) => {
     setDays(res.days.map((d, i) => ({ name: d.name || (res.days.length > 1 ? tr('Workout {v0}', { v0: i + 1 }) : tr('Imported workout')), rows: d.exercises.map((e) => ({ ...e, key: uid() })) })));
     setSkipped(res.skipped);
     setAsProgram(res.days.length > 1 && !s.program);
+  };
+  const read = () => show(importWorkout(text, allExercises(s), DICTS));
+  // Premium: the AI reads a photo (notes, screenshot, whiteboard, handwriting) or messy text.
+  const readWithAi = async (file?: File) => {
+    setAiErr(''); setAiBusy(true);
+    try {
+      const payload = file ? { image: await photoForAi(file) } : { text };
+      const r = await callAi<Parameters<typeof fromAi>[0]>('import', payload);
+      show(fromAi(r, allExercises(s), DICTS));
+    } catch (e) { setAiErr(tr(errorText((e as { code?: string })?.code))); }
+    finally { setAiBusy(false); }
   };
   const upd = (d: number, f: (x: Day) => void) => setDays((all) => all && all.map((x, i) => { if (i !== d) return x; const c = structuredClone(x); f(c); return c; }));
   const setRow = (d: number, r: number, patch: Partial<Row>) => upd(d, (x) => { Object.assign(x.rows[r], patch); });
@@ -95,7 +112,20 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
           <div className="stack">
             <p className="small">{tr('Paste a workout from your notes. Write one exercise per line with sets and reps, like “Bench press 3x8 80kg”. A line like “Day 1” or “Push:” starts a new workout.')}</p>
             <textarea rows={11} value={text} placeholder={EXAMPLE} onChange={(e) => setText(e.target.value)} style={{ fontFamily: 'inherit', lineHeight: 1.4 }} />
-            <button className="btn primary block" disabled={!text.trim()} onClick={read}>{tr('Read workout')}</button>
+            <button className="btn primary block" disabled={!text.trim() || aiBusy} onClick={read}>{tr('Read workout')}</button>
+            {aiAvailable() && (
+              <div className="card flat stack" style={{ margin: 0, padding: 12 }}>
+                <div className="small"><strong>{tr('✨ AI reader')}</strong> <span className="pill accent">{tr('Premium')}</span></div>
+                <p className="tiny muted" style={{ margin: 0 }}>{tr('Take a photo of a workout (a notebook, a screenshot, a whiteboard, even handwriting), or let the AI read messy text.')}</p>
+                <div className="grid2">
+                  <button className="btn" disabled={aiBusy} onClick={() => photo.current?.click()}>{tr('📷 From a photo')}</button>
+                  <button className="btn" disabled={aiBusy || !text.trim()} onClick={() => readWithAi()}>{tr('✨ Read text with AI')}</button>
+                </div>
+                <input ref={photo} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readWithAi(f); }} />
+                {aiBusy && <p className="tiny muted" style={{ margin: 0 }}>{tr('Reading… this takes a few seconds.')}</p>}
+                {aiErr && <p className="tiny" style={{ color: 'var(--danger)', margin: 0 }}>{aiErr}</p>}
+              </div>
+            )}
             <p className="tiny muted">{tr('Nothing is saved yet: you can check and fix everything on the next screen.')}</p>
           </div>
         ) : total === 0 ? (

@@ -25,6 +25,8 @@ export interface Backend {
   /** Save if the cloud is still at baseRev (0 = no row yet). Returns the new revision; throws ConflictError otherwise. */
   save(data: AppState, baseRev: number): Promise<number>;
   deleteAccount(): Promise<void>;
+  /** AI features (Supabase Edge Function "ai"). Throws { code } on failure. */
+  ai?(body: Record<string, unknown>): Promise<Record<string, unknown>>;
 }
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -56,6 +58,17 @@ function supabaseBackend(url: string, key: string): Backend {
       fail(error); return Number(rev);
     },
     async deleteAccount() { const c = await client(); const { error } = await c.rpc('delete_my_account'); fail(error); await c.auth.signOut({ scope: 'local' }); },
+    async ai(body) {
+      const c = await client();
+      const { data, error } = await c.functions.invoke('ai', { body });
+      if (error) {
+        let code = 'server';
+        try { code = (await error.context?.json())?.error ?? code; } catch { /* not JSON: network or server error */ }
+        if (/fetch|network|Failed to send/i.test(String(error.message))) code = 'offline';
+        throw { code };
+      }
+      return data as Record<string, unknown>;
+    },
   };
 }
 
@@ -65,12 +78,22 @@ let backend: Backend | null | undefined;
 export const getBackend = (): Backend | null => (backend ??= injected() ?? (URL_ && KEY_ ? supabaseBackend(URL_, KEY_) : null));
 /** Accounts are available in this build (Supabase configured, or a test backend injected). */
 export const cloudAvailable = () => !!getBackend();
+/** The AI features are switched on in this build (server deployed: VITE_AI_BACKEND=1), or a test backend provides them. */
+export const aiAvailable = () => !!getBackend()?.ai && (import.meta.env.VITE_AI_BACKEND === '1' || !!injected()?.ai);
+/** Calls an AI feature for the signed-in user. Throws { code }: not_signed_in, limit, busy, refused, unreadable, offline, server… */
+export async function callAi<T = Record<string, unknown>>(kind: 'chat' | 'import' | 'fridge', payload: Record<string, unknown>): Promise<T> {
+  const b = getBackend();
+  if (!b?.ai || !aiAvailable()) throw { code: 'unavailable' };
+  if (!account.user) throw { code: 'not_signed_in' };
+  return (await b.ai({ kind, ...payload })) as T;
+}
 
 // ---------------- Account state for the UI ----------------
 
 let account: { user: CloudUser | null; ready: boolean } = { user: null, ready: false };
 const subs = new Set<() => void>();
 const setAccount = (a: Partial<typeof account>) => { account = { ...account, ...a }; subs.forEach((f) => f()); };
+export const currentUser = () => account.user;
 export const useAccount = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => account);
 
 // ---------------- Sync engine ----------------

@@ -1,18 +1,22 @@
 // Diet → Recipes: browse the recipe library, plan a week of recipes, keep a shopping list,
 // and log a portion that fits the day.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChefHat, Clock } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { Seg, Sheet } from './ui';
 import { askConfirm, notify } from './confirm';
 import { getState, mutate, useAppState } from '../lib/storage';
 import { dailyTargets, entriesFor, isTrainingDay, sum } from '../lib/nutrition';
+import { aiAvailable, callAi } from '../lib/cloud';
+import { errorText } from '../lib/ai';
+import { photoForAi } from '../lib/image';
 import {
+  logAiMeal, type AiMeal,
   addPlanToShopping, addToShopping, defaultMeal, filterRecipes, logRecipe, planDayKcal, planDayProtein, planWeek,
   recipeById, recipes, rSteps, rText, shopGrams, type Filter, type PlanDiet, type Recipe,
 } from '../lib/recipes';
 import { fmt, today, uid } from '../lib/util';
-import { tr, trs } from '../i18n';
+import { lang, tr, trs } from '../i18n';
 import { MEALS, type Meal, type RecipePlanMeal } from '../types';
 import type { RecipeMeal } from '../data/recipes';
 
@@ -47,7 +51,7 @@ const Macros = ({ r, k = 1 }: { r: Recipe; k?: number }) => (
   <span className="num">{fmt((r.perServing.kcal ?? 0) * k)} kcal · {fmt((r.perServing.protein ?? 0) * k)} g {tr('protein')}</span>
 );
 
-type View = 'recipes' | 'plan' | 'shopping';
+type View = 'recipes' | 'plan' | 'shopping' | 'fridge';
 interface Open { r: Recipe; portions?: number; meal?: Meal }
 
 export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -60,12 +64,18 @@ export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => 
     <>
       <Sheet open={!sel} onClose={onClose} title={tr('Recipes')}>
         <div className="stack">
-          <Seg value={view} onChange={setView} options={[
+          <Seg value={view === 'fridge' ? 'recipes' : view} onChange={setView} options={[
             { value: 'recipes', label: tr('Recipes') },
             { value: 'plan', label: tr('Week plan') },
             { value: 'shopping', label: openCount ? tr('Shopping ({v0})', { v0: openCount }) : tr('Shopping') },
           ]} />
-          {view === 'recipes' ? <Library onOpen={(r) => setSel({ r })} />
+          {view === 'recipes' ? <>{aiAvailable() && (
+              <button type="button" className="promo" style={{ marginBottom: 0 }} onClick={() => setView('fridge')}>
+                <span className="promo-ico">✨</span>
+                <span className="grow"><span className="promo-t">{tr('What can I make?')} <span className="pill accent">{tr('Premium')}</span></span><span className="promo-s">{tr('Tell the AI what’s in your fridge and get meals that fit your day')}</span></span>
+              </button>)}
+              <Library onOpen={(r) => setSel({ r })} /></>
+            : view === 'fridge' ? <Fridge onBack={() => setView('recipes')} onLogged={onClose} />
             : view === 'plan' ? <WeekPlan onOpen={setSel} onShopping={() => setView('shopping')} />
             : <ShoppingList />}
         </div>
@@ -100,6 +110,74 @@ function Library({ onOpen }: { onOpen: (r: Recipe) => void }) {
           {r.highProtein && <span className="pill accent">{tr('High protein')}</span>}
         </button>
       ))}
+    </>
+  );
+}
+
+// ---------------- what can I make? (AI, Premium) ----------------
+function Fridge({ onBack, onLogged }: { onBack: () => void; onLogged: () => void }) {
+  const s = useAppState();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [meals, setMeals] = useState<AiMeal[] | null>(null);
+  const [open, setOpen] = useState<number | null>(0);
+  const photo = useRef<HTMLInputElement>(null);
+  const t = today(), hour = new Date().getHours();
+  const target = dailyTargets(s.profile, isTrainingDay(s, t));
+  const eaten = sum(entriesFor(s, t).map((e) => e.nutrients));
+  // Size one meal: what's left today spread over the main meals still to come.
+  const mealsLeft = hour < 11 ? 3 : hour < 16 ? 2 : 1;
+  const kcalLeft = Math.max(350, Math.min(1200, (target.kcal - (eaten.kcal ?? 0)) / mealsLeft));
+  const proteinLeft = Math.max(20, Math.min(70, (target.protein - (eaten.protein ?? 0)) / mealsLeft));
+  const slot: Meal = hour < 11 ? 'breakfast' : hour < 16 ? 'lunch' : 'dinner';
+
+  const ask = async (file?: File) => {
+    setErr(''); setBusy(true);
+    try {
+      const r = await callAi<{ meals: AiMeal[] }>('fridge', {
+        ingredients: text, ...(file ? { image: await photoForAi(file) } : {}),
+        kcalLeft, proteinLeft, diet: s.recipePlan?.diet ?? 'any', lang: lang(),
+      });
+      setMeals(r.meals); setOpen(0);
+    } catch (e) { setErr(tr(errorText((e as { code?: string })?.code))); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <p className="small">{tr('List what you have, or take a photo of your fridge. You’ll get 3 meals of about {v0} kcal with plenty of protein.', { v0: fmt(kcalLeft) })}</p>
+      <textarea rows={3} placeholder={tr('e.g. eggs, spinach, feta, half an onion, rice')} value={text} onChange={(e) => setText(e.target.value)} />
+      <div className="grid2">
+        <button className="btn primary" disabled={busy || !text.trim()} onClick={() => ask()}>{tr('✨ Suggest meals')}</button>
+        <button className="btn" disabled={busy} onClick={() => photo.current?.click()}>{tr('📷 From a photo')}</button>
+      </div>
+      <input ref={photo} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void ask(f); }} />
+      {busy && <p className="tiny muted">{tr('Thinking of something good… this takes a few seconds.')}</p>}
+      {err && <p className="tiny" style={{ color: 'var(--danger)' }}>{err}</p>}
+      {meals?.map((m, i) => (
+        <div key={i} className="card flat" style={{ margin: 0, padding: 12 }}>
+          <button type="button" className="recipe-row" style={{ border: 0, padding: 0 }} onClick={() => setOpen(open === i ? null : i)}>
+            <div style={{ fontWeight: 700 }}>{m.name}</div>
+            <div className="tiny muted num">≈ {fmt(m.kcal)} kcal · {fmt(m.protein)} g {tr('protein')} · {tr('{v0} min', { v0: m.minutes })}</div>
+          </button>
+          {open === i && (
+            <div className="stack" style={{ marginTop: 8 }}>
+              <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{m.ingredients.map((x, j) => <li key={j}><span className="num">{fmt(x.grams)} g</span> {x.name}</li>)}</ul>
+              <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>{m.steps.map((x, j) => <li key={j} style={{ marginTop: 4 }}>{x}</li>)}</ol>
+              {m.missing.length > 0 && <p className="tiny muted" style={{ margin: 0 }}>{tr('You may need: {v0}', { v0: m.missing.join(', ') })}</p>}
+              <div className="grid2">
+                <button className="btn primary" onClick={() => { mutate((st) => logAiMeal(st, m, slot, t)); onLogged(); notify(tr('Logged {v0} to {v1}.', { v0: m.name, v1: tr(MEALS.find((x) => x.key === slot)!.label).toLowerCase() })); }}>{tr('Log this meal')}</button>
+                {m.missing.length > 0
+                  ? <button className="btn" onClick={() => { mutate((st) => { for (const name of m.missing) (st.shopping ??= []).push({ id: uid(), name }); }); notify(tr('Added to your shopping list.')); }}>{tr('🛒 Add missing items')}</button>
+                  : <span />}
+              </div>
+            </div>
+          )}
+        </div>
+      ))}
+      {meals && <p className="tiny muted">{tr('Calories and protein are AI estimates. Check them if you track closely.')}</p>}
+      <button className="btn block ghost" onClick={onBack}>{tr('Back to recipes')}</button>
     </>
   );
 }

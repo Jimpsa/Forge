@@ -8,6 +8,8 @@ import { weeklySummaries, exerciseName, exerciseHistory } from './training';
 import { addDays, today } from './util';
 import { protocolContext } from './protocol';
 import { lang } from '../i18n';
+import { aiAvailable, callAi } from './cloud';
+import { IS_ARTIFACT } from './env';
 import { HISTAMINE_GUIDE, histamineBucket } from '../data/histamine';
 import { readiness, progression } from './readiness';
 import { cycleInfo } from './cycle';
@@ -16,7 +18,15 @@ import { cycleInfo } from './cycle';
 type SampleFn = ((input: any, opts?: any) => Promise<{ text: string; truncated: boolean }>) | null;
 let samplePromise: Promise<SampleFn> | undefined;
 
+/** Voimo's own AI server (signed-in users): same shape as the claude.ai sample function. */
+const backendSample: SampleFn = async (messages: { role: string; content: string }[], opts?: { onText?: (x: { text: string }) => void }) => {
+  const r = await callAi<{ text: string; truncated?: boolean }>('chat', { messages });
+  opts?.onText?.({ text: r.text });
+  return { text: r.text, truncated: !!r.truncated };
+};
+
 export function getSample(): Promise<SampleFn> {
+  if (!IS_ARTIFACT) return Promise.resolve(aiAvailable() ? backendSample : null);
   samplePromise ??= (async () => {
     const c = (window as any).claude;
     if (!c?.use) return null;
@@ -109,6 +119,11 @@ export function errorText(code?: string) {
     case 'not_granted': case 'sampling_disabled': case 'not_declared': case 'capability_disabled': case 'capability_removed':
       return 'The AI coach isn’t enabled for this page. Allow Claude when asked, or open the app on claude.ai.';
     case 'rate_limited': return 'You’ve hit a usage limit — try again in a little while.';
+    case 'not_signed_in': return 'Sign in to your free Voimo account (Profile → Account & backup) to use the AI coach.';
+    case 'limit': return 'You’ve used today’s AI questions. They reset tomorrow.';
+    case 'busy': return 'The AI coach is very busy right now. Please try again later.';
+    case 'offline': return 'No connection. Check your internet and try again.';
+    case 'unreadable': return 'The AI couldn’t read that. Try a clearer photo or type it instead.';
     case 'session_expired': return 'Please sign in to claude.ai again.';
     case 'refused': return 'The coach couldn’t answer that. Try rephrasing.';
     case 'prompt_too_large': return 'The conversation got too long — start a new chat.';
