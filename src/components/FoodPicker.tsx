@@ -94,7 +94,13 @@ function SearchTab({ onPick, onMeat }: { onPick: (f: Food) => void; onMeat: () =
     try { setOnline(await searchOff(q, ctrl.current.signal)); setStatus('idle'); }
     catch (e) { if ((e as Error).name !== 'AbortError') setStatus('error'); }
   };
-  useEffect(() => { setOnline([]); }, [q]);
+  // Store products load by themselves while typing (no need to press the button).
+  useEffect(() => {
+    setOnline([]); setStatus('idle');
+    if (IS_ARTIFACT || q.trim().length < 3) return;
+    const t = setTimeout(() => { void goOnline(); }, 700);
+    return () => clearTimeout(t);
+  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div>
@@ -112,9 +118,10 @@ function SearchTab({ onPick, onMeat }: { onPick: (f: Food) => void; onMeat: () =
         )}
         {q.trim() && !IS_ARTIFACT && (
           <div style={{ marginTop: 10 }}>
-            <button className="btn block" onClick={goOnline} disabled={status === 'loading'}>
+            {online.length > 0 && <div className="tiny muted" style={{ margin: '6px 0' }}>{tr('Store products (Finnish first)')}</div>}
+            {(status === 'loading' || online.length === 0) && <button className="btn block" onClick={goOnline} disabled={status === 'loading'}>
               {trs(status === 'loading' ? tr("Searching Open Food Facts…") : tr("Search online for “{v0}”", { v0: q }))}
-            </button>
+            </button>}
             {status === 'error' && <p className="small" style={{ color: 'var(--danger)' }}>{tr("Couldn’t reach Open Food Facts. Check your connection.")}</p>}
             {online.map((f) => <FoodRow key={f.id} f={f} onPick={onPick} />)}
           </div>
@@ -166,9 +173,20 @@ function MeatTab({ onPick }: { onPick: (f: Food) => void }) {
   );
 }
 
-// iPhone: Apple's own scanner through a small native plugin (the web view has no BarcodeDetector there).
+// In the phone apps the web view has no camera barcode reader, so a small native plugin does it:
+// Apple's own scanner on iPhone, Google's code scanner on Android.
 const NativeScanner = registerPlugin<{ scan(): Promise<{ value?: string; cancelled?: boolean }> }>('BarcodeScanner');
-const NATIVE_SCAN = PLATFORM === 'ios';
+const NATIVE_SCAN = PLATFORM === 'ios' || PLATFORM === 'android';
+const scanError = (e: unknown) => {
+  const code = (e as { code?: string })?.code;
+  if (code === 'camera_denied') return PLATFORM === 'ios'
+    ? 'Voimo isn’t allowed to use the camera. Turn it on in Settings → Voimo → Camera, or type the barcode below.'
+    : 'Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.';
+  if (code === 'unsupported') return 'This phone can’t scan barcodes with the camera. Type the barcode number below.';
+  if (code === 'unavailable') return 'The scanner is still being downloaded by Google Play services. Try again in a minute, or type the barcode below.';
+  if (code === 'UNIMPLEMENTED') return 'Scanning needs the latest version of the app. Type the barcode number below.';
+  return 'Camera unavailable. Enter the barcode number instead.';
+};
 
 function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -178,7 +196,7 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
   const scanNative = async () => {
     setMsg('');
     try { const r = await NativeScanner.scan(); if (r.value) lookup(r.value); }
-    catch { setMsg('Camera unavailable. Enter the barcode number instead.'); }
+    catch (e) { setMsg(scanError(e)); }
   };
   useEffect(() => { if (NATIVE_SCAN) void scanNative(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

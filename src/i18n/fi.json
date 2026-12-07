@@ -303,6 +303,11 @@
 "Calves": "Pohkeet",
 "Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:": "Kamerallinen skannaus ei toimi tässä selaimessa (toimii Chromessa Androidilla). Kirjoita viivakoodi:",
 "Camera unavailable. Enter the barcode number instead.": "Kamera ei ole käytettävissä. Syötä viivakoodin numero.",
+"Voimo isn’t allowed to use the camera. Turn it on in Settings → Voimo → Camera, or type the barcode below.": "Voimolla ei ole lupaa käyttää kameraa. Salli se kohdassa Asetukset → Voimo → Kamera tai kirjoita viivakoodi alle.",
+"Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.": "Voimolla ei ole lupaa käyttää kameraa. Salli se puhelimen asetuksista tai kirjoita viivakoodi alle.",
+"This phone can’t scan barcodes with the camera. Type the barcode number below.": "Tällä puhelimella ei voi skannata viivakoodeja kameralla. Kirjoita viivakoodin numero alle.",
+"The scanner is still being downloaded by Google Play services. Try again in a minute, or type the barcode below.": "Google Play -palvelut lataavat vielä skanneria. Yritä hetken päästä uudelleen tai kirjoita viivakoodi alle.",
+"Scanning needs the latest version of the app. Type the barcode number below.": "Skannaus vaatii sovelluksen uusimman version. Kirjoita viivakoodin numero alle.",
 "Cancel": "Peruuta",
 "Canned, smoked and pickled fish are high in histamine.": "Säilyke-, savu- ja etikkakalassa on paljon histamiinia.",
 "Capsaicin can trigger reflux and urgency.": "Kapsaisiini voi laukaista refluksia ja ulostamistarvetta.",
@@ -1890,5 +1895,6 @@
 "Use": "Käytä",
 "{v0} pcs": "{v0} kpl",
 "{v0} portions": "{v0} annosta",
-"Your {v0} is already full for today. Logging more goes over your plan.": "Tämän päivän ateria ({v0}) on jo täynnä. Lisääminen menee yli suunnitelman."
+"Your {v0} is already full for today. Logging more goes over your plan.": "Tämän päivän ateria ({v0}) on jo täynnä. Lisääminen menee yli suunnitelman.",
+"Store products (Finnish first)": "Kauppojen tuotteet (suomalaiset ensin)"
 }

@@ -302,6 +302,11 @@
 "Calves": "Vader",
 "Camera scanning isn’t supported in this browser (works in Chrome on Android). Type the barcode instead:": "Kameraskanning stöds inte i den här webbläsaren (fungerar i Chrome på Android). Skriv streckkoden i stället:",
 "Camera unavailable. Enter the barcode number instead.": "Kameran är inte tillgänglig. Ange streckkodens nummer i stället.",
+"Voimo isn’t allowed to use the camera. Turn it on in Settings → Voimo → Camera, or type the barcode below.": "Voimo får inte använda kameran. Slå på det under Inställningar → Voimo → Kamera, eller skriv streckkoden nedan.",
+"Voimo isn’t allowed to use the camera. Allow it in the phone’s settings, or type the barcode below.": "Voimo får inte använda kameran. Tillåt det i telefonens inställningar, eller skriv streckkoden nedan.",
+"This phone can’t scan barcodes with the camera. Type the barcode number below.": "Den här telefonen kan inte skanna streckkoder med kameran. Skriv streckkodens nummer nedan.",
+"The scanner is still being downloaded by Google Play services. Try again in a minute, or type the barcode below.": "Skannern laddas fortfarande ner av Google Play-tjänster. Försök igen om en minut, eller skriv streckkoden nedan.",
+"Scanning needs the latest version of the app. Type the barcode number below.": "Skanning kräver den senaste versionen av appen. Skriv streckkodens nummer nedan.",
 "Cancel": "Avbryt",
 "Canned, smoked and pickled fish are high in histamine.": "Konserverad, rökt och inlagd fisk är histaminrik.",
 "Capsaicin can trigger reflux and urgency.": "Capsaicin kan ge reflux och trängningar.",
@@ -1885,5 +1890,6 @@
 "Use": "Använd",
 "{v0} pcs": "{v0} st",
 "{v0} portions": "{v0} portioner",
-"Your {v0} is already full for today. Logging more goes over your plan.": "Dagens måltid ({v0}) är redan full. Mer går över din plan."
+"Your {v0} is already full for today. Logging more goes over your plan.": "Dagens måltid ({v0}) är redan full. Mer går över din plan.",
+"Store products (Finnish first)": "Butiksprodukter (finska först)"
 }
