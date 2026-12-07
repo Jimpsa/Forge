@@ -1,0 +1,30 @@
+name: Coach model test
+
+# Manual only: compares coach answers from Opus, Sonnet and Haiku (tools/model-test). Costs well under $1 a run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the questions on each model
+        working-directory: tools/model-test
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::Add the ANTHROPIC_API_KEY repository secret first."; exit 1; fi
+          npm init -y > /dev/null
+          npm install @anthropic-ai/sdk@1.17.0 > /dev/null
+          node run.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coach-model-results
+          path: tools/model-test/results.json
