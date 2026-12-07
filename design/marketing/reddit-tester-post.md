@@ -38,3 +38,36 @@ I'm a solo developer in Finland building Voimo, one app for gym training and foo
 It's free to test, and I'd love honest feedback on what's confusing or missing. Join here: [link]
 
 More: voimoapp.com
+
+## Final version (Jimmy's own text, fine-tuned)
+
+**Rakensin suomalaisen sovelluksen treenien ja ravinnon seurantaan – etsin testaajia**
+
+Moi! Päätin rakentaa ihan omasta halusta sovelluksen, jossa pystyy kirjaamaan treenit ja sen lisäksi träkkäämään ravintoa.
+
+Olen pitkään käyttänyt erilaisia kansainvälisiä sovelluksia, joissa melkein kaikki oli maksumuurin takana, eikä treeniä ja ruokaa saanut saman katon alle. Siitä se idea sitten lähti.
+
+**Voimossa** on muun muassa:
+- treenien kirjaus ja painoehdotukset seuraavaan treeniin
+- ruokapäiväkirja, jossa löytyy suomalaiset kauppojen tuotteet ja viivakoodinlukija
+- treenipäivinä enemmän kaloreita kuin lepopäivinä
+- perusominaisuudet pysyvät ilmaisina
+
+**Lyhyesti, mistä on kyse**
+
+Voimoa kehitetään yhdessä testaajien kanssa. Haluan olla mahdollisimman läpinäkyvä ja tehdä jotain, josta on oikeasti hyötyä käyttäjille – ja toivon, että saan teiltä hyvää tukea ja palautetta matkan varrella. Kehityssuunnitelma on julkinen: voimoapp.com/fi/roadmap
+
+Lupaus on yksinkertainen:
+- ei mainoksia
+- tietojasi ei myydä – ne tallentuvat omaan puhelimeesi
+- jos haluat, varmuuskopion voi tallentaa EU:ssa sijaitsevalle palvelimelle
+- varmuuskopio ja synkronointi pysyvät ilmaisina
+- rehelliset, tutkittuun tietoon perustuvat neuvot
+
+Etsin nyt testaajia ennen julkista julkaisua. Testiin pääsee sekä Androidilla että iPhonella: [linkki]
+
+Olisin tosi kiitollinen, jos tulisitte testaamaan – varsinkin jos käytte salilla tai haluatte muuten vaan seurata ravintoa ja kaloreita. Kaikki palaute otetaan mielellään vastaan, myös kriittinen!
+
+Mitä sovellusta käytätte nyt, ja mikä siinä ärsyttää eniten?
+
+voimoapp.com
