@@ -13,6 +13,7 @@ import { shareText } from '../components/Rewards';
 import { PrepCard } from '../components/Prep';
 import { toast } from '../components/Toast';
 import { PHASES, prepItems, protocolPlanKey } from '../lib/protocol';
+import { labsOn } from '../lib/settings';
 import { getState } from '../lib/storage';
 import { tr } from '../i18n';
 
@@ -101,7 +102,8 @@ export function MealPlanner({ open, onClose }: { open: boolean; onClose: () => v
   const tgt = dayTarget(s, inp.style, day.training);
   const micros = useMemo(() => microCoverage(s, days), [days]); // eslint-disable-line react-hooks/exhaustive-deps
   const list = useMemo(() => shoppingList(days), [days]);
-  const styles = STYLES;
+  // The gut-reset style belongs to the early Reset feature: only shown when that is switched on (or already in use).
+  const styles = labsOn(s) || s.protocol || s.mealPlan?.style === 'protocol' ? STYLES : STYLES.filter((x) => x.key !== 'protocol');
 
   const save = async () => {
     if (s.mealPlan && !(await askConfirm(tr("Replace your current meal plan?"), tr("Replace")))) return;

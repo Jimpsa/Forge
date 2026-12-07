@@ -200,6 +200,7 @@ export interface Settings {
   sounds: boolean;
   motion: 'system' | 'reduce' | 'full';
   histamine?: boolean; // histamine-aware mode (off by default)
+  labs?: boolean; // early features still being planned (Gut, Reset): hidden unless switched on
   lang?: 'auto' | 'en' | 'fi' | 'sv';
 }
 

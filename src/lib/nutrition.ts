@@ -40,7 +40,8 @@ export function dailyTargets(p: Profile, trainingDay: boolean): Targets {
 export function microTargets(p: Profile, kcal: number): Partial<Record<NutrientKey, { value: number; limit?: boolean }>> {
   const m = p.sex === 'male';
   return {
-    fiber: { value: Math.round((14 * kcal) / 1000) },
+    // Nordic Nutrition Recommendations 2023: at least 3 g per MJ, i.e. about 25 g/day for women and 35 g/day for men.
+    fiber: { value: m ? 35 : 25 },
     sugar: { value: Math.round((kcal * 0.1) / 4), limit: true },
     satFat: { value: Math.round((kcal * 0.1) / 9), limit: true },
     sodium: { value: 2300, limit: true },

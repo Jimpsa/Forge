@@ -42,6 +42,7 @@ export function MacroSummary({ date }: { date: string }) {
     { k: 'protein' as const, label: tr("Protein"), color: 'var(--protein)', target: t.protein },
     { k: 'carbs' as const, label: tr("Carbs"), color: 'var(--carbs)', target: t.carbs },
     { k: 'fat' as const, label: tr("Fat"), color: 'var(--fat)', target: t.fat },
+    { k: 'fiber' as const, label: tr("Fiber"), color: 'var(--good)', target: microTargets(s.profile, t.kcal).fiber!.value },
   ];
   return (
     <div className="row" style={{ gap: 18, alignItems: 'center' }}>

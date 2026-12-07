@@ -10,6 +10,7 @@ import { fmt, prettyDate, today } from '../lib/util';
 import { Bar, Seg, Stat } from '../components/ui';
 import { askConfirm } from '../components/confirm';
 import { Reset } from './Reset';
+import { labsOn } from '../lib/settings';
 import { Md } from '../components/Markdown';
 import { HistamineCard, HistSymptomChips } from '../components/Histamine';
 import { tr } from '../i18n';
@@ -18,14 +19,16 @@ type Sub = 'insights' | 'ask' | 'gut' | 'reset';
 
 export function Coach() {
   const s = useAppState();
-  const [sub, setSub] = useState<Sub>(s.protocol ? 'reset' : 'insights');
+  const labs = labsOn(s);
+  const [picked, setSub] = useState<Sub>(labs && s.protocol ? 'reset' : 'insights');
+  const sub: Sub = !labs && (picked === 'gut' || picked === 'reset') ? 'insights' : picked;
   const [draft, setDraft] = useState('');
   const ask = (q: string) => { setDraft(q); setSub('ask'); };
   return (
     <div>
       <div className="page-head"><h1>{tr("Coach")}</h1></div>
       <div style={{ marginBottom: 14 }}>
-        <Seg value={sub} onChange={setSub} options={[{ value: 'insights', label: tr("Insights") }, { value: 'ask', label: tr("Ask") }, { value: 'gut', label: tr("Gut") }, { value: 'reset', label: tr("Reset") }]} />
+        <Seg value={sub} onChange={setSub} options={[{ value: 'insights', label: tr("Insights") }, { value: 'ask', label: tr("Ask") }, ...(labs ? [{ value: 'gut' as Sub, label: tr("Gut") }] : []), ...(labs ? [{ value: 'reset' as Sub, label: tr("Reset") }] : [])]} />
       </div>
       {sub === 'insights' && <Insights ask={ask} />}
       {sub === 'ask' && <AskCoach draft={draft} setDraft={setDraft} />}
