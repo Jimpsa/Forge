@@ -314,12 +314,12 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
         <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
           {(['kcal', 'protein', 'carbs', 'fat'] as const).map((n) => (
             <div key={n} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
-              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{fmt(r.perServing[n] ?? 0)}{n === 'kcal' ? '' : ' g'}</div>
+              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{fmt((r.perServing[n] ?? 0) * portions)}{n === 'kcal' ? '' : ' g'}</div>
               <div className="tiny muted">{tr(n === 'kcal' ? 'kcal' : n === 'protein' ? 'Protein' : n === 'carbs' ? 'Carbs' : 'Fat')}</div>
             </div>
           ))}
         </div>
-        <p className="tiny muted" style={{ marginTop: -6 }}>{tr('Per portion (about {v0} g).', { v0: r.servingGrams })}</p>
+        <p className="tiny muted" style={{ margin: 0 }}>{portions === 1 ? tr('Per portion (about {v0} g).', { v0: r.servingGrams }) : tr('For {v0} portions (about {v1} g).', { v0: fmt(portions, 1), v1: fmt(r.servingGrams * portions) })}</p>
 
         <div>
           <div className="row between"><h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
@@ -334,6 +334,7 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
             {r.foods.map((x) => <li key={x.food.id}><span className="num">{fmt(Math.round((x.grams * k) / 5) * 5 || x.grams * k)} g</span> {trs(x.food.name)}</li>)}
             {r.extra?.map((x, i) => <li key={i} className="muted">{rText(x)}</li>)}
           </ul>
+          <p className="tiny muted" style={{ margin: '0 0 8px' }}>{tr('All {v0} portions: {v1} kcal · {v2} g protein', { v0: cookFor, v1: fmt((r.perServing.kcal ?? 0) * cookFor), v2: fmt((r.perServing.protein ?? 0) * cookFor) })}</p>
           <button className="btn sm block" onClick={() => { mutate((st) => addToShopping(st, r, cookFor)); notify(tr('Added to your shopping list.')); }}>{tr('🛒 Add to shopping list')}</button>
         </div>
 

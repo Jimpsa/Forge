@@ -273,10 +273,24 @@ const ALIASES: Record<string, string> = {
   'Coffee, black': 'kaffe', 'Beer, lager': 'öl', 'Lentils, cooked': 'linser', 'Chickpeas, cooked': 'kikärtor', 'Almonds': 'mandlar', 'Walnuts': 'valnötter',
 };
 
+/** Grams per piece for foods people usually count, so they can be logged in pieces instead of grams. */
+const PIECES: Record<string, number> = {
+  'Egg, whole': 50, 'Egg whites': 33, 'Egg yolk, raw': 17, 'Egg yolk, soft-cooked': 17,
+  'Chicken breast, cooked': 120, 'Chicken thigh, cooked, skinless': 90, 'Salmon, cooked': 150, 'Cod, cooked': 150, 'Beef steak, cooked': 200,
+  'Meatballs (beef/pork), cooked': 20, 'Sausage / frankfurter': 50, 'Fish fingers': 28, 'Sushi, mixed': 30, 'Hamburger (fast food)': 220,
+  'Protein bar (typical)': 60, 'Cheddar cheese': 20, 'Hard cheese 28% (Gouda-type)': 15, 'Light cheese 17%': 15, 'Raw cheese (hard)': 20, 'Mozzarella': 125,
+  'Whole wheat bread': 35, 'White bread': 30, 'Rye bread': 40, 'Sourdough bread': 50, 'Crispbread, rye': 12, 'Rice cakes': 9,
+  'Tortilla wrap (wheat)': 60, 'Bagel': 90, 'Croissant': 60, 'Cinnamon bun': 75, 'Pancakes (plain)': 50, 'Cookies (chocolate chip)': 15,
+  'Banana': 118, 'Apple': 180, 'Orange': 130, 'Pear': 170, 'Peach / nectarine': 150, 'Plum': 65, 'Mandarin / clementine': 70, 'Kiwi': 75,
+  'Avocado': 150, 'Dates, dried': 8, 'Dark chocolate 70%': 10,
+  'Carrot': 60, 'Carrot, boiled': 60, 'Tomato': 120, 'Red bell pepper': 120, 'Green bell pepper': 120, 'Onion': 110, 'Garlic': 4,
+  'Potato, boiled': 170, 'Potato, raw': 170, 'Sweet potato, baked': 150, 'Parsnip, boiled': 130, 'Cucumber': 300,
+};
+
 export const BUILTIN_FOODS: Food[] = rows.map(([name, vals, servings, extra, keywords]) => {
   const per100: Nutrients = {};
   KEYS.forEach((k, i) => { if (vals[i] !== undefined) per100[k] = vals[i]; });
   if (extra) Object.assign(per100, extra);
   const kw = [keywords, ALIASES[name]].filter(Boolean).join(' ');
-  return { id: slug(name), name, per100, servings: servings ?? [], source: 'builtin', ...(kw ? { keywords: kw } : {}) };
+  return { id: slug(name), name, per100, servings: servings ?? [], source: 'builtin', ...(kw ? { keywords: kw } : {}), ...(PIECES[name] ? { piece: PIECES[name] } : {}) };
 });

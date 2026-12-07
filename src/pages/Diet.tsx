@@ -258,9 +258,16 @@ function EditEntry({ entry, onClose }: { entry: FoodEntry | null; onClose: () =>
   const [grams, setGrams] = useState<number | undefined>();
   const [meal, setMeal] = useState<Meal>('breakfast');
   const [lastId, setLastId] = useState<string>();
-  if (entry && entry.id !== lastId) { setLastId(entry.id); setGrams(entry.grams); setMeal(entry.meal); }
+  const [mode, setMode] = useState<'pcs' | 'g'>('g');
+  if (entry && entry.id !== lastId) {
+    setLastId(entry.id); setGrams(entry.grams); setMeal(entry.meal);
+    const p = findFood(s, entry.foodId)?.piece;
+    // Show pieces when the logged amount is a whole or half number of pieces.
+    setMode(p && Math.abs(entry.grams / p * 2 - Math.round(entry.grams / p * 2)) < 0.01 ? 'pcs' : 'g');
+  }
   if (!entry) return null;
   const food = findFood(s, entry.foodId);
+  const piece = food?.piece;
   // Rescale from the original snapshot so it still works if the food was deleted.
   const n = food ? scale(food.per100, grams ?? 0) : scale(scale(entry.nutrients, 10000 / entry.grams), grams ?? 0);
   const save = () => { mutate((st) => { const e = st.entries.find((x) => x.id === entry.id); if (e) { e.grams = grams ?? 0; e.meal = meal; e.nutrients = n; } }); onClose(); };
@@ -268,8 +275,11 @@ function EditEntry({ entry, onClose }: { entry: FoodEntry | null; onClose: () =>
   return (
     <Sheet open onClose={onClose} title={trs(entry.name)}>
       <div className="stack">
+        {piece ? <Seg value={mode} onChange={setMode} options={[{ value: 'pcs', label: tr('pcs') }, { value: 'g', label: tr('grams') }]} /> : null}
         <div className="grid2">
-          <NumField label={tr("Amount")} suffix="g" value={grams} onChange={setGrams} />
+          {mode === 'pcs' && piece
+            ? <NumField label={tr('Pieces')} value={grams === undefined ? undefined : Math.round((grams / piece) * 100) / 100} onChange={(v) => setGrams(v === undefined ? undefined : v * piece)} step={0.5} min={0} />
+            : <NumField label={tr("Amount")} suffix="g" value={grams} onChange={setGrams} />}
           <label className="field"><span>{tr("Meal")}</span>
             <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>{MEALS.map((m) => <option key={m.key} value={m.key}>{tr(m.label)}</option>)}</select>
           </label>

@@ -38,6 +38,7 @@ export interface Food {
   method?: { ingredients: { name: string; grams: number }[]; steps: string[]; minutes?: number }; // meals from the AI: how to make them
   favorite?: boolean;
   keywords?: string; // extra search terms (e.g. Swedish names)
+  piece?: number; // grams per piece for foods people count (eggs, fruit, slices): enables the pcs unit
 }
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snacks';

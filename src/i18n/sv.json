@@ -1875,5 +1875,10 @@
 "Early features are off.": "Tidiga funktioner är avstängda.",
 "Early features are on: Gut and Reset are in the Coach tab.": "Tidiga funktioner är på: Mage och Återställning finns under fliken Coach.",
 "For the amount you logged.": "För mängden du loggade.",
-"Edit amount or meal": "Ändra mängd eller måltid"
+"Edit amount or meal": "Ändra mängd eller måltid",
+"pcs": "st",
+"Pieces": "Antal",
+"1 pcs ≈ {v0} g": "1 st ≈ {v0} g",
+"For {v0} portions (about {v1} g).": "För {v0} portioner (cirka {v1} g).",
+"All {v0} portions: {v1} kcal · {v2} g protein": "Alla {v0} portioner: {v1} kcal · {v2} g protein"
 }

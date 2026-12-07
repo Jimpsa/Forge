@@ -231,7 +231,10 @@ function AmountStep({ food, meal, setMeal, onAdd, onBack }: { food: Food; meal: 
   const servings = [...food.servings, { label: tr("grams"), grams: 1 }];
   const [si, setSi] = useState(0);
   const [qty, setQty] = useState<number | undefined>(servings[0].grams === 1 ? 100 : 1);
-  const grams = (qty ?? 0) * servings[si].grams;
+  // Countable foods (eggs, fruit, slices): log in pieces by default, with a switch to grams.
+  const [mode, setMode] = useState<'pcs' | 'g'>(food.piece ? 'pcs' : 'g');
+  const [pcs, setPcs] = useState<number | undefined>(1);
+  const grams = mode === 'pcs' && food.piece ? (pcs ?? 0) * food.piece : (qty ?? 0) * servings[si].grams;
   const n = scale(food.per100, grams);
   const toggleFav = () => mutate((s) => {
     const f = s.foods.find((x) => x.id === food.id);
@@ -245,14 +248,20 @@ function AmountStep({ food, meal, setMeal, onAdd, onBack }: { food: Food; meal: 
         <div><strong>{trs(food.name)}</strong>{food.brand && <div className="tiny muted">{trs(food.brand)}</div>}</div>
         <button className="icon-btn" onClick={toggleFav} title={tr("Favorite")}>{trs(isFav ? '★' : '☆')}</button>
       </div>
-      <div className="grid2">
+      {food.piece ? <Seg value={mode} onChange={setMode} options={[{ value: 'pcs', label: tr('pcs') }, { value: 'g', label: tr('grams') }]} /> : null}
+      {mode === 'pcs' && food.piece ? (
+        <div>
+          <NumField label={tr('Pieces')} value={pcs} onChange={setPcs} step={0.5} min={0} />
+          <p className="tiny muted" style={{ margin: '4px 0 0' }}>{tr('1 pcs ≈ {v0} g', { v0: fmt(food.piece) })}</p>
+        </div>
+      ) : <div className="grid2">
         <NumField label={tr("Quantity")} value={qty} onChange={setQty} step={0.25} min={0} />
         <label className="field"><span>{tr("Unit")}</span>
           <select value={si} onChange={(e) => { const i = +e.target.value; setSi(i); setQty(servings[i].grams === 1 ? 100 : 1); }}>
             {servings.map((s, i) => <option key={i} value={i}>{trs(s.grams === 1 ? tr("grams") : `${tr(s.label)} (${fmt(s.grams)} g)`)}</option>)}
           </select>
         </label>
-      </div>
+      </div>}
       <label className="field"><span>{tr("Meal")}</span>
         <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>{MEALS.map((m) => <option key={m.key} value={m.key}>{tr(m.label)}</option>)}</select>
       </label>
