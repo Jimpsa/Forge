@@ -10,7 +10,21 @@ export function Sheet({ open, onClose, title, children, tall }: { open: boolean;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
+    // Fit sheets to the part of the screen that is really visible. On iPhone the keyboard (and closing it)
+    // can leave the page shifted, which pushed the bottom of a sheet, and its Save button, out of reach.
+    const vv = window.visualViewport;
+    const fit = () => {
+      if (!vv) return;
+      const root = document.documentElement.style;
+      root.setProperty('--vv-h', `${Math.round(vv.height)}px`);
+      root.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
+    };
+    fit();
+    vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+    return () => {
+      window.removeEventListener('keydown', k); document.body.style.overflow = '';
+      vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit);
+    };
   }, [open, onClose]);
   if (!open) return null;
   return (

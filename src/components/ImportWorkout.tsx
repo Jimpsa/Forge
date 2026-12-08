@@ -177,7 +177,7 @@ export function ImportWorkoutSheet({ open, onClose }: { open: boolean; onClose: 
                 <span>{tr('Use these as my training program (Voimo suggests them in order)')}{s.program ? <span className="muted">{' '}{tr('This replaces your current program.')}</span> : null}</span>
               </label>
             )}
-            <div className="grid2">
+            <div className="grid2 sheet-actions">
               <button className="btn" onClick={() => setDays(null)}>{tr('Back to text')}</button>
               <button className="btn primary" onClick={save}>{days.length > 1 ? tr('Save {v0} workouts', { v0: days.length }) : tr('Save workout')}</button>
             </div>

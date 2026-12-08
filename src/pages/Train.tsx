@@ -550,7 +550,7 @@ function TemplateEditor({ template, onClose }: { template: Template; onClose: ()
             </div>
           ))}
           <button className="btn sm" onClick={() => setAdding(true)}>{tr("+ Exercise")}</button>
-          <div className="row">
+          <div className="row sheet-actions">
             {exists && <button className="btn danger" onClick={async () => { if (await askConfirm(tr("Delete this template?"), tr("Delete"))) { mutate((st) => { st.templates = st.templates.filter((x) => x.id !== t.id); }); onClose(); } }}>{tr("Delete")}</button>}
             <button className="btn primary grow" onClick={save} disabled={!t.name.trim()}>{tr("Save template")}</button>
           </div>
