@@ -1,5 +1,6 @@
 import { trs } from '../i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { clamp } from '../lib/util';
 import { tr } from '../i18n';
 
@@ -10,24 +11,19 @@ export function Sheet({ open, onClose, title, children, tall }: { open: boolean;
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
     document.body.style.overflow = 'hidden';
-    // Fit sheets to the part of the screen that is really visible. On iPhone the keyboard (and closing it)
-    // can leave the page shifted, which pushed the bottom of a sheet, and its Save button, out of reach.
-    const vv = window.visualViewport;
-    const fit = () => {
-      if (!vv) return;
-      const root = document.documentElement.style;
-      root.setProperty('--vv-h', `${Math.round(vv.height)}px`);
-      root.setProperty('--vv-top', `${Math.round(vv.offsetTop)}px`);
-    };
-    fit();
-    vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit);
+    // The tab bar steps aside while any sheet is open (counted, as sheets can stack).
+    document.body.dataset.sheets = String(Number(document.body.dataset.sheets ?? 0) + 1);
+    document.body.classList.add('sheet-open');
     return () => {
       window.removeEventListener('keydown', k); document.body.style.overflow = '';
-      vv?.removeEventListener('resize', fit); vv?.removeEventListener('scroll', fit);
+      const n = Math.max(0, Number(document.body.dataset.sheets ?? 1) - 1);
+      document.body.dataset.sheets = String(n);
+      if (!n) document.body.classList.remove('sheet-open');
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // Drawn at the top level of the page, so no other part of the page (like the tab bar) can end up above it.
+  return createPortal(
     <div className="sheet-backdrop" onClick={onClose}>
       <div className={tall ? 'sheet tall' : 'sheet'} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         {title && (
@@ -38,7 +34,8 @@ export function Sheet({ open, onClose, title, children, tall }: { open: boolean;
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
