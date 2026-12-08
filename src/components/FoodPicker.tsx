@@ -11,6 +11,7 @@ import { IS_ARTIFACT } from '../lib/env';
 import { PLATFORM } from '../lib/app';
 import { aiAvailable } from '../lib/cloud';
 import { MealEstimate } from './MealEstimate';
+import { searchFoods, logCounts } from '../lib/foodSearch';
 import { nativeCall, nativeCallWithin } from '../lib/native';
 import { App } from '@capacitor/app';
 import { haptic, sound } from '../lib/fx';
@@ -58,12 +59,12 @@ export function FoodPicker({ open, onClose, date, meal: initialMeal }: { open: b
   );
 }
 
-function FoodRow({ f, onPick }: { f: Food; onPick: (f: Food) => void }) {
+function FoodRow({ f, onPick, uses = 0 }: { f: Food; onPick: (f: Food) => void; uses?: number }) {
   const p = f.per100;
   return (
     <div className="list-item click" onClick={() => onPick(f)}>
       <div className="grow">
-        <div>{trs(f.name)} {f.source === 'recipe' && <span className="pill accent">{tr("recipe")}</span>}{trs(f.favorite && ' ★')} <HistBadge name={f.name} /></div>
+        <div>{trs(f.name)} {f.source === 'recipe' && <span className="pill accent">{tr("recipe")}</span>}{trs(f.favorite && ' ★')} <HistBadge name={f.name} />{uses > 0 && <span className="tiny muted" title={tr('Logged {v0} times', { v0: uses })}> ↺ {uses}×</span>}</div>
         <div className="tiny muted">{trs(f.brand ? f.brand + ' · ' : '')}{fmt(p.kcal)}{' '}{tr("kcal · P")}{' '}{fmt(p.protein, 1)} · C {fmt(p.carbs, 1)} · F {fmt(p.fat, 1)}{' '}{tr("per 100 g")}</div>
       </div>
       <span className="muted">›</span>
@@ -85,9 +86,9 @@ function SearchTab({ onPick, onMeat, onAi }: { onPick: (f: Food) => void; onMeat
       const favs = all.filter((f) => f.favorite && !recentIds.includes(f.id));
       return [...favs, ...recent];
     }
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return all.filter((f) => terms.every((t) => `${f.name} ${trs(f.name)} ${f.brand ?? ''} ${f.keywords ?? ''}`.toLowerCase().includes(t))).slice(0, 40);
+    return searchFoods(s, q).map((x) => x.food);
   }, [s, q]);
+  const uses = useMemo(() => logCounts(s), [s]);
 
   const ctrl = useRef<AbortController | null>(null);
   const goOnline = async () => {
@@ -114,7 +115,7 @@ function SearchTab({ onPick, onMeat, onAi }: { onPick: (f: Food) => void; onMeat
       {onAi && !q.trim() && <button className="btn block" style={{ marginTop: 8 }} onClick={onAi}>{tr('✨ Ate out? Estimate a meal with AI')}</button>}
       <div style={{ marginTop: 8 }}>
         {!q.trim() && <div className="tiny muted" style={{ margin: '6px 0' }}>{trs(local.length ? tr("Favorites & recent") : tr("Type to search the built-in database and your foods."))}</div>}
-        {local.map((f) => <FoodRow key={f.id} f={f} onPick={onPick} />)}
+        {local.map((f) => <FoodRow key={f.id} f={f} onPick={onPick} uses={q.trim() ? uses.get(f.id) ?? 0 : 0} />)}
         {q.trim() && looksLikeMeat(q) && (
           <div className="list-item click" onClick={onMeat} style={{ background: 'var(--surface-2)', borderRadius: 10, padding: '10px 12px', marginTop: 6 }}>
             <div className="grow"><div>{tr("🥩 Build the exact cut & fat %")}</div><div className="tiny muted">{tr("Choose cut, set fat % (e.g. mince 5–20%) and raw or cooked weight")}</div></div>
@@ -128,7 +129,7 @@ function SearchTab({ onPick, onMeat, onAi }: { onPick: (f: Food) => void; onMeat
               {trs(status === 'loading' ? tr("Searching Open Food Facts…") : tr("Search online for “{v0}”", { v0: q }))}
             </button>}
             {status === 'error' && <p className="small" style={{ color: 'var(--danger)' }}>{tr("Couldn’t reach Open Food Facts. Check your connection.")}</p>}
-            {online.map((f) => <FoodRow key={f.id} f={f} onPick={onPick} />)}
+            {online.filter((f) => !local.some((l) => l.id === f.id)).map((f) => <FoodRow key={f.id} f={f} onPick={onPick} />)}
           </div>
         )}
       </div>

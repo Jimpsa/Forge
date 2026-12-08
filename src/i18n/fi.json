@@ -1942,5 +1942,6 @@
 "Log {v0} kcal": "Kirjaa {v0} kcal",
 "These are AI estimates. Restaurant portions vary, so check them if you track closely.": "Nämä ovat tekoälyn arvioita. Ravintola-annokset vaihtelevat, joten tarkista ne, jos seuraat tarkasti.",
 "Try again": "Yritä uudelleen",
-"✨ Ate out? Estimate a meal with AI": "✨ Söitkö ulkona? Arvioi ateria tekoälyllä"
+"✨ Ate out? Estimate a meal with AI": "✨ Söitkö ulkona? Arvioi ateria tekoälyllä",
+"Logged {v0} times": "Kirjattu {v0} kertaa"
 }

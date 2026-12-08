@@ -434,3 +434,6 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 /* Food search: the sheet keeps its full height and the search field sticks to the top while results scroll. */
 .sheet.tall { height: calc(100dvh - var(--sat) - 12px); }
 .search-bar { position: sticky; top: -22px; z-index: 2; background: var(--surface); padding: 6px 0; margin: -6px 0 0; }
+
+/* Recipes: the recipe you just looked at stays marked when you come back to the list */
+.recipe-row.picked{background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;box-shadow:inset 3px 0 0 var(--accent)}

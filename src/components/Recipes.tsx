@@ -1,6 +1,6 @@
 // Diet → Recipes: browse the recipe library, plan a week of recipes, keep a shopping list,
 // and log a portion that fits the day.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, ChefHat, Clock } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { Seg, Sheet } from './ui';
@@ -58,6 +58,10 @@ export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => 
   const s = useAppState();
   const [view, setView] = useState<View>('recipes');
   const [sel, setSel] = useState<Open | null>(null);
+  // The library's search, meal tab and filters live here, so closing a recipe returns to the same list,
+  // with the recipe you looked at highlighted.
+  const [lib, setLib] = useState<LibState>({ meal: 'all', filters: [], q: '' });
+  const [lastId, setLastId] = useState<string | null>(null);
   if (!open) return null;
   const openCount = (s.shopping ?? []).filter((i) => !i.done).length;
   return (
@@ -74,7 +78,7 @@ export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => 
                 <span className="promo-ico">✨</span>
                 <span className="grow"><span className="promo-t">{tr('What can I make?')} <span className="pill accent">{tr('Premium')}</span></span><span className="promo-s">{tr('Tell the AI what’s in your fridge and get meals that fit your day')}</span></span>
               </button>)}
-              <Library onOpen={(r) => setSel({ r })} /></>
+              <Library st={lib} setSt={setLib} lastId={sel ? null : lastId} onOpen={(r) => { setLastId(r.id); setSel({ r }); }} /></>
             : view === 'fridge' ? <Fridge onBack={() => setView('recipes')} onLogged={onClose} />
             : view === 'plan' ? <WeekPlan onOpen={setSel} onShopping={() => setView('shopping')} />
             : <ShoppingList />}
@@ -85,16 +89,19 @@ export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => 
   );
 }
 
-function Library({ onOpen }: { onOpen: (r: Recipe) => void }) {
-  const [meal, setMeal] = useState<RecipeMeal | 'all'>('all');
-  const [filters, setFilters] = useState<Filter[]>([]);
-  const [q, setQ] = useState('');
+interface LibState { meal: RecipeMeal | 'all'; filters: Filter[]; q: string }
+
+function Library({ st, setSt, lastId, onOpen }: { st: LibState; setSt: (x: LibState) => void; lastId: string | null; onOpen: (r: Recipe) => void }) {
+  const { meal, filters, q } = st;
   const list = useMemo(() => filterRecipes(recipes, meal, filters, q), [meal, filters, q]);
-  const toggle = (f: Filter) => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]));
+  const toggle = (f: Filter) => setSt({ ...st, filters: filters.includes(f) ? filters.filter((y) => y !== f) : [...filters, f] });
+  const picked = useRef<HTMLButtonElement>(null);
+  // Back from a recipe: bring it into view again.
+  useEffect(() => { picked.current?.scrollIntoView({ block: 'center' }); }, [lastId]);
   return (
     <>
-      <Seg value={meal} onChange={setMeal} options={[{ value: 'all', label: tr('All') }, { value: 'breakfast', label: tr('Breakfast') }, { value: 'main', label: tr('Lunch & dinner') }, { value: 'snack', label: tr('Snacks') }]} />
-      <input type="search" placeholder={tr('Search recipes or ingredients')} value={q} onChange={(e) => setQ(e.target.value)} />
+      <Seg value={meal} onChange={(m) => setSt({ ...st, meal: m })} options={[{ value: 'all', label: tr('All') }, { value: 'breakfast', label: tr('Breakfast') }, { value: 'main', label: tr('Lunch & dinner') }, { value: 'snack', label: tr('Snacks') }]} />
+      <input type="search" placeholder={tr('Search recipes or ingredients')} value={q} onChange={(e) => setSt({ ...st, q: e.target.value })} />
       <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
         {FILTERS.map((f) => (
           <button key={f.key} type="button" className={'btn sm fchip' + (filters.includes(f.key) ? ' primary' : '')} aria-pressed={filters.includes(f.key)} onClick={() => toggle(f.key)}>{tr(f.label)}</button>
@@ -102,7 +109,7 @@ function Library({ onOpen }: { onOpen: (r: Recipe) => void }) {
       </div>
       {list.length === 0 && <p className="small muted">{tr('No recipes match. Try removing a filter.')}</p>}
       {list.map((r) => (
-        <button key={r.id} type="button" className="list-item recipe-row" onClick={() => onOpen(r)}>
+        <button key={r.id} ref={r.id === lastId ? picked : undefined} type="button" className={'list-item recipe-row' + (r.id === lastId ? ' picked' : '')} aria-current={r.id === lastId ? 'true' : undefined} onClick={() => onOpen(r)}>
           <div className="grow">
             <div style={{ fontWeight: 600 }}>{rText(r.name)}</div>
             <div className="tiny muted"><Macros r={r} /> · {tr('{v0} min', { v0: r.minutes })}</div>
