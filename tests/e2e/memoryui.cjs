@@ -44,6 +44,29 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     check('search kept after closing a recipe', (await p.locator('[role=dialog] input[type=search]').inputValue()) === 'oat');
     check('filter kept after closing a recipe', (await p.getByRole('button', { name: 'Vegetarian' }).getAttribute('aria-pressed')) === 'true');
     check('the recipe you looked at is marked', (await p.locator('[role=dialog] .recipe-row.picked').innerText()).includes(recipeName));
+
+    // Describe a meal without AI, then paste a lunch menu and pick a dish
+    await p.getByRole('button', { name: 'Close' }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '✍️ Describe a meal' }).click(); await p.waitForTimeout(200);
+    check('AI button hidden when AI is off', (await p.getByRole('button', { name: '✨ Estimate with AI instead' }).count()) === 0);
+    await p.getByLabel('What did you eat?').fill('chicken soup, 2 slices of rye bread and a glass of milk');
+    await p.getByRole('button', { name: 'Count calories' }).click(); await p.waitForTimeout(300);
+    check('soup, bread and milk recognised', (await p.locator('[role=dialog] .list-item', { hasText: 'Chicken soup' }).count()) === 1 && (await p.locator('[role=dialog] .list-item', { hasText: 'Rye bread' }).count()) === 1 && (await p.locator('[role=dialog] .list-item', { hasText: 'Skimmed milk' }).count()) === 1);
+    const logBtn = p.getByRole('button', { name: /^Log \d+ kcal$/ });
+    const kcal = Number((await logBtn.innerText()).match(/\d+/)[0]);
+    check('total adds up (210 + 161 + 70)', kcal === 441);
+    await logBtn.click(); await p.waitForTimeout(400);
+    let st = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
+    check('described meal logged', st.entries.some((e) => e.grams === 620 && Math.round(e.nutrients.kcal) === 441));
+    if (await p.getByRole('button', { name: 'OK', exact: true }).count()) await p.getByRole('button', { name: 'OK', exact: true }).click();
+    await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '✍️ Describe a meal' }).click(); await p.waitForTimeout(200);
+    await p.getByLabel('What did you eat?').fill('Monday\nBroileria kookoscurrykastikkeessa, jasmiiniriisiä (L, G) 12,50 €\nLohikeittoa ja ruisleipää L, G 11,90 €\nPinaattilettuja ja puolukkasurvosta VE 10,90 €');
+    await p.getByRole('button', { name: 'Count calories' }).click(); await p.waitForTimeout(300);
+    check('menu shown as dishes to pick', (await p.getByText('Which dish did you have?').count()) === 1 && (await p.getByText('Lohikeittoa ja ruisleipää').count()) === 1);
+    await p.getByText('Lohikeittoa ja ruisleipää').click(); await p.waitForTimeout(300);
+    check('picked dish goes to review', (await p.getByRole('button', { name: /^Log \d+ kcal$/ }).count()) === 1 && (await p.locator('[role=dialog] .list-item', { hasText: 'Salmon soup' }).count()) === 1);
   } catch (e) { console.log('FAIL', e.message); process.exitCode = 1; }
   console.log('errors:', errs.length ? errs : 'none');
   if (errs.length) process.exitCode = 1;

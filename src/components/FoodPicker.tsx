@@ -11,6 +11,7 @@ import { IS_ARTIFACT } from '../lib/env';
 import { PLATFORM } from '../lib/app';
 import { aiAvailable } from '../lib/cloud';
 import { MealEstimate } from './MealEstimate';
+import { DescribeMeal } from './DescribeMeal';
 import { searchFoods, logCounts } from '../lib/foodSearch';
 import { nativeCall, nativeCallWithin } from '../lib/native';
 import { App } from '@capacitor/app';
@@ -19,7 +20,7 @@ import { HistBadge, HistNote } from './Histamine';
 import { CUTS, SPECIES, buildMeatFood, looksLikeMeat, type Species } from '../data/meats';
 import { tr } from '../i18n';
 
-type Tab = 'search' | 'meat' | 'scan' | 'create' | 'recipe' | 'ai';
+type Tab = 'search' | 'meat' | 'scan' | 'create' | 'recipe' | 'ai' | 'describe';
 
 export function FoodPicker({ open, onClose, date, meal: initialMeal }: { open: boolean; onClose: () => void; date: string; meal: Meal }) {
   const [tab, setTab] = useState<Tab>('search');
@@ -46,7 +47,8 @@ export function FoodPicker({ open, onClose, date, meal: initialMeal }: { open: b
         <>
           <Seg value={tab} onChange={setTab} options={[{ value: 'search' as Tab, label: tr("Search") }, { value: 'meat' as Tab, label: tr("Meat") }, ...(IS_ARTIFACT ? [] : [{ value: 'scan' as Tab, label: tr("Scan") }]), { value: 'create', label: tr("New") }, { value: 'recipe', label: tr("Recipe") }]} />
           <div style={{ marginTop: 14 }}>
-            {tab === 'search' && <SearchTab onPick={choose} onMeat={() => setTab('meat')} onAi={aiAvailable() ? () => setTab('ai') : undefined} />}
+            {tab === 'search' && <SearchTab onPick={choose} onMeat={() => setTab('meat')} onDescribe={() => setTab('describe')} onAi={aiAvailable() ? () => setTab('ai') : undefined} />}
+            {tab === 'describe' && <DescribeMeal date={date} meal={meal} setMeal={setMeal} onDone={onClose} onBack={() => setTab('search')} onAi={aiAvailable() ? () => setTab('ai') : undefined} />}
             {tab === 'ai' && <MealEstimate date={date} meal={meal} setMeal={setMeal} onDone={onClose} onBack={() => setTab('search')} />}
             {tab === 'meat' && <MeatTab onPick={choose} />}
             {tab === 'scan' && <ScanTab onPick={choose} />}
@@ -72,7 +74,7 @@ function FoodRow({ f, onPick, uses = 0 }: { f: Food; onPick: (f: Food) => void; 
   );
 }
 
-function SearchTab({ onPick, onMeat, onAi }: { onPick: (f: Food) => void; onMeat: () => void; onAi?: () => void }) {
+function SearchTab({ onPick, onMeat, onDescribe, onAi }: { onPick: (f: Food) => void; onMeat: () => void; onDescribe: () => void; onAi?: () => void }) {
   const s = useAppState();
   const [q, setQ] = useState('');
   const [online, setOnline] = useState<Food[]>([]);
@@ -112,7 +114,10 @@ function SearchTab({ onPick, onMeat, onAi }: { onPick: (f: Food) => void; onMeat
       <form className="row search-bar" onSubmit={(e) => { e.preventDefault(); goOnline(); }}>
         <input autoFocus placeholder={tr("Search foods, e.g. 'oats' or a brand")} value={q} onChange={(e) => setQ(e.target.value)} />
       </form>
-      {onAi && !q.trim() && <button className="btn block" style={{ marginTop: 8 }} onClick={onAi}>{tr('✨ Ate out? Estimate a meal with AI')}</button>}
+      {!q.trim() && <div className={onAi ? 'grid2' : ''} style={{ marginTop: 8 }}>
+        <button className="btn block" onClick={onDescribe}>{tr('✍️ Describe a meal')}</button>
+        {onAi && <button className="btn block" onClick={onAi}>{tr('✨ Estimate with AI')}</button>}
+      </div>}
       <div style={{ marginTop: 8 }}>
         {!q.trim() && <div className="tiny muted" style={{ margin: '6px 0' }}>{trs(local.length ? tr("Favorites & recent") : tr("Type to search the built-in database and your foods."))}</div>}
         {local.map((f) => <FoodRow key={f.id} f={f} onPick={onPick} uses={q.trim() ? uses.get(f.id) ?? 0 : 0} />)}

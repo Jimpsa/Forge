@@ -72,7 +72,7 @@ const FAKE = () => {
     // Ate out? Describe a lunch → estimate → adjust → log
     if (await p.getByRole('button', { name: 'OK', exact: true }).count()) { await p.getByRole('button', { name: 'OK', exact: true }).click(); await p.waitForTimeout(300); }
     await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
-    await p.getByRole('button', { name: '✨ Ate out? Estimate a meal with AI' }).click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '✨ Estimate with AI', exact: true }).click(); await p.waitForTimeout(300);
     await p.getByLabel('What did you eat?').fill('chicken curry with rice at the office canteen');
     await p.getByLabel('Menu link (optional)').fill('https://example.com/lounas');
     await p.getByRole('button', { name: '✨ Estimate' }).click(); await p.waitForTimeout(500);

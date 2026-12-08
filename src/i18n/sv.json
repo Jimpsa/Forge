@@ -1937,6 +1937,17 @@
 "Log {v0} kcal": "Logga {v0} kcal",
 "These are AI estimates. Restaurant portions vary, so check them if you track closely.": "Det här är AI-uppskattningar. Restaurangportioner varierar, så kontrollera dem om du följer noga.",
 "Try again": "Försök igen",
-"✨ Ate out? Estimate a meal with AI": "✨ Åt du ute? Uppskatta en måltid med AI",
-"Logged {v0} times": "Loggad {v0} gånger"
+"Logged {v0} times": "Loggad {v0} gånger",
+"Not recognised: {v0}. Add it separately from search.": "Kändes inte igen: {v0}. Lägg till det separat via sökningen.",
+"Couldn’t recognise the foods. Try simpler words, e.g. “chicken, rice, salad”.": "Maten kändes inte igen. Prova enklare ord, t.ex. ”kyckling, ris, sallad”.",
+"Estimated from typical Finnish lunch portions. Adjust the grams to match your plate.": "Uppskattat utifrån vanliga lunchportioner. Justera gramen så att de stämmer med din tallrik.",
+"Which dish did you have?": "Vilken rätt åt du?",
+"not recognised": "känns inte igen",
+"Write what you ate, or paste a lunch restaurant’s menu and pick your dish. Works without AI.": "Skriv vad du åt, eller klistra in en lunchrestaurangs meny och välj din rätt. Fungerar utan AI.",
+"e.g. chicken soup, 2 slices of rye bread and a glass of milk": "t.ex. kycklingsoppa, 2 skivor rågbröd och ett glas mjölk",
+"Count calories": "Räkna kalorier",
+"✨ Estimate with AI instead": "✨ Uppskatta med AI i stället",
+"Tip: tap the microphone on your keyboard to say it instead of typing.": "Tips: tryck på mikrofonen på tangentbordet för att säga det i stället för att skriva.",
+"✍️ Describe a meal": "✍️ Beskriv en måltid",
+"✨ Estimate with AI": "✨ Uppskatta med AI"
 }

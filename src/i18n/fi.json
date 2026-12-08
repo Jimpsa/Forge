@@ -1942,6 +1942,17 @@
 "Log {v0} kcal": "Kirjaa {v0} kcal",
 "These are AI estimates. Restaurant portions vary, so check them if you track closely.": "Nämä ovat tekoälyn arvioita. Ravintola-annokset vaihtelevat, joten tarkista ne, jos seuraat tarkasti.",
 "Try again": "Yritä uudelleen",
-"✨ Ate out? Estimate a meal with AI": "✨ Söitkö ulkona? Arvioi ateria tekoälyllä",
-"Logged {v0} times": "Kirjattu {v0} kertaa"
+"Logged {v0} times": "Kirjattu {v0} kertaa",
+"Not recognised: {v0}. Add it separately from search.": "Ei tunnistettu: {v0}. Lisää se erikseen haun kautta.",
+"Couldn’t recognise the foods. Try simpler words, e.g. “chicken, rice, salad”.": "Ruokia ei tunnistettu. Kokeile yksinkertaisempia sanoja, esim. ”kana, riisi, salaatti”.",
+"Estimated from typical Finnish lunch portions. Adjust the grams to match your plate.": "Arvioitu tavallisten lounasannosten mukaan. Muuta grammat vastaamaan lautastasi.",
+"Which dish did you have?": "Minkä annoksen söit?",
+"not recognised": "ei tunnistettu",
+"Write what you ate, or paste a lunch restaurant’s menu and pick your dish. Works without AI.": "Kirjoita mitä söit, tai liitä lounasravintolan ruokalista ja valitse annoksesi. Toimii ilman tekoälyä.",
+"e.g. chicken soup, 2 slices of rye bread and a glass of milk": "esim. kanakeitto, 2 ruisleipää ja lasi maitoa",
+"Count calories": "Laske kalorit",
+"✨ Estimate with AI instead": "✨ Arvioi mieluummin tekoälyllä",
+"Tip: tap the microphone on your keyboard to say it instead of typing.": "Vinkki: napauta näppäimistön mikrofonia, niin voit sanoa sen ääneen.",
+"✍️ Describe a meal": "✍️ Kuvaile ateria",
+"✨ Estimate with AI": "✨ Arvioi tekoälyllä"
 }

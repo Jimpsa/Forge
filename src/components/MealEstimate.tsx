@@ -42,8 +42,17 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
     </div>
   );
 
+  return <EstimateReview est={est} orig={orig!} setEst={setEst} date={date} meal={meal} setMeal={setMeal} onDone={onDone}
+    onRetry={() => setEst(null)} footnote={tr('These are AI estimates. Restaurant portions vary, so check them if you track closely.')} />;
+}
+
+/** The estimate before logging: total, each part with adjustable grams, the meal, and Log. Shared by the AI and the free version. */
+export function EstimateReview({ est, orig, setEst, date, meal, setMeal, onDone, onRetry, footnote, unknown = [] }: {
+  est: Estimate; orig: Estimate; setEst: (e: Estimate) => void; date: string; meal: Meal; setMeal: (m: Meal) => void;
+  onDone: () => void; onRetry: () => void; footnote: string; unknown?: string[];
+}) {
   const t = totals(est.items);
-  const setGrams = (i: number, g: number) => setEst({ ...est, items: est.items.map((x, j) => (j === i ? resize(orig!.items[j], g) : x)) });
+  const setGrams = (i: number, g: number) => setEst({ ...est, items: est.items.map((x, j) => (j === i ? resize(orig.items[j], g) : x)) });
   const conf = { low: tr('rough estimate'), medium: tr('fair estimate'), high: tr('good estimate') }[est.confidence] ?? '';
   return (
     <div className="stack">
@@ -55,6 +64,7 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
         <div className="card flat" style={{ margin: 0, padding: 8 }}><strong>{fmt(t.fat)} g</strong><div className="tiny muted">{tr('Fat')}</div></div>
       </div>
       <p className="tiny muted" style={{ margin: 0 }}>{conf}{est.note ? ` · ${est.note}` : ''}</p>
+      {unknown.length > 0 && <p className="tiny" style={{ margin: 0, color: 'var(--danger)' }}>{tr('Not recognised: {v0}. Add it separately from search.', { v0: unknown.join(', ') })}</p>}
       <div>
         <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>{tr('Adjust the amounts if needed')}</div>
         {est.items.map((x, i) => (
@@ -67,13 +77,13 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
         ))}
       </div>
       <Seg value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.key, label: trs(m.label) }))} />
-      <button className="btn primary block" onClick={() => {
+      <button className="btn primary block" disabled={!est.items.some((x) => x.grams > 0)} onClick={() => {
         mutate((st) => logEstimate(st, est, meal, date)); haptic('tick'); sound('tick');
         notify(tr('Logged {v0} to {v1}.', { v0: est.name, v1: tr(MEALS.find((x) => x.key === meal)!.label).toLowerCase() }));
         onDone();
       }}>{tr('Log {v0} kcal', { v0: fmt(t.kcal) })}</button>
-      <p className="tiny muted">{tr('These are AI estimates. Restaurant portions vary, so check them if you track closely.')}</p>
-      <button className="btn block ghost" onClick={() => setEst(null)}>{tr('Try again')}</button>
+      <p className="tiny muted">{footnote}</p>
+      <button className="btn block ghost" onClick={onRetry}>{tr('Try again')}</button>
     </div>
   );
 }
