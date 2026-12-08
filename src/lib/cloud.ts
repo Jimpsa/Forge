@@ -81,7 +81,7 @@ export const cloudAvailable = () => !!getBackend();
 /** The AI features are switched on in this build (server deployed: VITE_AI_BACKEND=1), or a test backend provides them. */
 export const aiAvailable = () => !!getBackend()?.ai && (import.meta.env.VITE_AI_BACKEND === '1' || !!injected()?.ai);
 /** Calls an AI feature for the signed-in user. Throws { code }: not_signed_in, limit, busy, refused, unreadable, offline, server… */
-export async function callAi<T = Record<string, unknown>>(kind: 'chat' | 'import' | 'fridge', payload: Record<string, unknown>): Promise<T> {
+export async function callAi<T = Record<string, unknown>>(kind: 'chat' | 'import' | 'fridge' | 'meal', payload: Record<string, unknown>): Promise<T> {
   const b = getBackend();
   if (!b?.ai || !aiAvailable()) throw { code: 'unavailable' };
   if (!account.user) throw { code: 'not_signed_in' };

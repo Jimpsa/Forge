@@ -1926,5 +1926,21 @@
 "An exercise with this name already exists.": "Tämänniminen liike on jo olemassa.",
 "Create and add": "Luo ja lisää",
 "This exercise is in your workouts or history, so it can’t be deleted. You can still rename it.": "Liike on treeneissäsi tai historiassasi, joten sitä ei voi poistaa. Voit silti nimetä sen uudelleen.",
-"Delete exercise": "Poista liike"
+"Delete exercise": "Poista liike",
+"Describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.": "Kerro, mitä söit – esimerkiksi lounasravintolassa. Lisää ravintolan ruokalistan linkki, jos sinulla on se. Tekoäly arvioi annoksen ja sen ravintoarvot.",
+"What did you eat?": "Mitä söit?",
+"e.g. Chicken curry with rice, a plate of salad bar with feta and dressing, one slice of rye bread": "esim. Kanacurry ja riisi, lautasellinen salaattipöydästä fetalla ja kastikkeella, yksi ruisleipä",
+"Menu link (optional)": "Ruokalistan linkki (valinnainen)",
+"Menu link (optional), e.g. the lunch list page": "Ruokalistan linkki (valinnainen), esim. lounaslistan sivu",
+"✨ Estimate": "✨ Arvioi",
+"Estimating… this takes a few seconds.": "Arvioidaan… tämä kestää muutaman sekunnin.",
+"rough estimate": "karkea arvio",
+"fair estimate": "kohtuullinen arvio",
+"good estimate": "hyvä arvio",
+"Adjust the amounts if needed": "Muuta määriä tarvittaessa",
+"{v0}, grams": "{v0}, grammaa",
+"Log {v0} kcal": "Kirjaa {v0} kcal",
+"These are AI estimates. Restaurant portions vary, so check them if you track closely.": "Nämä ovat tekoälyn arvioita. Ravintola-annokset vaihtelevat, joten tarkista ne, jos seuraat tarkasti.",
+"Try again": "Yritä uudelleen",
+"✨ Ate out? Estimate a meal with AI": "✨ Söitkö ulkona? Arvioi ateria tekoälyllä"
 }

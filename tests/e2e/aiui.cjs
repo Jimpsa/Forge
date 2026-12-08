@@ -15,6 +15,9 @@ const FAKE = () => {
       window.__aiCalls.push(body);
       if (localStorage.getItem('fake.limit')) throw { code: 'limit' };
       if (body.kind === 'chat') return { text: 'Eat 30 g protein at breakfast.', truncated: false };
+      if (body.kind === 'meal') return { name: 'Chicken curry with rice', confidence: 'medium', note: 'Typical lunch portion.', items: [
+        { name: 'Chicken curry', grams: 200, kcal: 300, protein: 30, carbs: 10, fat: 15, fiber: 2 },
+        { name: 'Rice, cooked', grams: 150, kcal: 195, protein: 4, carbs: 42, fat: 0.5, fiber: 0.6 }] };
       if (body.kind === 'import') return { days: [{ name: 'Push', exercises: [{ name: 'Bench Press', sets: 4, reps: 6, weight: 80, note: '' }, { name: 'Cable Lateral Raise', sets: 3, reps: 15, weight: null, note: '' }] }], unreadable: '' };
       return { meals: [{ name: 'Spinach feta omelette', minutes: 10, ingredients: [{ name: 'Eggs', grams: 150 }, { name: 'Spinach', grams: 60 }, { name: 'Feta', grams: 40 }], steps: ['Whisk the eggs.', 'Cook with spinach, add feta.'], kcal: 420, protein: 32, uses: ['eggs', 'spinach', 'feta'], missing: ['Chives'] }] };
     },
@@ -65,6 +68,23 @@ const FAKE = () => {
     await p.getByRole('button', { name: 'Log this meal' }).click(); await p.waitForTimeout(400);
     const st = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
     check('AI meal logged', st.entries.some((e) => e.name === 'Spinach feta omelette' && e.nutrients.kcal === 420 && e.nutrients.protein === 32));
+
+    // Ate out? Describe a lunch → estimate → adjust → log
+    if (await p.getByRole('button', { name: 'OK', exact: true }).count()) { await p.getByRole('button', { name: 'OK', exact: true }).click(); await p.waitForTimeout(300); }
+    await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '✨ Ate out? Estimate a meal with AI' }).click(); await p.waitForTimeout(300);
+    await p.getByLabel('What did you eat?').fill('chicken curry with rice at the office canteen');
+    await p.getByLabel('Menu link (optional)').fill('https://example.com/lounas');
+    await p.getByRole('button', { name: '✨ Estimate' }).click(); await p.waitForTimeout(500);
+    const mc = (await p.evaluate(() => window.__aiCalls)).at(-1);
+    check('meal request sent description, link and language', mc.kind === 'meal' && mc.text.includes('chicken curry') && mc.url === 'https://example.com/lounas' && mc.lang === 'en');
+    check('estimate shows the total', (await p.getByRole('button', { name: 'Log 495 kcal' }).count()) === 1);
+    await p.getByLabel('Rice, cooked, grams').fill('75'); await p.waitForTimeout(200);
+    check('changing grams updates the total', (await p.getByRole('button', { name: /^Log 39[78] kcal$/ }).count()) === 1);
+    await p.getByRole('button', { name: /^Log 39[78] kcal$/ }).click(); await p.waitForTimeout(400);
+    const st2 = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
+    const e2 = st2.entries.find((e) => e.name === 'Chicken curry with rice');
+    check('estimated meal logged with adjusted amounts', !!e2 && e2.grams === 275 && Math.round(e2.nutrients.kcal) === 398 && Math.round(e2.nutrients.protein) === 32);
     await p.context().close();
 
     // Not signed in → friendly message; daily limit → friendly message

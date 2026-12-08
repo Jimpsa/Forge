@@ -27,7 +27,7 @@ declare
   app_cap constant int := 1000;  -- AI requests per day for the whole app
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
-  lim := case p_kind when 'chat' then 20 when 'import' then 10 when 'fridge' then 10 else 0 end;
+  lim := case p_kind when 'chat' then 20 when 'import' then 10 when 'fridge' then 10 when 'meal' then 15 else 0 end;
   if lim = 0 then raise exception 'unknown kind'; end if;
 
   select coalesce(sum(count), 0) into total from public.ai_usage where day = current_date;

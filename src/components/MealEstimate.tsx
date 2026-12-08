@@ -1,0 +1,79 @@
+// Add food → "Estimate a meal with AI": describe what you ate at a lunch restaurant (or paste the restaurant's
+// menu link), get the meal split into parts with grams and nutrition, adjust, and log it.
+import { useState } from 'react';
+import { callAi } from '../lib/cloud';
+import { errorText } from '../lib/ai';
+import { logEstimate, resize, totals, type MealEstimate as Estimate } from '../lib/mealEstimate';
+import { mutate } from '../lib/storage';
+import { fmt } from '../lib/util';
+import { lang, tr, trs } from '../i18n';
+import { MEALS, type Meal } from '../types';
+import { Seg } from './ui';
+import { notify } from './confirm';
+import { haptic, sound } from '../lib/fx';
+
+export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: string; meal: Meal; setMeal: (m: Meal) => void; onDone: () => void; onBack: () => void }) {
+  const [text, setText] = useState('');
+  const [url, setUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [est, setEst] = useState<Estimate | null>(null);
+  const [orig, setOrig] = useState<Estimate | null>(null);
+
+  const ask = async () => {
+    setErr(''); setBusy(true);
+    try {
+      const r = await callAi<Estimate>('meal', { text: text.trim(), ...(url.trim() ? { url: url.trim() } : {}), lang: lang() });
+      if (!r?.items?.length) throw { code: 'unreadable' };
+      setEst(r); setOrig(r);
+    } catch (e) { setErr(tr(errorText((e as { code?: string })?.code))); }
+    finally { setBusy(false); }
+  };
+
+  if (!est) return (
+    <div className="stack">
+      <p className="small">{tr('Describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.')}</p>
+      <textarea rows={3} aria-label={tr('What did you eat?')} placeholder={tr('e.g. Chicken curry with rice, a plate of salad bar with feta and dressing, one slice of rye bread')} value={text} onChange={(e) => setText(e.target.value)} />
+      <input type="url" inputMode="url" aria-label={tr('Menu link (optional)')} placeholder={tr('Menu link (optional), e.g. the lunch list page')} value={url} onChange={(e) => setUrl(e.target.value)} />
+      <button className="btn primary block" disabled={busy || (!text.trim() && !url.trim())} onClick={ask}>{tr('✨ Estimate')}</button>
+      {busy && <p className="tiny muted">{tr('Estimating… this takes a few seconds.')}</p>}
+      {err && <p className="tiny" style={{ color: 'var(--danger)' }}>{err}</p>}
+      <button className="btn block ghost" onClick={onBack}>{tr('Back')}</button>
+    </div>
+  );
+
+  const t = totals(est.items);
+  const setGrams = (i: number, g: number) => setEst({ ...est, items: est.items.map((x, j) => (j === i ? resize(orig!.items[j], g) : x)) });
+  const conf = { low: tr('rough estimate'), medium: tr('fair estimate'), high: tr('good estimate') }[est.confidence] ?? '';
+  return (
+    <div className="stack">
+      <label className="field"><span>{tr('Name')}</span><input value={est.name} onChange={(e) => setEst({ ...est, name: e.target.value })} /></label>
+      <div className="grid4 num" style={{ textAlign: 'center' }}>
+        <div className="card flat" style={{ margin: 0, padding: 8 }}><strong>{fmt(t.kcal)}</strong><div className="tiny muted">kcal</div></div>
+        <div className="card flat" style={{ margin: 0, padding: 8 }}><strong>{fmt(t.protein)} g</strong><div className="tiny muted">{tr('Protein')}</div></div>
+        <div className="card flat" style={{ margin: 0, padding: 8 }}><strong>{fmt(t.carbs)} g</strong><div className="tiny muted">{tr('Carbs')}</div></div>
+        <div className="card flat" style={{ margin: 0, padding: 8 }}><strong>{fmt(t.fat)} g</strong><div className="tiny muted">{tr('Fat')}</div></div>
+      </div>
+      <p className="tiny muted" style={{ margin: 0 }}>{conf}{est.note ? ` · ${est.note}` : ''}</p>
+      <div>
+        <div className="small" style={{ fontWeight: 700, marginBottom: 4 }}>{tr('Adjust the amounts if needed')}</div>
+        {est.items.map((x, i) => (
+          <div key={i} className="list-item" style={{ gap: 8 }}>
+            <span className="grow small">{x.name}<div className="tiny muted num">{fmt(x.kcal)} kcal · P {fmt(x.protein, 1)}</div></span>
+            <input type="number" inputMode="decimal" min={0} style={{ width: 76 }} aria-label={tr('{v0}, grams', { v0: x.name })}
+              value={Math.round(x.grams)} onChange={(e) => setGrams(i, Math.max(0, Number(e.target.value) || 0))} />
+            <span className="tiny muted">g</span>
+          </div>
+        ))}
+      </div>
+      <Seg value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.key, label: trs(m.label) }))} />
+      <button className="btn primary block" onClick={() => {
+        mutate((st) => logEstimate(st, est, meal, date)); haptic('tick'); sound('tick');
+        notify(tr('Logged {v0} to {v1}.', { v0: est.name, v1: tr(MEALS.find((x) => x.key === meal)!.label).toLowerCase() }));
+        onDone();
+      }}>{tr('Log {v0} kcal', { v0: fmt(t.kcal) })}</button>
+      <p className="tiny muted">{tr('These are AI estimates. Restaurant portions vary, so check them if you track closely.')}</p>
+      <button className="btn block ghost" onClick={() => setEst(null)}>{tr('Try again')}</button>
+    </div>
+  );
+}

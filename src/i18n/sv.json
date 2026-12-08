@@ -1921,5 +1921,21 @@
 "An exercise with this name already exists.": "En övning med det här namnet finns redan.",
 "Create and add": "Skapa och lägg till",
 "This exercise is in your workouts or history, so it can’t be deleted. You can still rename it.": "Övningen finns i dina pass eller din historik, så den kan inte tas bort. Du kan fortfarande byta namn på den.",
-"Delete exercise": "Ta bort övning"
+"Delete exercise": "Ta bort övning",
+"Describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.": "Beskriv vad du åt, till exempel på en lunchrestaurang. Lägg till restaurangens menylänk om du har den. AI:n uppskattar portionen och dess näringsvärden.",
+"What did you eat?": "Vad åt du?",
+"e.g. Chicken curry with rice, a plate of salad bar with feta and dressing, one slice of rye bread": "t.ex. Kycklingcurry med ris, en tallrik från salladsbordet med feta och dressing, en skiva rågbröd",
+"Menu link (optional)": "Menylänk (valfritt)",
+"Menu link (optional), e.g. the lunch list page": "Menylänk (valfritt), t.ex. sidan med lunchmenyn",
+"✨ Estimate": "✨ Uppskatta",
+"Estimating… this takes a few seconds.": "Uppskattar… det tar några sekunder.",
+"rough estimate": "grov uppskattning",
+"fair estimate": "ganska säker uppskattning",
+"good estimate": "god uppskattning",
+"Adjust the amounts if needed": "Justera mängderna vid behov",
+"{v0}, grams": "{v0}, gram",
+"Log {v0} kcal": "Logga {v0} kcal",
+"These are AI estimates. Restaurant portions vary, so check them if you track closely.": "Det här är AI-uppskattningar. Restaurangportioner varierar, så kontrollera dem om du följer noga.",
+"Try again": "Försök igen",
+"✨ Ate out? Estimate a meal with AI": "✨ Åt du ute? Uppskatta en måltid med AI"
 }
