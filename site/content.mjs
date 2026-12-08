@@ -88,6 +88,7 @@ export const FEATURES = {
         ['AI coach chat that knows your training and food', true],
         ['Import a workout from a photo of your notes or a screenshot', true],
         ['“What can I make?” — meals from what is in your fridge, sized to your day', true],
+        ['Ate out? Describe the meal or paste the menu link, and get its nutrition', true],
       ]],
       ['🌙 Body and health', 'Training that listens to how you feel.', [
         'Daily readiness check: sleep, energy and soreness',
@@ -139,6 +140,7 @@ export const FEATURES = {
         ['Tekoälyvalmentaja, joka tuntee treenisi ja ruokasi', true],
         ['Tuo treeni kuvasta muistiinpanoistasi tai kuvakaappauksesta', true],
         ['”Mitä voin tehdä?” – ateriat jääkaappisi sisällöstä, mitoitettuna päivääsi', true],
+        ['Söitkö ulkona? Kuvaile ateria tai liitä ruokalistan linkki, ja saat ravintoarvot', true],
       ]],
       ['🌙 Keho ja terveys', 'Treeniä, joka kuuntelee oloasi.', [
         'Päivittäinen valmiuskysely: uni, energia ja lihasarkuus',
@@ -211,11 +213,11 @@ export const ROADMAP = {
         'Recipe library, week plans and shopping list', 'Log foods in pieces, with suggested amounts', 'Fiber tracking with a daily target',
         'Import workouts from your notes', 'iPhone app in testing']],
       ['Building now', 'Next few weeks', [
-        'AI coach chat', 'AI import from a photo', '“What can I make?” from your fridge', 'Premium and payments']],
+        'AI coach chat', 'AI meal estimate: describe a restaurant meal or paste its menu link', 'AI import from a photo', '“What can I make?” from your fridge', 'Premium and payments']],
       ['Next', 'Early 2027', [
-        'Public launch on Google Play and the App Store', 'Founding-member offer', 'Weekly AI check-in', 'Exercise swaps when a machine is busy']],
+        'Public launch on Google Play and the App Store', 'Founding-member offer', 'Dish scanner: snap your plate, get the nutrition', 'Weekly AI check-in', 'Exercise swaps when a machine is busy']],
       ['Ideas', 'Tell us what matters most', [
-        'Photo food logging', 'Program library (5/3/1, Upper/Lower…)', 'Progress photos', 'Share with your personal trainer',
+        'Program library (5/3/1, Upper/Lower…)', 'Progress photos', 'Share with your personal trainer',
         'Export to PDF for a coach or doctor', 'Notes per exercise', 'Sleep and stress sessions', 'Restaurant and takeaway guide']],
     ],
     askH: 'What should we build next?', askP: 'Vote for an idea or suggest your own. Every message is read.', askCta: 'Send a suggestion',
@@ -230,11 +232,11 @@ export const ROADMAP = {
         'Reseptikirjasto, viikkosuunnitelmat ja ostoslista', 'Ruokien kirjaus kappaleina ehdotetuilla määrillä', 'Kuidun seuranta päivätavoitteella',
         'Treenien tuonti muistiinpanoista', 'iPhone-sovellus testissä']],
       ['Työn alla', 'Lähiviikot', [
-        'Tekoälyvalmentaja', 'Tekoälytuonti kuvasta', '”Mitä voin tehdä?” jääkaapin sisällöstä', 'Premium ja maksut']],
+        'Tekoälyvalmentaja', 'Tekoälyn ateria-arvio: kuvaile ravintola-ateria tai liitä ruokalistan linkki', 'Tekoälytuonti kuvasta', '”Mitä voin tehdä?” jääkaapin sisällöstä', 'Premium ja maksut']],
       ['Seuraavaksi', 'Alkuvuosi 2027', [
-        'Julkaisu Google Playssa ja App Storessa', 'Perustajajäsentarjous', 'Viikoittainen tekoälykatsaus', 'Liikkeen vaihto, kun laite on varattu']],
+        'Julkaisu Google Playssa ja App Storessa', 'Perustajajäsentarjous', 'Annosskanneri: kuvaa lautasesi, saat ravintoarvot', 'Viikoittainen tekoälykatsaus', 'Liikkeen vaihto, kun laite on varattu']],
       ['Ideoita', 'Kerro, mikä on tärkeintä', [
-        'Ruoan kirjaus kuvasta', 'Ohjelmakirjasto (5/3/1, ylä-/alavartalo…)', 'Edistymiskuvat', 'Jaa tiedot personal trainerillesi',
+        'Ohjelmakirjasto (5/3/1, ylä-/alavartalo…)', 'Edistymiskuvat', 'Jaa tiedot personal trainerillesi',
         'PDF-vienti valmentajalle tai lääkärille', 'Muistiinpanot liikkeittäin', 'Uni- ja stressiharjoitukset', 'Ravintola- ja noutoruokaopas']],
     ],
     askH: 'Mitä rakennamme seuraavaksi?', askP: 'Äänestä ideaa tai ehdota omaasi. Jokainen viesti luetaan.', askCta: 'Lähetä ehdotus',
