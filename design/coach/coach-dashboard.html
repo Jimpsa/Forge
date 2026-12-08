@@ -1,0 +1,94 @@
+<!doctype html><html><head><meta charset="utf-8"><style>@font-face{font-family:Sans;font-weight:400;font-style:normal;src:url(file:///home/user/forge/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-400-normal.woff2)}@font-face{font-family:Sans;font-weight:500;font-style:normal;src:url(file:///home/user/forge/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-500-normal.woff2)}@font-face{font-family:Sans;font-weight:600;font-style:normal;src:url(file:///home/user/forge/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-600-normal.woff2)}@font-face{font-family:Sans;font-weight:700;font-style:normal;src:url(file:///home/user/forge/node_modules/@fontsource/instrument-sans/files/instrument-sans-latin-700-normal.woff2)}@font-face{font-family:Serif;font-weight:400;font-style:italic;src:url(file:///home/user/forge/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#ece4dc;font-family:Sans,sans-serif;color:#1d1517;width:1880px;height:1010px;position:relative;overflow:hidden}
+.win{position:absolute;left:40px;top:40px;width:1440px;height:930px;background:#f8f3ee;border-radius:26px;display:flex;overflow:hidden;box-shadow:0 30px 80px -40px rgba(60,30,15,.45)}
+aside{width:246px;padding:26px 18px;border-right:1px solid rgba(29,21,23,.08);display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px;margin:0 8px 6px}.brand svg{width:30px;height:30px}
+.coachtag{margin:0 8px 22px;font-size:12px;font-weight:700;color:#d9531a;letter-spacing:.08em;text-transform:uppercase}
+aside a{white-space:nowrap;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;color:#4a3f3b;text-decoration:none;font-weight:500;font-size:15px}
+aside a.on{background:#ffe3d1;color:#1d1517;font-weight:600}aside a b{margin-left:auto;background:#d9531a;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px}
+.plan{margin-top:auto;background:#fffcf9;border:1px solid rgba(29,21,23,.08);border-radius:16px;padding:14px;font-size:13px}
+.plan .meter{height:6px;background:#efe7e1;border-radius:9px;margin:8px 0 6px}.plan .meter i{display:block;height:100%;width:90%;background:#d9531a;border-radius:9px}
+main{flex:1;padding:28px 30px;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:34px;letter-spacing:-.035em;margin:0;font-weight:700}h1 em{font-family:Serif;font-weight:400;font-style:italic;color:#d9531a;letter-spacing:-.01em}
+.sub{color:#6e615c;margin:4px 0 0;font-size:15px}
+.btn{background:#1d1517;color:#fff;border-radius:99px;padding:11px 20px;font-weight:600;font-size:14px;display:inline-block}.btn.light{background:none;color:#1d1517;border:1.5px solid #1d1517}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.stat{background:#fffcf9;border:1px solid rgba(29,21,23,.08);border-radius:18px;padding:16px 18px}.stat small{color:#6e615c;font-size:13px}.stat b{display:block;font-size:30px;letter-spacing:-.03em;margin-top:2px}
+.stat.hot{background:#ffe3d1;border-color:transparent}
+.grid{display:grid;grid-template-columns:1.32fr 1fr;gap:16px}
+.card{background:#fffcf9;border:1px solid rgba(29,21,23,.08);border-radius:20px;padding:18px}
+.card h2{font-size:18px;margin:0 0 12px;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#8a7c77;font-weight:600;font-size:12px;padding:0 6px 8px}
+td{white-space:nowrap;padding:9px 6px;border-top:1px solid rgba(29,21,23,.07);vertical-align:middle}tr.sel td{background:#fff1e7}tr.sel td:first-child{border-radius:12px 0 0 12px;box-shadow:inset 3px 0 0 #d9531a}tr.sel td:last-child{border-radius:0 12px 12px 0}
+.who{display:flex;align-items:center;gap:10px}.who b{display:block;font-size:14px;white-space:nowrap}.who small{color:#8a7c77;font-size:12px;white-space:nowrap}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.bar{width:70px;height:6px;background:#efe7e1;border-radius:9px;display:inline-block;vertical-align:middle;margin-right:6px}.bar i{display:block;height:100%;border-radius:9px}
+.chip{border-radius:99px;padding:4px 10px;font-weight:600;font-size:12px;white-space:nowrap}small.num{color:#6e615c}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:10px}.head .av{width:46px;height:46px;font-size:15px;background:#ffd9c2}.head b{font-size:19px;letter-spacing:-.02em}.head small{display:block;color:#6e615c}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.kpi{background:#f8f3ee;border-radius:14px;padding:10px 12px}.kpi small{color:#6e615c;font-size:12px}.kpi b{display:block;font-size:18px;white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 12px}.day{background:#f8f3ee;border-radius:12px;padding:7px 4px;text-align:center;font-size:12px}.day span{display:block;font-weight:700;font-size:15px;color:#bfb2ac}
+.day.done{background:#e3f3e8}.day.done span{color:#1f7a45}.day em{display:block;font-style:normal;color:#6e615c;font-size:10.5px;min-height:13px}
+.ai{background:#ffe3d1;border-radius:16px;padding:14px 16px;font-size:13.5px;line-height:1.45}.ai h3{margin:0 0 6px;font-size:14px}.ai p{margin:0 0 10px}.ai .acts{display:flex;gap:8px}.ai .btn{padding:8px 16px;font-size:13px}
+.phone{position:absolute;left:1530px;top:150px;width:300px;height:640px;border-radius:50px;background:linear-gradient(145deg,#4b4347,#161216);padding:10px;box-shadow:0 50px 90px -30px rgba(60,30,15,.6)}
+.scr{width:100%;height:100%;border-radius:41px;background:#141013;color:#f4ece8;padding:54px 16px 16px;font-size:13px;position:relative;overflow:hidden}
+.isl{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:88px;height:26px;border-radius:20px;background:#000}
+.scr h4{font-size:20px;margin:0 0 12px;letter-spacing:-.02em}.msg{background:#221b1f;border-radius:18px;padding:13px;margin-bottom:10px;border:1px solid rgba(255,255,255,.06)}
+.msg .from{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:700}.msg .from span{width:26px;height:26px;border-radius:50%;background:#ff7a3d;display:grid;place-items:center;color:#1a0f0a;font-size:11px}
+.msg small{color:#a39590}.prog{background:linear-gradient(135deg,#ff8a4c,#ff6a2b);color:#1a0f0a;border-radius:18px;padding:14px}.prog b{font-size:17px}.prog div{margin:4px 0 10px;font-size:12px}.prog span{background:#1a0f0a;color:#fff;border-radius:99px;padding:7px 14px;font-weight:700;font-size:12px}
+.caption{position:absolute;left:1520px;top:808px;width:320px;text-align:center;font-size:14px;color:#6e615c}
+</style></head><body>
+<div class="win"><aside><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  
+  <defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs>
+  <circle cx="50" cy="50" r="43" fill="none" stroke="url(#ring)" stroke-width="5"/>
+  <g transform="translate(21 17.8) scale(.58)">
+    <polygon points="14,16 86,16 91,24 88,42 73,37 50,39 27,37 12,42 9,24" fill="#ffb547"/>
+    <polygon points="14,16 86,16 91,24 9,24" fill="#ffd27a"/>
+    <polygon points="50,24 91,24 88,42 73,37 50,39" fill="#e08a2e"/>
+    <rect x="43.5" y="38" width="13" height="44" rx="3" fill="#ffb547"/>
+    <rect x="50" y="38" width="6.5" height="44" fill="#e08a2e"/>
+    <g fill="#c9741f"><rect x="42.5" y="48" width="15" height="3" rx="1.5"/><rect x="42.5" y="56" width="15" height="3" rx="1.5"/><rect x="42.5" y="64" width="15" height="3" rx="1.5"/><rect x="42.5" y="72" width="15" height="3" rx="1.5"/></g>
+    <circle cx="50" cy="89" r="6" fill="none" stroke="#ffb547" stroke-width="4.5"/>
+  </g>
+</svg>
+<span>Voimo</span></div><div class="coachtag">Valmentaja</div>
+<a class="on">👥 Asiakkaat</a><a>🏋️ Ohjelmat</a><a>🥗 Ateriasuunnitelmat</a><a>📝 Viikkokatsaukset <b>3</b></a><a>💬 Viestit <b>2</b></a><a>📈 Raportit</a><a>⚙️ Asetukset</a>
+<div class="plan"><b>Voimo Coach 20</b><div class="meter"><i></i></div>18 / 20 asiakasta · Premium sisältyy</div></aside>
+<main><div class="top"><div><h1>Hei Sanna, <em>hyvä viikko</em></h1><p class="sub">Viikko 50 · 18 aktiivista asiakasta</p></div><div><span class="btn light">+ Kutsu asiakas</span> <span class="btn">Uusi ohjelma</span></div></div>
+<div class="stats"><div class="stat"><small>Treenejä tällä viikolla</small><b>41</b></div><div class="stat"><small>Kirjasivat ruokaa</small><b>15 / 18</b></div><div class="stat"><small>Keskim. proteiinitavoite</small><b>79 %</b></div><div class="stat hot"><small>Tarvitsee huomiota</small><b>3</b></div></div>
+<div class="grid"><div class="card"><h2>Asiakkaat <small style="font-weight:500;color:#8a7c77;font-size:13px">Viikko 50</small></h2>
+<table><tr><th>Asiakas</th><th>Viim. treeni</th><th>Viikko</th><th>Paino (8 vk)</th><th>Proteiini</th><th>Tila</th></tr><tr class="sel"><td><div class="who"><span class="av" style="background:#ffd9c2">AV</span><div><b>Aino Virtanen</b><small>Rasvanpudotus · −0,5 kg/vko</small></div></div></td>
+<td>Tänään</td><td>4/4</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,2.0 13.7,6.2 27.4,9.1 41.1,13.3 54.9,13.3 68.6,18.9 82.3,23.2 96.0,26.0" fill="none" stroke="#1f7a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 70,7 kg</small></td>
+<td><div class="bar"><i style="width:92%;background:#1f7a45"></i></div><small class="num">92 %</small></td>
+<td><span class="chip" style="background:#e3f3e8;color:#1f7a45">Hyvä vire</span></td></tr><tr class=""><td><div class="who"><span class="av" style="background:#e8e0f7">ML</span><div><b>Mikko Lehtonen</b><small>Lihasmassa · +0,25 kg/vko</small></div></div></td>
+<td>Eilen</td><td>3/4</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,26.0 13.7,21.6 27.4,23.8 41.1,15.1 54.9,12.9 68.6,8.5 82.3,6.4 96.0,2.0" fill="none" stroke="#1f7a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 82,1 kg</small></td>
+<td><div class="bar"><i style="width:78%;background:#1f7a45"></i></div><small class="num">78 %</small></td>
+<td><span class="chip" style="background:#e3f3e8;color:#1f7a45">Hyvä vire</span></td></tr><tr class=""><td><div class="who"><span class="av" style="background:#d9ecf7">EK</span><div><b>Emma Korhonen</b><small>Rasvanpudotus · −0,4 kg/vko</small></div></div></td>
+<td>5 pv sitten</td><td>1/3</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,26.0 13.7,21.6 27.4,17.3 41.1,19.5 54.9,12.9 68.6,8.5 82.3,6.4 96.0,2.0" fill="none" stroke="#b23a1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 67,1 kg</small></td>
+<td><div class="bar"><i style="width:54%;background:#b23a1c"></i></div><small class="num">54 %</small></td>
+<td><span class="chip" style="background:#fde3dc;color:#b23a1c">Tarvitsee huomiota</span></td></tr><tr class=""><td><div class="who"><span class="av" style="background:#e3f3e8">JS</span><div><b>Juho Salminen</b><small>Voima · ylläpito</small></div></div></td>
+<td>Tänään</td><td>3/3</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,14.0 13.7,2.0 27.4,20.0 41.1,8.0 54.9,14.0 68.6,2.0 82.3,26.0 96.0,14.0" fill="none" stroke="#1f7a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 90,0 kg</small></td>
+<td><div class="bar"><i style="width:88%;background:#1f7a45"></i></div><small class="num">88 %</small></td>
+<td><span class="chip" style="background:#e3f3e8;color:#1f7a45">Hyvä vire</span></td></tr><tr class=""><td><div class="who"><span class="av" style="background:#fff0d4">SN</span><div><b>Sara Nieminen</b><small>Rasvanpudotus · −0,5 kg/vko</small></div></div></td>
+<td>2 pv sitten</td><td>2/4</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,2.0 13.7,4.7 27.4,12.7 41.1,10.0 54.9,18.0 68.6,20.7 82.3,20.7 96.0,26.0" fill="none" stroke="#1f7a45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 62,6 kg</small></td>
+<td><div class="bar"><i style="width:71%;background:#e8a53a"></i></div><small class="num">71 %</small></td>
+<td><span class="chip" style="background:#fff0d4;color:#9a6200">Katsaus tänään</span></td></tr><tr class=""><td><div class="who"><span class="av" style="background:#f2e6e0">VH</span><div><b>Ville Heikkinen</b><small>Lihasmassa · +0,25 kg/vko</small></div></div></td>
+<td>8 pv sitten</td><td>0/4</td><td><svg width="96" height="28" viewBox="0 0 96 28"><polyline points="0.0,2.0 13.7,2.0 27.4,10.0 41.1,6.0 54.9,14.0 68.6,18.0 82.3,18.0 96.0,26.0" fill="none" stroke="#b23a1c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><small class="num"> 76,4 kg</small></td>
+<td><div class="bar"><i style="width:38%;background:#b23a1c"></i></div><small class="num">38 %</small></td>
+<td><span class="chip" style="background:#fde3dc;color:#b23a1c">Ei kirjauksia</span></td></tr></table></div>
+<div class="card"><div class="head"><span class="av">AV</span><div><b>Aino Virtanen</b><small>Rasvanpudotus · ohjelma "Voima 3×/vko" · viikko 6/12</small></div></div>
+<svg viewBox="0 0 520 150" width="100%"><g stroke="rgba(29,21,23,.08)"><line x1="30" x2="510" y1="12" y2="12"/><line x1="30" x2="510" y1="51" y2="51"/><line x1="30" x2="510" y1="89" y2="89"/><line x1="30" x2="510" y1="128" y2="128"/></g>
+<g font-size="11" fill="#8a7c77" font-family="Sans"><text x="0" y="16">73.9</text><text x="0" y="55">72.7</text><text x="0" y="93">71.6</text><text x="0" y="132">70.4</text><text x="30" y="146">vk 46</text><text x="250" y="146">vk 48</text><text x="470" y="146">vk 50</text></g>
+<polyline points="30.0,21.9 510.0,137.9" fill="none" stroke="#e8a53a" stroke-width="1.5" stroke-dasharray="5 5"/>
+<polyline points="30.0,21.9 64.3,28.6 98.6,35.2 132.9,31.9 167.1,45.1 201.4,48.5 235.7,55.1 270.0,61.7 304.3,71.7 338.6,78.3 372.9,88.2 407.1,88.2 441.4,101.5 475.7,111.4 510.0,118.1" fill="none" stroke="#d9531a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="510" cy="118.1" r="4.5" fill="#d9531a"/></svg><div class="kpis"><div class="kpi"><small>Paino</small><b>70,7 kg</b><small style="color:#1f7a45">−2,9 kg / 6 vk</small></div><div class="kpi"><small>Kalorit (tavoite)</small><b>1 980 <small style="font-size:13px;color:#6e615c">/ 2 050</small></b></div><div class="kpi"><small>Palautuminen</small><b>74 / 100</b></div></div>
+<div class="week"><div class="day done"><small>ma</small><span>✓</span><em>Työntö</em></div><div class="day"><small>ti</small><span>·</span><em></em></div><div class="day done"><small>ke</small><span>✓</span><em>Veto</em></div><div class="day"><small>to</small><span>·</span><em></em></div><div class="day done"><small>pe</small><span>✓</span><em>Jalat</em></div><div class="day done"><small>la</small><span>✓</span><em>Juoksu 5 km</em></div><div class="day"><small>su</small><span>·</span><em></em></div></div>
+<div class="ai"><h3>✨ Ehdotus viikkokatsaukseksi</h3><p>Huippuviikko, Aino! Kaikki 4 treeniä tehty ja paino laski 0,5 kg tavoitteen mukaisesti. Kyykyssä uusi ennätys 70 kg × 6. Proteiinia tuli keskimäärin 118 g – yritä nostaa 125 grammaan lisäämällä aamupalaan rahkaa.</p><div class="acts"><span class="btn">Lähetä</span><span class="btn light">Muokkaa</span></div></div>
+</div></div></main></div>
+<div class="phone"><div class="scr"><div class="isl"></div><h4>Valmennus</h4>
+<div class="msg"><div class="from"><span>S</span>Sanna · valmentaja</div>Huippuviikko, Aino! Kaikki 4 treeniä tehty ja paino laski 0,5 kg tavoitteen mukaisesti… <br><small>Viikkokatsaus · tänään</small></div>
+<div class="prog"><small>UUSI OHJELMA</small><br><b>Voima 3×/vko · jakso 2</b><div>Kyykky, penkki, maastaveto + apuliikkeet · 6 viikkoa</div><span>Ota käyttöön</span></div>
+<div class="msg" style="margin-top:10px"><div class="from"><span>S</span>Sanna</div>Muista lisätä kevennysviikko ennen kisaa 🙌<br><small>Eilen</small></div></div></div>
+<div class="caption">Asiakas näkee katsaukset ja ohjelmat suoraan Voimo-sovelluksessa</div>
+</body></html>
