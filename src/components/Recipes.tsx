@@ -28,6 +28,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'pescetarian', label: 'Fish' },
   { key: 'meal-prep', label: 'Meal prep' },
   { key: 'nordic', label: 'Nordic' },
+  { key: 'low-histamine', label: 'Low histamine' },
 ];
 const SLOT_MEAL: Record<RecipePlanMeal['slot'], Meal> = { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'snacks' };
 const SLOT_LABEL: Record<RecipePlanMeal['slot'], string> = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' };
@@ -194,12 +195,20 @@ function WeekPlan({ onOpen, onShopping }: { onOpen: (o: Open) => void; onShoppin
   const s = useAppState();
   const plan = s.recipePlan;
   const [diet, setDiet] = useState<PlanDiet>(plan?.diet ?? 'any');
+  // Low histamine: on by default for people who use the histamine-aware mode.
+  const [lowHist, setLowHist] = useState<boolean>(plan?.lowHistamine ?? !!s.settings?.histamine);
   const trainDays = s.program?.weekdays ?? ['Mon', 'Wed', 'Fri'];
-  const make = (seed: number, d = diet) => {
-    const days = planWeek((training) => dailyTargets(getState().profile, training).kcal, trainDays, d, seed);
-    mutate((st) => { st.recipePlan = { createdAt: today(), diet: d, seed, days }; });
+  const make = (seed: number, d = diet, lh = lowHist) => {
+    const days = planWeek((training) => dailyTargets(getState().profile, training).kcal, trainDays, d, seed, lh);
+    mutate((st) => { st.recipePlan = { createdAt: today(), diet: d, seed, days, lowHistamine: lh }; });
   };
-  const dietSeg = <Seg value={diet} onChange={(d) => { setDiet(d); if (plan) make(plan.seed, d); }} options={[{ value: 'any', label: tr('Everything') }, { value: 'vegetarian', label: tr('Vegetarian') }, { value: 'vegan', label: tr('Vegan') }, { value: 'pescetarian', label: tr('Fish') }]} />;
+  const dietSeg = <>
+    <Seg value={diet} onChange={(d) => { setDiet(d); if (plan) make(plan.seed, d); }} options={[{ value: 'any', label: tr('Everything') }, { value: 'vegetarian', label: tr('Vegetarian') }, { value: 'vegan', label: tr('Vegan') }, { value: 'pescetarian', label: tr('Fish') }]} />
+    <label className="row small" style={{ gap: 10 }}>
+      <input type="checkbox" style={{ width: 'auto' }} checked={lowHist} onChange={(e) => { setLowHist(e.target.checked); if (plan) make(plan.seed, diet, e.target.checked); }} />
+      <span>{tr('Low histamine')} <span className="muted">{tr('(cooked fresh every day, no leftovers)')}</span></span>
+    </label>
+  </>;
 
   if (!plan) return (
     <>
@@ -297,15 +306,20 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
   const eaten = sum(entriesFor(s, t).map((e) => e.nutrients));
   const left = target.kcal - (eaten.kcal ?? 0);
   const perKcal = r.perServing.kcal ?? 1;
-  // From the week plan: the planned portion. Otherwise 1, or half a portion when little is left today.
-  const [portions, setPortions] = useState(planned ?? (left > 0 && left < perKcal * 0.75 ? 0.5 : 1));
-  const [meal, setMeal] = useState<Meal>(plannedMeal ?? defaultMeal(r));
+  // Suggested portion: what fits this meal's share of the day's calories (half-portion steps).
+  const fitFor = (m: Meal) => { const b = mealBudget(s, t, m); return b >= 30 ? Math.min(3, Math.max(0.5, Math.round((b / perKcal) * 2) / 2)) : 0; };
+  const [meal, setMealRaw] = useState<Meal>(plannedMeal ?? defaultMeal(r));
+  // From the week plan: the planned portion. Otherwise the portion that fits this meal of your day,
+  // or half a portion when little is left today.
+  const [portions, setPortionsRaw] = useState(() => planned ?? (fitFor(plannedMeal ?? defaultMeal(r)) || (left > 0 && left < perKcal * 0.75 ? 0.5 : 1)));
+  const [touched, setTouched] = useState(!!planned);
+  const setPortions: typeof setPortionsRaw = (v) => { setTouched(true); setPortionsRaw(v); };
+  // Changing the meal follows the new meal's fit, until you set the portion yourself.
+  const setMeal = (m: Meal) => { setMealRaw(m); if (!touched) { const f = fitFor(m); if (f) setPortionsRaw(f); } };
   const [cookFor, setCookFor] = useState(r.servings);
   const k = cookFor / r.servings;
   const after = left - perKcal * portions;
-  // Suggested portion: what fits this meal's share of the day's calories (half-portion steps).
-  const budget = mealBudget(s, t, meal);
-  const suggested = budget >= 30 ? Math.min(3, Math.max(0.5, Math.round((budget / perKcal) * 2) / 2)) : 0;
+  const suggested = fitFor(meal);
   const mealName = tr(MEALS.find((m) => m.key === meal)!.label).toLowerCase();
 
   const log = () => {
@@ -320,8 +334,10 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
         <div className="row small muted" style={{ gap: 10, flexWrap: 'wrap' }}>
           <span className="row" style={{ gap: 4 }}><Clock size={14} />{tr('{v0} min', { v0: r.minutes })}</span>
           {r.highProtein && <span className="pill accent">{tr('High protein')}</span>}
+          {r.lowHistamine && <span className="pill accent">{tr('Low histamine')}</span>}
           {r.tags.map((x) => <span key={x} className="pill">{tr(FILTERS.find((f) => f.key === x)?.label ?? x)}</span>)}
         </div>
+        {r.lowHistamine && r.servings > 1 && <p className="tiny muted" style={{ margin: 0 }}>{tr('Low histamine tip: eat it freshly made and freeze extra portions straight away, as histamine builds up in leftovers in the fridge.')}</p>}
         <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
           {(['kcal', 'protein', 'carbs', 'fat'] as const).map((n) => (
             <div key={n} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>

@@ -70,3 +70,28 @@ describe('recipe library', () => {
     expect(s.foods.filter((f) => f.id === 'r-beef-chili')).toHaveLength(1);
   });
 });
+
+import { isLowHistamine } from '../../src/lib/recipes';
+describe('low histamine', () => {
+  it('marks fresh-food recipes and leaves out tomato, legumes and aged cheese', () => {
+    const byId = (id: string) => recipes.find((r) => r.id === id)!;
+    expect(byId('thai-coconut-chicken').lowHistamine).toBe(true);
+    expect(byId('chana-masala').lowHistamine).toBe(false);
+    expect(byId('black-bean-tacos').lowHistamine).toBe(false);
+    expect(isLowHistamine({ ...byId('honey-ginger-salmon-bowl'), extra: [{ en: 'Lemon', fi: 'Sitruuna', sv: 'Citron' }] })).toBe(false);
+  });
+  it('has enough low-histamine recipes for a varied week', () => {
+    const lh = recipes.filter((r) => r.lowHistamine);
+    expect(lh.filter((r) => r.meal === 'breakfast').length).toBeGreaterThanOrEqual(5);
+    expect(lh.filter((r) => r.meal === 'main').length).toBeGreaterThanOrEqual(14);
+    expect(lh.filter((r) => r.meal === 'snack').length).toBeGreaterThanOrEqual(3);
+  });
+  it('plans a low-histamine week with no leftovers, still sized to the calories', () => {
+    const days = planWeek(() => 2200, ['Mon', 'Wed', 'Fri'], 'any', 42, true);
+    for (const d of days) for (const m of d.meals) {
+      expect(recipes.find((r) => r.id === m.recipeId)!.lowHistamine).toBe(true);
+      expect(m.leftover).toBeUndefined();
+    }
+    for (const d of days) expect(Math.abs(planDayKcal(d) - 2200) / 2200).toBeLessThan(0.15);
+  });
+});

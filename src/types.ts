@@ -234,7 +234,7 @@ export interface PlannedDay { weekday: string; training: boolean; meals: Planned
 export interface ShoppingItem { id: string; name: string; foodId?: string; grams?: number; done?: boolean }
 export interface RecipePlanMeal { slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'; recipeId: string; portions: number; leftover?: boolean }
 export interface RecipePlanDay { weekday: string; training: boolean; meals: RecipePlanMeal[] }
-export interface RecipePlan { createdAt: string; diet: 'any' | 'vegetarian' | 'vegan' | 'pescetarian'; seed: number; days: RecipePlanDay[] }
+export interface RecipePlan { createdAt: string; diet: 'any' | 'vegetarian' | 'vegan' | 'pescetarian'; seed: number; days: RecipePlanDay[]; lowHistamine?: boolean }
 
 export interface SavedMealPlan { id: string; style: string; createdAt: string; days: PlannedDay[]; notes: string[]; inputs?: { meals: 3 | 4 | 5; trainTime: 'morning' | 'midday' | 'evening'; seed: number }; protocolKey?: string }
 

@@ -1,11 +1,14 @@
 // Recipe library logic: nutrition from the food database, filtering, and logging a portion.
-import { RECIPES, type RecipeDef, type RecipeMeal, type RecipeTag } from '../data/recipes';
+import { RECIPES as BASE_RECIPES, type RecipeDef, type RecipeMeal, type RecipeTag } from '../data/recipes';
+import { WORLD_RECIPES } from '../data/recipesWorld';
+import { avoidInElimination, histamineOf } from '../data/histamine';
 import { BUILTIN_FOODS } from '../data/foods';
 import { scale, sum } from './nutrition';
 import { lang } from '../i18n';
 import type { AppState, Food, Meal, Nutrients, RecipePlanDay, RecipePlanMeal } from '../types';
 import { uid } from './util';
 
+const RECIPES: RecipeDef[] = [...BASE_RECIPES, ...WORLD_RECIPES];
 const byName = new Map(BUILTIN_FOODS.map((f) => [f.name, f]));
 
 export interface Recipe extends RecipeDef {
@@ -15,7 +18,15 @@ export interface Recipe extends RecipeDef {
   servingGrams: number;
   highProtein: boolean;
   quick: boolean;
+  /** Every ingredient is low in histamine (by the app's histamine ratings), and no high-histamine extras. */
+  lowHistamine: boolean;
 }
+
+// Extras (spices, garnish) that matter for histamine: citrus, vinegar, soy, tomato, chili, wine.
+const HIST_EXTRAS = /(lemon|lime|vinegar|soy|tomato|chili|wine|sitruun|lime|etikka|soija|tomaat|chili|viini|citron|vinäger|soja|tomat|vin\b)/i;
+/** Low histamine: no ingredient rated medium or high, no liberator or DAO blocker, no high-histamine extras. */
+export const isLowHistamine = (r: RecipeDef) =>
+  r.ingredients.every(([n]) => !avoidInElimination(n) && histamineOf(n).level === 'low') && !(r.extra ?? []).some((x) => HIST_EXTRAS.test(x.en));
 
 /** Ingredient names that are not in the food database (should be none; checked by a unit test). */
 export const missingIngredients = () => RECIPES.flatMap((r) => r.ingredients.filter(([n]) => !byName.has(n)).map(([n]) => `${r.id}: ${n}`));
@@ -32,6 +43,7 @@ export const recipes: Recipe[] = RECIPES.map((r) => {
     // "High protein": a real protein dose for the meal type, or protein is a big share of the calories.
     highProtein: p >= (r.meal === 'snack' ? 15 : 25) || (p * 4) / kcal >= 0.3,
     quick: r.minutes <= 15,
+    lowHistamine: isLowHistamine(r),
   };
 });
 
@@ -39,11 +51,11 @@ export const recipes: Recipe[] = RECIPES.map((r) => {
 export const rText = (x: { en: string; fi: string; sv: string }) => x[lang() as 'en' | 'fi' | 'sv'] ?? x.en;
 export const rSteps = (r: RecipeDef) => r.steps[lang() as 'en' | 'fi' | 'sv'] ?? r.steps.en;
 
-export type Filter = 'high-protein' | 'quick' | RecipeTag;
+export type Filter = 'high-protein' | 'quick' | 'low-histamine' | RecipeTag;
 export function filterRecipes(list: Recipe[], meal: RecipeMeal | 'all', filters: Filter[], query: string) {
   const q = query.trim().toLowerCase();
   return list.filter((r) => (meal === 'all' || r.meal === meal)
-    && filters.every((f) => f === 'high-protein' ? r.highProtein : f === 'quick' ? r.quick
+    && filters.every((f) => f === 'high-protein' ? r.highProtein : f === 'quick' ? r.quick : f === 'low-histamine' ? r.lowHistamine
       : f === 'vegetarian' ? r.tags.includes('vegetarian') || r.tags.includes('vegan')
       : r.tags.includes(f))
     && (!q || [r.name.en, r.name.fi, r.name.sv, ...r.ingredients.map(([n]) => n)].some((t) => t.toLowerCase().includes(q))));
@@ -99,9 +111,15 @@ const portionFor = (r: Recipe, kcal: number) => Math.min(2.5, Math.max(0.5, Math
 /**
  * A week of recipes: breakfast, lunch, dinner and a snack each day, portions sized to the day's calories
  * (training days get more). A meal-prep dinner becomes the next day's lunch, like real leftovers.
+ * Low histamine: only low-histamine recipes, and no leftovers (histamine builds up in stored food).
  */
-export function planWeek(dayKcal: (training: boolean) => number, trainingDays: string[], diet: PlanDiet, seed: number): RecipePlanDay[] {
-  const pool = (m: RecipeMeal) => shuffled(recipes.filter((r) => r.meal === m && dietOk(r, diet)), seed + m.length);
+export function planWeek(dayKcal: (training: boolean) => number, trainingDays: string[], diet: PlanDiet, seed: number, lowHistamine = false): RecipePlanDay[] {
+  const ok = (r: Recipe) => dietOk(r, diet) && (!lowHistamine || r.lowHistamine);
+  const pool = (m: RecipeMeal) => {
+    const list = recipes.filter((r) => r.meal === m && ok(r));
+    // never leave a slot empty: fall back to the diet alone if no low-histamine recipe fits it
+    return shuffled(list.length ? list : recipes.filter((r) => r.meal === m && dietOk(r, diet)), seed + m.length);
+  };
   const breakfasts = pool('breakfast'), mains = pool('main'), snacks = pool('snack');
   const days: RecipePlanDay[] = [];
   let mi = 0; let leftover: Recipe | undefined;
@@ -122,7 +140,7 @@ export function planWeek(dayKcal: (training: boolean) => number, trainingDays: s
       { slot: 'dinner', recipeId: dinner.id, portions: portionFor(dinner, kcal * SHARE.dinner) },
       { slot: 'snack', recipeId: s.id, portions: portionFor(s, kcal * SHARE.snack) },
     ] });
-    leftover = dinner.tags.includes('meal-prep') ? dinner : undefined;
+    leftover = !lowHistamine && dinner.tags.includes('meal-prep') ? dinner : undefined;
     balance(days[days.length - 1], kcal);
   });
   return days;
