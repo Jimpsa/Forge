@@ -114,10 +114,11 @@ function pulldown(scene, fig) {
   const lowBar = r2.C7.clone().add(r2.upOf(lowP.thorax).multiplyScalar(-0.05)).add(r2.fwdOf(lowP.thorax).multiplyScalar(0.19));
   const at = (p, b) => ({ ...p, bar: b, hands: both(0.46).map((z) => V(b.x, b.y, z)) });
   const top = at(topP, topBar), low = at(lowP, lowBar);
-  const bar = new THREE.Group(); scene.add(bar);
+  const bar = new THREE.Group(); bar.userData.kind = 'lpbar'; scene.add(bar);
   const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.2, 16), scene.userData.steel); rod.rotation.x = Math.PI / 2; rod.castShadow = true; bar.add(rod);
   for (const s of [-1, 1]) { const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 16), scene.userData.frame); tip.rotation.x = Math.PI / 2 + s * 0.35; tip.position.set(0, -0.025, s * 0.62); bar.add(tip); }
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), scene.userData.steel); scene.add(cable);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), scene.userData.steel); cable.userData.kind = 'cable'; scene.add(cable);
+  pulley.userData.kind = 'pulley';
   const tl = timeline([[0.35, top, top], [0.9, top, low], [0.25, low, low], [1.2, low, top], [0.25, top, top]]);
   return { muscles: ['back', 'biceps', 'forearms'], cam: { pos: V(1.3, 1.4, 3.9), look: V(0.0, 1.05, 0) },
     frame(t) {

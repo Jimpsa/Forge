@@ -269,16 +269,17 @@ export function barbell(scene, { plates = 1, len = 2.0 } = {}) {
     }
     const col = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), M.steel); col.rotation.x = Math.PI / 2; col.position.z = s * 0.49; g.add(col);
   }
-  scene.add(g); return g;
+  g.userData.kind = 'barbell'; scene.add(g); return g;
 }
 export function dumbbell(scene) {
   const M = materials(), g = new THREE.Group();
   const h = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 16), M.steel); h.rotation.x = Math.PI / 2; g.add(h);
+  g.userData.kind = 'dumbbell';
   for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.06, 6), M.plate); b.rotation.x = Math.PI / 2; b.position.z = s * 0.1; b.castShadow = true; g.add(b); }
   scene.add(g); return g;
 }
 export function box(scene, w, h, d, x, y, z, mat) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat ?? materials().frame); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat ?? materials().frame); m.userData.kind = 'box'; m.userData.size = [w, h, d]; m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
 }
 
 // ---------------- stage ----------------
