@@ -15,7 +15,7 @@ const H = 1.8;
 export const SEG = {
   thigh: 0.245 * H, shank: 0.246 * H, ankleH: 0.039 * H, foot: 0.152 * H,
   upper: 0.186 * H, fore: 0.146 * H, grip: 0.055,
-  hipHalf: 0.088, shoulderHalf: 0.185, lumbar: 0.235, thorax: 0.275, neck: 0.09,
+  hipHalf: 0.088, shoulderHalf: 0.195, lumbar: 0.235, thorax: 0.275, neck: 0.09,
 };
 
 // ---------------- materials ----------------
@@ -26,7 +26,8 @@ function stripeTexture() {
   for (let x = 0; x < 256; x += 8) { g.fillStyle = 'rgba(255,214,150,.85)'; g.fillRect(x, 0, 2, 64); g.fillStyle = 'rgba(140,30,0,.35)'; g.fillRect(x + 4, 0, 2, 64); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const MAT = {};
+export const MAT = {};
+const BULK = 1.2; // muscularity: scales muscle thickness (1 = lean, 1.2 = athletic, 1.35 = bodybuilder)
 function materials() {
   if (MAT.ivory) return MAT;
   MAT.ivory = new THREE.MeshPhysicalMaterial({ color: 0xe4dbd2, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.3, sheenColor: 0xffe8d8 });
@@ -35,7 +36,7 @@ function materials() {
   const s = stripeTexture();
   MAT.glow = new THREE.MeshStandardMaterial({ color: 0xff6a2b, map: s, emissive: 0xff5a1f, emissiveMap: s, emissiveIntensity: 2.6, roughness: 0.45 });
   MAT.eye = new THREE.MeshStandardMaterial({ color: 0x220a02, emissive: 0xff7a2e, emissiveIntensity: 2.2 });
-  MAT.steel = new THREE.MeshPhysicalMaterial({ color: 0xb9b4b0, metalness: 1, roughness: 0.25 });
+  MAT.steel = new THREE.MeshPhysicalMaterial({ color: 0x8f8a87, metalness: 1, roughness: 0.38 });
   MAT.plate = new THREE.MeshStandardMaterial({ color: 0x1d191b, roughness: 0.55, metalness: 0.1 });
   MAT.plateRim = new THREE.MeshStandardMaterial({ color: 0xff6a2b, roughness: 0.4, emissive: 0x3a1000 });
   MAT.frame = new THREE.MeshStandardMaterial({ color: 0x2a2427, roughness: 0.5, metalness: 0.4 });
@@ -61,6 +62,7 @@ class Segment {
   constructor(profile, len, scene) {
     this.len = len;
     this.g = new THREE.Group(); scene.add(this.g);
+    this.profile = profile;
     this.shell = new THREE.Mesh(limbGeo(profile), materials().ivory); this.shell.castShadow = true;
     // keep a small gap at each end, so the dark joint balls show (android look)
     this.shell.scale.set(1, len - 0.03, 1); this.shell.position.y = 0.015;
@@ -68,7 +70,7 @@ class Segment {
     this.muscles = {};
   }
   muscle(name, t, ant, lat, rx, ry, rz) {
-    const m = ell(rx, ry, rz, materials().ivory); m.position.set(lat, t * this.len, ant); this.g.add(m); (this.muscles[name] ??= []).push(m); return m;
+    const m = ell(rx * BULK, ry, rz * BULK, materials().ivory); m.position.set(lat * (1 + (BULK - 1) * 0.6), t * this.len, ant * (1 + (BULK - 1) * 0.8)); this.g.add(m); (this.muscles[name] ??= []).push(m); return m;
   }
   /** Place from a to b; anterior hint gives the roll. */
   place(a, b, anterior) {
@@ -90,55 +92,92 @@ export class Android {
     this.L = {}; this.R = {};
     for (const side of ['L', 'R']) {
       const S = this[side];
-      S.thigh = new Segment([[0, 0.07], [0.08, 0.078], [0.4, 0.07], [0.8, 0.054], [1, 0.047]], SEG.thigh, scene);
-      S.thigh.muscle('quads', 0.45, 0.032, 0, 0.056, 0.17, 0.042);
-      S.thigh.muscle('quads', 0.78, 0.03, -0.018 * (side === 'L' ? 1 : -1), 0.036, 0.07, 0.034); // vastus medialis teardrop
-      S.thigh.muscle('hams', 0.48, -0.03, 0, 0.054, 0.17, 0.04);
-      S.thigh.muscle('adductors', 0.3, 0, 0.03 * (side === 'L' ? -1 : 1), 0.04, 0.13, 0.045);
-      S.shank = new Segment([[0, 0.046], [0.22, 0.05], [0.6, 0.036], [1, 0.03]], SEG.shank, scene);
-      S.shank.muscle('calves', 0.26, -0.03, 0, 0.044, 0.12, 0.036);
-      S.shank.muscle('shins', 0.35, 0.025, 0.012, 0.022, 0.14, 0.02);
-      S.upper = new Segment([[0, 0.045], [0.3, 0.046], [1, 0.035]], SEG.upper, scene);
-      S.upper.muscle('shoulders', 0.06, 0.0, 0.012, 0.068, 0.095, 0.066);
-      S.upper.muscle('biceps', 0.55, 0.026, 0, 0.034, 0.11, 0.031);
-      S.upper.muscle('triceps', 0.5, -0.026, 0, 0.038, 0.13, 0.033);
-      S.fore = new Segment([[0, 0.038], [0.25, 0.039], [1, 0.025]], SEG.fore, scene);
-      S.fore.muscle('forearms', 0.22, 0.012, 0.012, 0.034, 0.1, 0.03);
+      const lt = side === 'L' ? 1 : -1; // local +x is lateral on the left side, medial on the right
+      // thigh: slim shell, the quadriceps / hamstrings / adductors give it its shape
+      S.thigh = new Segment([[0, 0.06], [0.1, 0.062], [0.5, 0.05], [0.85, 0.042], [1, 0.044]], SEG.thigh, scene);
+      S.thigh.muscle('quads', 0.42, 0.046, 0.004 * lt, 0.032, 0.17, 0.03);          // rectus femoris
+      S.thigh.muscle('quads', 0.48, 0.016, 0.043 * lt, 0.034, 0.18, 0.04);          // vastus lateralis
+      S.thigh.muscle('quads', 0.79, 0.027, -0.03 * lt, 0.033, 0.075, 0.032);        // vastus medialis (teardrop)
+      S.thigh.muscle('adductors', 0.26, 0.0, -0.042 * lt, 0.036, 0.14, 0.045);
+      S.thigh.muscle('hams', 0.5, -0.037, 0.02 * lt, 0.03, 0.17, 0.032);            // biceps femoris
+      S.thigh.muscle('hams', 0.52, -0.035, -0.022 * lt, 0.03, 0.17, 0.031);         // semitendinosus
+      S.thigh.muscle('patella', 0.985, 0.042, 0, 0.022, 0.026, 0.014);
+      // shank: two gastrocnemius heads, soleus, tibialis anterior
+      S.shank = new Segment([[0, 0.042], [0.15, 0.04], [0.6, 0.03], [0.9, 0.024], [1, 0.026]], SEG.shank, scene);
+      S.shank.muscle('calves', 0.22, -0.033, -0.018 * lt, 0.027, 0.1, 0.03);
+      S.shank.muscle('calves', 0.2, -0.03, 0.019 * lt, 0.025, 0.09, 0.027);
+      S.shank.muscle('calves', 0.46, -0.022, 0, 0.032, 0.12, 0.022);
+      S.shank.muscle('shins', 0.3, 0.023, 0.014 * lt, 0.016, 0.13, 0.016);
+      // upper arm: three deltoid heads, biceps, brachialis, triceps long + lateral head
+      S.upper = new Segment([[0, 0.04], [0.3, 0.036], [0.85, 0.03], [1, 0.032]], SEG.upper, scene);
+      S.upper.muscle('shoulders', 0.1, 0.032, 0.014 * lt, 0.037, 0.088, 0.032);
+      S.upper.muscle('shoulders', 0.12, 0.0, 0.043 * lt, 0.038, 0.095, 0.035);
+      S.upper.muscle('reardelts', 0.1, -0.03, 0.014 * lt, 0.033, 0.075, 0.028);
+      S.upper.muscle('biceps', 0.56, 0.029, 0, 0.026, 0.11, 0.028);
+      S.upper.muscle('biceps', 0.72, 0.012, 0.021 * lt, 0.021, 0.06, 0.02);         // brachialis
+      S.upper.muscle('triceps', 0.46, -0.031, -0.008 * lt, 0.026, 0.13, 0.026);
+      S.upper.muscle('triceps', 0.4, -0.022, 0.023 * lt, 0.022, 0.1, 0.022);
+      // forearm: extensor / brachioradialis group and flexors
+      S.fore = new Segment([[0, 0.032], [0.3, 0.03], [0.8, 0.022], [1, 0.02]], SEG.fore, scene);
+      S.fore.muscle('forearms', 0.24, 0.01, 0.021 * lt, 0.026, 0.09, 0.024);
+      S.fore.muscle('forearms', 0.3, 0.004, -0.018 * lt, 0.024, 0.1, 0.024);
+      // foot (local +z = toward the toes): heel, arch, forefoot
       S.foot = new THREE.Group(); scene.add(S.foot);
-      const f = ell(0.05, 0.035, SEG.foot / 2, M.ivory); f.position.set(0, 0.0, SEG.foot / 2 - 0.05); S.foot.add(f);
+      S.foot.add(put(ell(0.032, 0.034, 0.042, M.ivory), { position: V(0, -0.025, -0.025) }));
+      S.foot.add(put(ell(0.038, 0.028, 0.07, M.ivory), { position: V(0, -0.035, 0.06) }));
+      S.foot.add(put(ell(0.045, 0.018, 0.055, M.ivory), { position: V(0, -0.052, 0.15) }));
+      // hand (local +y = wrist → grip): palm, closed fist, thumb
       S.hand = new THREE.Group(); scene.add(S.hand);
-      const h = ell(0.035, 0.05, 0.03, M.ivory); h.position.y = 0.035; S.hand.add(h);
+      S.hand.add(put(ell(0.03, 0.042, 0.017, M.ivory), { position: V(0, 0.035, 0) }));
+      S.hand.add(put(ell(0.033, 0.022, 0.024, M.ivory), { position: V(0, 0.072, 0.012) }));
+      S.hand.add(put(ell(0.012, 0.03, 0.012, M.ivory), { position: V(0.024 * lt, 0.05, 0.016) }));
       for (const j of ['hip', 'knee', 'ankle', 'shoulder', 'elbow', 'wrist']) J(side + j, { hip: 0.06, knee: 0.05, ankle: 0.035, shoulder: 0.05, elbow: 0.04, wrist: 0.028 }[j]);
     }
     // torso: pelvis, abdomen (lumbar frame), thorax (thoracic frame)
     const T = (this.T = { pelvis: new THREE.Group(), abdomen: new THREE.Group(), thorax: new THREE.Group(), head: new THREE.Group() });
     for (const g of Object.values(T)) scene.add(g);
     this.tm = {}; // torso muscles
-    const tmus = (name, grp, mesh) => { grp.add(mesh); (this.tm[name] ??= []).push(mesh); return mesh; };
-    // pelvis (origin = hip-joint centre; +Y up the spine, +Z forward in local terms → we map local Z to anterior)
-    T.pelvis.add(put(ell(0.16, 0.1, 0.11, M.ivory), { position: V(0, 0.05, -0.005) }));
-    for (const s of [-1, 1]) tmus('glutes', T.pelvis, put(ell(0.075, 0.085, 0.07, M.ivory), { position: V(s * 0.075, 0.03, -0.075) }));
-    // abdomen
-    T.abdomen.add(put(ell(0.135, 0.15, 0.095, M.ivory), { position: V(0, 0.12, 0) }));
-    tmus('abs', T.abdomen, put(ell(0.085, 0.14, 0.03, M.ivory), { position: V(0, 0.13, 0.075) }));
-    for (const s of [-1, 1]) tmus('lowback', T.abdomen, put(ell(0.035, 0.14, 0.03, M.ivory), { position: V(s * 0.045, 0.12, -0.08) }));
-    for (const s of [-1, 1]) tmus('obliques', T.abdomen, put(ell(0.03, 0.11, 0.06, M.ivory), { position: V(s * 0.115, 0.13, 0.01) }));
-    // thorax
-    T.thorax.add(put(ell(0.165, 0.19, 0.115, M.ivory), { position: V(0, 0.15, -0.005) }));
+    const tmus = (name, grp, mesh) => { if (name !== 'abs') { mesh.scale.x *= 1 + (BULK - 1) * 0.6; mesh.scale.z *= 1 + (BULK - 1) * 0.9; } grp.add(mesh); (this.tm[name] ??= []).push(mesh); return mesh; };
+    // pelvis (origin = hip-joint centre): core, gluteus maximus and medius
+    T.pelvis.add(put(ell(0.14, 0.09, 0.1, M.ivory), { position: V(0, 0.05, -0.005) }));
     for (const s of [-1, 1]) {
-      tmus('chest', T.thorax, put(ell(0.085, 0.07, 0.045, M.ivory), { position: V(s * 0.07, 0.19, 0.088), rotation: new THREE.Euler(0, 0, s * 0.25) }));
-      tmus('back', T.thorax, put(ell(0.06, 0.16, 0.05, M.ivory), { position: V(s * 0.115, 0.1, -0.06), rotation: new THREE.Euler(0, 0, -s * 0.22) }));
-      tmus('traps', T.thorax, put(ell(0.075, 0.05, 0.05, M.ivory), { position: V(s * 0.06, 0.285, -0.045), rotation: new THREE.Euler(0, 0, s * 0.5) }));
+      tmus('glutes', T.pelvis, put(ell(0.07, 0.085, 0.064, M.ivory), { position: V(s * 0.07, 0.0, -0.07) }));
+      tmus('glutes', T.pelvis, put(ell(0.04, 0.05, 0.04, M.ivory), { position: V(s * 0.112, 0.07, -0.03) }));
     }
-    // neck + head (host: smooth mannequin face, faceplate seam, glowing eye slits)
-    this.neck = new Segment([[0, 0.05], [1, 0.042]], SEG.neck, scene);
+    // abdomen: core, six-pack, obliques, spinal erectors
+    T.abdomen.add(put(ell(0.108, 0.14, 0.08, M.ivory), { position: V(0, 0.12, 0) }));
+    for (const s of [-1, 1]) {
+      for (const y of [0.05, 0.11, 0.17]) tmus('abs', T.abdomen, put(ell(0.026, 0.027, 0.018, M.ivory), { position: V(s * 0.028, y, 0.071) }));
+      tmus('obliques', T.abdomen, put(ell(0.03, 0.1, 0.055, M.ivory), { position: V(s * 0.103, 0.1, 0.02) }));
+      tmus('lowback', T.abdomen, put(ell(0.026, 0.15, 0.028, M.ivory), { position: V(s * 0.04, 0.13, -0.068) }));
+    }
+    // thorax: ribcage, shoulder girdle, clavicles, pecs, lats, serratus, traps
+    T.thorax.add(put(ell(0.135, 0.17, 0.1, M.ivory), { position: V(0, 0.14, 0) }));
+    for (const s of [-1, 1]) {
+      T.thorax.add(put(ell(0.065, 0.055, 0.058, M.ivory), { position: V(s * 0.155, 0.255, 0) }));
+      T.thorax.add(put(ell(0.07, 0.012, 0.014, M.ivory), { position: V(s * 0.08, 0.275, 0.05), rotation: new THREE.Euler(0, 0, s * 0.15) }));
+      tmus('chest', T.thorax, put(ell(0.082, 0.052, 0.024, M.ivory), { position: V(s * 0.068, 0.205, 0.088), rotation: new THREE.Euler(0, 0, s * 0.22) }));
+      tmus('back', T.thorax, put(ell(0.055, 0.15, 0.045, M.ivory), { position: V(s * 0.115, 0.12, -0.04), rotation: new THREE.Euler(0, 0, -s * 0.3) }));
+      T.thorax.add(put(ell(0.025, 0.06, 0.025, M.ivory), { position: V(s * 0.12, 0.12, 0.035) }));
+      tmus('traps', T.thorax, put(ell(0.075, 0.05, 0.045, M.ivory), { position: V(s * 0.058, 0.295, -0.028), rotation: new THREE.Euler(0, 0, s * 0.55) }));
+    }
+    tmus('traps', T.thorax, put(ell(0.07, 0.08, 0.025, M.ivory), { position: V(0, 0.2, -0.08) }));
+    // neck + head: a chiselled, heavy-jawed host (square jaw, strong chin, brow ridge, cheekbones, thick neck)
+    this.neck = new Segment([[0, 0.072], [0.6, 0.062], [1, 0.05]], SEG.neck, scene);
     const hd = T.head;
-    hd.add(put(ell(0.078, 0.105, 0.092, M.ivory), { position: V(0, 0.105, -0.005) })); // cranium
-    hd.add(put(ell(0.062, 0.06, 0.07, M.ivory), { position: V(0, 0.045, 0.03) }));    // jaw
-    hd.add(put(ell(0.013, 0.03, 0.018, M.ivory), { position: V(0, 0.09, 0.09) }));     // nose
-    const plate = new THREE.Mesh(new THREE.TorusGeometry(0.083, 0.0025, 8, 48, Math.PI * 1.2), M.seam);
-    plate.position.set(0, 0.085, 0.02); plate.rotation.set(0, Math.PI / 2 - 0.25, Math.PI / 2 - Math.PI * 0.6); hd.add(plate);
-    for (const s of [-1, 1]) hd.add(put(ell(0.018, 0.004, 0.006, M.eye), { position: V(s * 0.032, 0.115, 0.082) }));
+    const F = (rx, ry, rz, x, y, z, k = 0.012, rot) => { const m = put(ell(rx, ry, rz, M.ivory), { position: V(x, y, z), rotation: rot }); m.userData.k = k; hd.add(m); return m; };
+    const B = (hx, hy, hz, x, y, z, round, k, rot) => { const m = F(hx, hy, hz, x, y, z, k, rot); m.userData.box = round; m.visible = false; return m; };
+    F(0.07, 0.088, 0.085, 0, 0.13, -0.014, 0.03);                          // cranium
+    F(0.052, 0.055, 0.046, 0, 0.088, 0.03, 0.028);                         // face mass
+    B(0.027, 0.02, 0.016, 0, 0.026, 0.058, 0.013, 0.02, new THREE.Euler(0.25, 0, 0));                 // square chin
+    F(0.054, 0.009, 0.012, 0, 0.123, 0.07, 0.025);                         // brow ridge
+    F(0.009, 0.02, 0.012, 0, 0.093, 0.079, 0.015, new THREE.Euler(-0.25, 0, 0)); // nose
+    for (const s of [-1, 1]) {
+      B(0.013, 0.024, 0.048, s * 0.042, 0.047, 0.016, 0.012, 0.022, new THREE.Euler(0.22, -s * 0.38, 0)); // jawline, converging on the chin
+      F(0.016, 0.011, 0.016, s * 0.045, 0.094, 0.05, 0.022);               // cheekbones
+      F(0.007, 0.022, 0.014, s * 0.07, 0.102, -0.01, 0.01);                // ears
+    }
+    for (const s of [-1, 1]) hd.add(put(ell(0.013, 0.003, 0.004, M.eye), { position: V(s * 0.028, 0.106, 0.074) }));
     this.allMuscles = () => {
       const out = [];
       for (const S of [this.L, this.R]) for (const seg of [S.thigh, S.shank, S.upper, S.fore]) for (const [n, ms] of Object.entries(seg.muscles)) out.push([n, ms]);

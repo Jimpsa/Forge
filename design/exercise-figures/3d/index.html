@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { stage } from './figure3d.js';
 import { EXERCISES, Android } from './exercises3d.js';
+import { SdfBody } from './body3d.js';
 const q = new URLSearchParams(location.search), size = Number(q.get('size') ?? 640);
 const canvas = document.getElementById('c');
 const { scene, camera, composer, renderer } = stage(canvas, size);
@@ -13,13 +14,24 @@ const { scene, camera, composer, renderer } = stage(canvas, size);
 const { box } = await import('./figure3d.js');
 scene.userData.pad = new THREE.MeshStandardMaterial({ color: 0x3b3236, roughness: 0.8 });
 scene.userData.frame = new THREE.MeshStandardMaterial({ color: 0x2a2427, roughness: 0.5, metalness: 0.4 });
-scene.userData.steel = new THREE.MeshPhysicalMaterial({ color: 0xb9b4b0, metalness: 1, roughness: 0.25 });
+scene.userData.steel = new THREE.MeshPhysicalMaterial({ color: 0x8f8a87, metalness: 1, roughness: 0.38 });
 const fig = new Android(scene);
 const name = q.get('ex') ?? 'Back Squat';
 const ex = EXERCISES[name](scene, fig);
 fig.highlight(ex.muscles);
 camera.position.copy(ex.cam.pos); camera.lookAt(ex.cam.look);
-window.renderAt = (t) => { ex.frame(t); composer.render(); return true; };
+const body = q.get('sdf') === '0' ? null : new SdfBody(scene, fig, Number(q.get('res') ?? 150));
+const bounds = new THREE.Box3();
+window.renderAt = (t) => {
+  ex.frame(t);
+  if (body) {
+    bounds.makeEmpty(); for (const j of Object.values(fig.joints)) bounds.expandByPoint(j.position);
+    bounds.expandByPoint(fig.T.head.position.clone().add(new THREE.Vector3(0, 0.22, 0).applyQuaternion(fig.T.head.quaternion)));
+    bounds.expandByScalar(0.16); body.update(bounds);
+  }
+  if (q.get('cam') === 'head') { const h = fig.T.head.position.clone().add(new THREE.Vector3(0, 0.08, 0)); camera.position.copy(h).add(new THREE.Vector3(0.6, 0.03, 0.26)); camera.lookAt(h); }
+  composer.render(); return true;
+};
 window.ready = true;
 if (!q.has('still')) { const t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 3600) % 1); requestAnimationFrame(loop); })(); }
 void box; void renderer;
