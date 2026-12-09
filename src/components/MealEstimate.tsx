@@ -1,6 +1,7 @@
 // Add food → "Estimate a meal with AI": describe what you ate at a lunch restaurant (or paste the restaurant's
 // menu link), get the meal split into parts with grams and nutrition, adjust, and log it.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { photoForAi } from '../lib/image';
 import { callAi } from '../lib/cloud';
 import { errorText } from '../lib/ai';
 import { logEstimate, resize, totals, type MealEstimate as Estimate } from '../lib/mealEstimate';
@@ -19,12 +20,19 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
   const [err, setErr] = useState('');
   const [est, setEst] = useState<Estimate | null>(null);
   const [orig, setOrig] = useState<Estimate | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
+  const [left, setLeft] = useState<number | null>(null);
+  const photo = useRef<HTMLInputElement>(null);
+  // Thumbnail of the plate photo (revoked when replaced or closed)
+  useEffect(() => { if (!file) { setPreview(''); return; } const u = URL.createObjectURL(file); setPreview(u); return () => URL.revokeObjectURL(u); }, [file]);
 
   const ask = async () => {
     setErr(''); setBusy(true);
     try {
-      const r = await callAi<Estimate>('meal', { text: text.trim(), ...(url.trim() ? { url: url.trim() } : {}), lang: lang() });
+      const r = await callAi<Estimate & { used?: number; limit?: number }>('meal', { text: text.trim(), ...(url.trim() ? { url: url.trim() } : {}), ...(file ? { image: await photoForAi(file) } : {}), lang: lang() });
       if (!r?.items?.length) throw { code: 'unreadable' };
+      if (typeof r.used === 'number' && typeof r.limit === 'number') setLeft(Math.max(0, r.limit - r.used));
       setEst(r); setOrig(r);
     } catch (e) { setErr(tr(errorText((e as { code?: string })?.code))); }
     finally { setBusy(false); }
@@ -32,10 +40,18 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
 
   if (!est) return (
     <div className="stack">
-      <p className="small">{tr('Describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.')}</p>
+      <p className="small">{tr('Snap your plate, or describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.')}</p>
+      <input ref={photo} type="file" accept="image/*" capture="environment" hidden aria-label={tr('Photo of your plate')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile(f); }} />
+      {file ? (
+        <div className="row" style={{ gap: 10 }}>
+          {preview && <img src={preview} alt={tr('Photo of your plate')} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 12 }} />}
+          <span className="grow small">{tr('Plate photo added. Add a few words too if something is hidden, like the sauce or the drink.')}</span>
+          <button className="icon-btn" aria-label={tr('Remove photo')} onClick={() => setFile(null)}>✕</button>
+        </div>
+      ) : <button className="btn block" onClick={() => photo.current?.click()}>{tr('📷 Photo of your plate')}</button>}
       <textarea rows={3} aria-label={tr('What did you eat?')} placeholder={tr('e.g. Chicken curry with rice, a plate of salad bar with feta and dressing, one slice of rye bread')} value={text} onChange={(e) => setText(e.target.value)} />
       <input type="url" inputMode="url" aria-label={tr('Menu link (optional)')} placeholder={tr('Menu link (optional), e.g. the lunch list page')} value={url} onChange={(e) => setUrl(e.target.value)} />
-      <button className="btn primary block" disabled={busy || (!text.trim() && !url.trim())} onClick={ask}>{tr('✨ Estimate')}</button>
+      <button className="btn primary block" disabled={busy || (!text.trim() && !url.trim() && !file)} onClick={ask}>{tr('✨ Estimate')}</button>
       {busy && <p className="tiny muted">{tr('Estimating… this takes a few seconds.')}</p>}
       {err && <p className="tiny" style={{ color: 'var(--danger)' }}>{err}</p>}
       <button className="btn block ghost" onClick={onBack}>{tr('Back')}</button>
@@ -43,7 +59,7 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
   );
 
   return <EstimateReview est={est} orig={orig!} setEst={setEst} date={date} meal={meal} setMeal={setMeal} onDone={onDone}
-    onRetry={() => setEst(null)} footnote={tr('These are AI estimates. Restaurant portions vary, so check them if you track closely.')} />;
+    onRetry={() => setEst(null)} footnote={tr('These are AI estimates. Restaurant portions vary, so check them if you track closely.') + (left !== null ? ' ' + tr('{v0} estimates left today.', { v0: left }) : '')} />;
 }
 
 /** The estimate before logging: total, each part with adjustable grams, the meal, and Log. Shared by the AI and the free version. */

@@ -444,3 +444,35 @@ body::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 
 
 /* While a sheet is open the bottom tab bar steps aside: on iPhone it was drawn over the sheet and hid its Save button. */
 body.sheet-open .tabs { visibility: hidden; pointer-events: none; }
+
+/* Gamification: level, weekly goal, challenges, Wrapped */
+.lvl-badge { width: 54px; height: 54px; flex: none; display: grid; place-items: center; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: linear-gradient(150deg, var(--accent), var(--accent-2)); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 1.35rem; box-shadow: 0 8px 18px -10px var(--glow); }
+.xpbar { height: 9px; border-radius: 9px; background: var(--surface-2); overflow: hidden; margin: 6px 0 4px; }
+.xpbar.thin { height: 6px; margin: 5px 0 0; }
+.xpbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.gday { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: .68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.gday i, .gday svg { width: 30px; height: 30px; border-radius: 50%; }
+.gday i { display: block; border: 2px dashed var(--surface-2); }
+.gday.future i { opacity: .45; }
+.gday.today i { border-color: var(--accent); }
+.gday.on svg { padding: 7px; box-sizing: border-box; background: linear-gradient(150deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.medal.sm { width: 38px; height: 38px; flex: none; }
+.medal.dim { filter: grayscale(.85); opacity: .55; }
+.badge.locked .medal { filter: grayscale(1); opacity: .45; }
+.wrapped-teaser { width: 100%; display: flex; align-items: center; gap: 12px; border: 0; color: var(--accent-ink); background: linear-gradient(120deg, #2a1640, var(--accent) 70%, var(--accent-2)); font: inherit; cursor: pointer; }
+.wrapped { position: fixed; inset: 0; z-index: 200; color: #fff; display: grid; grid-template-rows: auto 1fr auto; padding: calc(env(safe-area-inset-top) + 14px) 22px calc(env(safe-area-inset-bottom) + 22px); background: radial-gradient(120% 80% at 20% 10%, #ff6a2b 0%, transparent 55%), radial-gradient(120% 80% at 90% 90%, #7b2cbf 0%, transparent 60%), #140d12; cursor: pointer; }
+.wbars { display: flex; gap: 4px; }
+.wbars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.25); }
+.wbars i.on { background: #fff; }
+.wclose { position: absolute; top: calc(env(safe-area-inset-top) + 24px); right: 16px; color: #fff; }
+.wslide { align-self: center; text-align: center; display: grid; gap: 10px; animation: wIn .55s cubic-bezier(.2,.8,.2,1); }
+.wbig { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.6rem, 22vw, 6.5rem); line-height: .95; letter-spacing: -.03em; }
+.wbig.small { font-size: clamp(2.2rem, 11vw, 3.4rem); text-transform: capitalize; }
+.wtitle { font-size: 1.25rem; font-weight: 700; }
+.wsub { opacity: .8; font-size: .95rem; }
+.wactions { display: grid; gap: 8px; cursor: default; }
+.wactions .btn.ghost { color: #fff; }
+@keyframes wIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+.chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
+.chips-scroll::-webkit-scrollbar { display: none; }
+.chips-scroll .btn { flex: none; white-space: nowrap; }

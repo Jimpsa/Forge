@@ -208,6 +208,7 @@ export interface Settings {
   labs?: boolean; // early features still being planned (Gut, Reset): hidden unless switched on
   lang?: 'auto' | 'en' | 'fi' | 'sv';
   units?: 'metric' | 'cups'; // how amounts are shown: grams/ml, or US cups where it fits
+  weeklyGoal?: number; // training days per week for the weekly goal streak (default 3)
   kbOffered?: boolean; // the ready-made Kettlebell workout was added once for people who started before it existed
 }
 

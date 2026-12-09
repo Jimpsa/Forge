@@ -1,5 +1,6 @@
 // AI coach. On claude.ai the page can ask Claude on the viewer's own account (the `sample` capability).
 // Elsewhere this returns null; a commercial version would call the Claude API from your own backend.
+import { challengesFor, levelOf, weeklyGoal, xpBreakdown } from './game';
 import type { AppState, ChatMessage } from '../types';
 import { analyze } from './coach';
 import { gutPatterns, symptomScore, BRISTOL } from './gut';
@@ -96,6 +97,8 @@ export function buildContext(s: AppState): string {
   if (s.settings?.histamine) { const hb = histamineBucket(s, 14); lines.push(`Histamine-aware mode ON. Daily histamine load (points; 14 d): ${hb.rows.map((r) => r.logged ? r.load : '-').join(', ')}. ${hb.threshold !== undefined ? `Estimated personal threshold ≈ ${hb.threshold}.` : 'Threshold not estimated yet.'} Recent histamine-type symptoms: ${(s.gut ?? []).filter((g) => g.hist?.length).slice(-5).map((g) => `${g.date}: ${g.hist!.join('/')}`).join('; ') || 'none logged'}.`); }
   const pc = protocolContext(s);
   if (pc) lines.push(pc);
+  const L = levelOf(xpBreakdown(s).total), g = weeklyGoal(s);
+  lines.push(`Motivation (in-app game): level ${L.level} "${L.title}". Weekly goal ${g.done}/${g.goal} training days this week (${g.daysLeft} days left), ${g.streak} weeks in a row. This month's challenges: ${challengesFor(s).map((c) => `${c.name.replace('{v0}', String(c.goal))} ${Math.round(c.value * 10) / 10}/${c.goal}${c.unit}`).join(', ')}.`);
   return lines.join('\n');
 }
 

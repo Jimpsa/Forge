@@ -8,6 +8,7 @@ import { addDays, fmt, shortDate, today } from '../lib/util';
 import { chartTheme, EmptyState, NumField, Seg, Stat } from '../components/ui';
 import { CyclePattern } from '../components/Cycle';
 import { BadgesGrid, RecapCard, StreakCard, StrengthLevels } from '../components/Rewards';
+import { ChallengesCard, LevelCard, SecretBadges, WeekGoalCard, WrappedCard } from '../components/Game';
 import { tr } from '../i18n';
 
 export function Progress() {
@@ -18,7 +19,7 @@ export function Progress() {
       <div style={{ marginBottom: 14 }}>
         <Seg value={tab} onChange={setTab} options={[{ value: 'awards', label: tr("Awards") }, { value: 'body', label: tr("Body") }, { value: 'strength', label: tr("Strength") }, { value: 'effort', label: tr("Effort") }, { value: 'diet', label: tr("Diet") }]} />
       </div>
-      {tab === 'awards' && <><BadgesGrid /><StrengthLevels /><StreakCard /><RecapCard /></>}
+      {tab === 'awards' && <><WrappedCard /><LevelCard /><WeekGoalCard /><ChallengesCard /><BadgesGrid /><SecretBadges /><StrengthLevels /><StreakCard /><RecapCard /></>}
       {tab === 'body' && <BodyTab />}
       {tab === 'strength' && <StrengthTab />}
       {tab === 'effort' && <EffortTab />}

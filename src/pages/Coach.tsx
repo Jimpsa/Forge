@@ -145,6 +145,14 @@ function Insights({ ask }: { ask: (q: string) => void }) {
 
 // ---------------- Ask Coach (AI) ----------------
 
+/** One-tap check-ins, always under the chat: the coach already sees the data, so these need no typing. */
+const CHECKINS = [
+  { label: '📅 Review my week', q: 'Review my last 7 days: food, training, weight trend and my weekly goal. What went well, and the one thing to change next week? Keep it short.' },
+  { label: '🍽 Plan the rest of today', q: 'Based on what I have logged today and my targets, suggest what to eat for the rest of the day. Give simple meals with grams.' },
+  { label: '🏋️ Next workout', q: 'What should my next workout be? Use my program, recent sessions and readiness, with sets, reps and weights.' },
+  { label: '🏆 Help me finish my challenges', q: 'Look at my weekly goal and this month’s challenges. Make a realistic plan to finish them.' },
+];
+
 const STARTERS = [
   'What should I eat after training?',
   'How do I hit my protein without shakes?',
@@ -198,7 +206,7 @@ function AskCoach({ draft, setDraft }: { draft: string; setDraft: (s: string) =>
         {chat.length === 0 && !busy && (
           <div>
             <p className="small">{tr("Hi")}{trs(s.profile.name ? ` ${s.profile.name}` : '')}{tr("! I’m an")}{' '}<strong>{tr("AI coach")}</strong>{' '}{tr("for")}{' '}<strong>{tr("diet, training and gut health")}</strong>{tr(". I can see a summary of your logged food, weight trend, workouts and gut check-ins, so you can ask me things like:")}</p>
-            <div className="stack" style={{ marginTop: 10 }}>{STARTERS.map((q) => <button key={q} className="btn sm block" style={{ textAlign: 'left', whiteSpace: 'normal' }} onClick={() => send(tr(q))}>{tr(q)}</button>)}</div>
+            <div className="stack" style={{ marginTop: 10 }}>{CHECKINS.map((c) => <button key={c.label} className="btn sm block" style={{ textAlign: 'left', whiteSpace: 'normal' }} onClick={() => send(tr(c.q))}>{tr(c.label)}</button>)}{STARTERS.map((q) => <button key={q} className="btn sm block" style={{ textAlign: 'left', whiteSpace: 'normal' }} onClick={() => send(tr(q))}>{tr(q)}</button>)}</div>
           </div>
         )}
         {chat.map((m, i) => (
@@ -218,6 +226,11 @@ function AskCoach({ draft, setDraft }: { draft: string; setDraft: (s: string) =>
         {err && <p className="small" style={{ color: 'var(--warn)' }}>{trs(err)}</p>}
         <div ref={end} />
       </div>
+      {chat.length > 0 && !busy && (
+        <div className="chips-scroll" role="group" aria-label={tr('Quick check-ins')}>
+          {CHECKINS.map((c) => <button key={c.label} className="btn sm" onClick={() => send(tr(c.q))}>{tr(c.label)}</button>)}
+        </div>
+      )}
       <form className="row" onSubmit={(e) => { e.preventDefault(); send(draft); }} style={{ position: 'sticky', bottom: 'calc(72px + env(safe-area-inset-bottom))', background: 'var(--bg)', padding: '8px 0' }}>
         <input placeholder={tr("Ask about food, training or your gut…")} value={draft} onChange={(e) => setDraft(e.target.value)} disabled={busy} />
         {busy ? <button type="button" className="btn" onClick={() => ctl.current?.abort()}>{tr("Stop")}</button> : <button className="btn primary" disabled={!draft.trim()}>{tr("Send")}</button>}

@@ -1,6 +1,6 @@
-import { Beef, Droplet, Dumbbell, Flame, Footprints, Leaf, Medal, Shield, Sparkles, Star, Sunrise, Trophy, Utensils, Weight, type LucideIcon } from 'lucide-react';
+import { Beef, Droplet, Dumbbell, Flame, Footprints, Leaf, Medal, Shield, Sparkles, Star, Sunrise, Trophy, Utensils, Weight, Moon, RotateCcw, CalendarDays, Layers, type LucideIcon } from 'lucide-react';
 
-const MAP: Record<string, LucideIcon> = { beef: Beef, droplet: Droplet, dumbbell: Dumbbell, flame: Flame, footprints: Footprints, leaf: Leaf, medal: Medal, shield: Shield, sparkles: Sparkles, star: Star, sunrise: Sunrise, trophy: Trophy, utensils: Utensils, weight: Weight };
+const MAP: Record<string, LucideIcon> = { beef: Beef, droplet: Droplet, dumbbell: Dumbbell, flame: Flame, footprints: Footprints, leaf: Leaf, medal: Medal, shield: Shield, sparkles: Sparkles, star: Star, sunrise: Sunrise, trophy: Trophy, utensils: Utensils, weight: Weight, moon: Moon, rotate: RotateCcw, calendar: CalendarDays, layers: Layers };
 
 export function Icon({ name, size = 24 }: { name: string; size?: number }) {
   const C = MAP[name] ?? Star;

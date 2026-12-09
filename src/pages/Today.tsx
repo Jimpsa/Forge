@@ -9,6 +9,7 @@ import { requestOpenBuilder, startWorkout } from './Train';
 import { ReadinessCard } from '../components/Readiness';
 import { CycleCard } from '../components/Cycle';
 import { RecapCard, RingsCard, StreakCard } from '../components/Rewards';
+import { LevelCard, WrappedCard } from '../components/Game';
 import { programInfo } from '../lib/program';
 import { PrepCard } from '../components/Prep';
 import { BackupNudge } from '../components/BackupNudge';
@@ -144,6 +145,8 @@ export function Today({ go }: { go: (t: Tab) => void }) {
 
       <BackupNudge onBackup={() => go('profile')} />
       <PrepCard />
+      <WrappedCard />
+      <LevelCard compact />
 
       <details className="more">
         <summary>{tr('More for today')}<span className="tiny muted">{tr('Rings, streak, weekly recap, water')}</span></summary>

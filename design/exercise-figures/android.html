@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0f0c0e;font-family:system-ui,sans-serif;padding:24px}
+.grid{display:grid;grid-template-columns:repeat(3,262px);gap:14px}
+.card{background:radial-gradient(120% 90% at 50% 0%,#2d2428,#161114);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:12px 14px}
+.card svg{width:234px;height:234px;display:block}.nm{color:#f4ece8;font-weight:700;font-size:15px;margin-top:2px}
+.mu{color:#ff9a66;font-size:12px;font-weight:600}
+</style><script src="android.js"></script></head><body><div class="grid" id="g"></div>
+<script>
+const g=document.getElementById('g'); const names=Object.keys(VoimoFigure.EX); const cells=[];
+for(const n of names){const c=document.createElement('div');c.className='card';c.innerHTML=`<div class="fig"></div><div class="nm">${n}</div><div class="mu">${VoimoFigure.EX[n].muscles.join(' · ')}</div>`;g.appendChild(c);cells.push([n,c.querySelector('.fig')]);}
+window.draw=(t)=>{for(const [n,el] of cells) el.innerHTML=VoimoFigure.renderFigure(VoimoFigure.EX[n],t);};
+if(!window.__still){const t0=performance.now();(function loop(){draw(((performance.now()-t0)/2800)%1);requestAnimationFrame(loop)})();}
+</script></body></html>
