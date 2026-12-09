@@ -16,7 +16,10 @@ export function LevelCard({ compact }: { compact?: boolean }) {
   const xp = useMemo(() => xpBreakdown(s), [s]);
   const L = levelOf(xp.total);
   const [open, setOpen] = useState(false);
+  // The sheet sits next to the card, not inside it: clicks in a portal still bubble through React's tree,
+  // so a sheet inside the clickable card would reopen itself when you tap ✕ or the backdrop.
   return (
+    <>
     <div className="card level-card" onClick={() => setOpen(true)} style={{ cursor: 'pointer' }}>
       <div className="row" style={{ gap: 14 }}>
         <div className="lvl-badge"><span className="num">{L.level}</span></div>
@@ -27,6 +30,7 @@ export function LevelCard({ compact }: { compact?: boolean }) {
         </div>
       </div>
       {!compact && <p className="tiny muted" style={{ marginTop: 8 }}>{tr('Every workout, PR, logged day and goal earns XP. Tap to see where yours came from.')}</p>}
+    </div>
       <Sheet open={open} onClose={() => setOpen(false)} title="Your XP">
         {xp.parts.map((p) => (
           <div key={p.key} className="row between small" style={{ padding: '7px 0', borderBottom: '1px solid var(--line)' }}>
@@ -35,7 +39,7 @@ export function LevelCard({ compact }: { compact?: boolean }) {
         ))}
         <p className="tiny muted" style={{ marginTop: 10 }}>{tr('XP is counted from your history, so nothing is lost if you reinstall.')}</p>
       </Sheet>
-    </div>
+    </>
   );
 }
 

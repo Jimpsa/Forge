@@ -48,8 +48,8 @@ export function StreakCard() {
       <div className="row" style={{ gap: 12 }}>
         <FlameArt />
         <div className="grow">
-          <div className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.1 }}>{st.count}{' '}{tr("day")}{trs(st.count === 1 ? '' : 's')}</div>
-          <div className="small muted">{tr("logging streak ·")}{' '}{st.freezesLeft}{' '}{tr("freeze")}{trs(st.freezesLeft === 1 ? '' : 's')}{' '}{tr("left this month")}</div>
+          <div className="num" style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.5rem', lineHeight: 1.1 }}>{tr(st.count === 1 ? '{v0} day' : '{v0} days', { v0: st.count })}</div>
+          <div className="small muted">{tr(st.freezesLeft === 1 ? 'logging streak · {v0} freeze left this month' : 'logging streak · {v0} freezes left this month', { v0: st.freezesLeft })}</div>
         </div>
       </div>
       <div className="week-dots" style={{ marginTop: 12 }}>

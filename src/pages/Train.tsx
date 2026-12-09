@@ -311,9 +311,9 @@ function SavedSummary({ summary, onClose }: { summary: Summary; onClose: () => v
         <CountStat value={x.rpe} suffix="/10" label={tr("effort")} delay={360} />
       </div>
       <div className="row wrap" style={{ gap: 6, marginTop: 10 }}>
-        {prs.length > 0 && <span className="pill accent pop" style={{ animationDelay: '.6s' }}>🏆 {prs.length}{' '}{tr("new PR")}{trs(prs.length > 1 ? 's' : '')}</span>}
+        {prs.length > 0 && <span className="pill accent pop" style={{ animationDelay: '.6s' }}>{tr(prs.length > 1 ? '🏆 {v0} new PRs' : '🏆 {v0} new PR', { v0: prs.length })}</span>}
         {volDelta !== undefined && <span className={'pill pop ' + (volDelta >= 0 ? 'accent' : '')} style={{ animationDelay: '.75s' }}>{tr("Volume")}{' '}{trs(volDelta >= 0 ? '+' : '')}{volDelta}{tr("% vs last")}{' '}{trs(x.name)}</span>}
-        <span className="pill pop" style={{ animationDelay: '.9s' }}>{sessionSets(x)}{' '}{tr("set")}{trs(sessionSets(x) === 1 ? '' : 's')}</span>
+        <span className="pill pop" style={{ animationDelay: '.9s' }}>{tr(sessionSets(x) === 1 ? '{v0} set' : '{v0} sets', { v0: sessionSets(x) })}</span>
       </div>
       {prs.map((p, i) => (
         <div key={i} ref={i === 0 ? goldRef : undefined} className="gold-card go" style={{ marginTop: 12, animationDelay: `${0.3 + i * 0.15}s` }}>

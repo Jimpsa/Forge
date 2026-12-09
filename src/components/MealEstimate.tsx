@@ -41,7 +41,7 @@ export function MealEstimate({ date, meal, setMeal, onDone, onBack }: { date: st
   if (!est) return (
     <div className="stack">
       <p className="small">{tr('Snap your plate, or describe what you ate, for example at a lunch restaurant. Add the restaurant’s menu link if you have it. The AI estimates the portion and its nutrition.')}</p>
-      <input ref={photo} type="file" accept="image/*" capture="environment" hidden aria-label={tr('Photo of your plate')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile(f); }} />
+      <input ref={photo} type="file" accept="image/*" hidden aria-label={tr('Photo of your plate')} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) setFile(f); }} />
       {file ? (
         <div className="row" style={{ gap: 10 }}>
           {preview && <img src={preview} alt={tr('Photo of your plate')} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: 12 }} />}
