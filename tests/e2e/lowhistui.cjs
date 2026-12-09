@@ -34,6 +34,20 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     check('plan saved as low histamine', st.recipePlan.lowHistamine === true);
     check('no leftovers in a low-histamine week', st.recipePlan.days.every((d) => d.meals.every((m) => !m.leftover)));
     check('no Leftovers labels shown', (await p.getByText('Leftovers', { exact: true }).count()) === 0);
+
+    // Own recipe: "Goes well with" suggestions after the first ingredient (histamine-aware: no tomato)
+    await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
+    await p.locator('[role=dialog] .seg').getByRole('button', { name: 'Recipe' }).click(); await p.waitForTimeout(200);
+    check('no suggestions before an ingredient', (await p.getByText('Goes well with').count()) === 0);
+    await p.getByPlaceholder('Add ingredient (search your foods)…').fill('chicken breast'); await p.waitForTimeout(200);
+    await p.locator('[role=dialog] .list-item', { hasText: 'Chicken breast, cooked' }).first().click(); await p.waitForTimeout(200);
+    check('suggestions appear', (await p.getByText('Goes well with').count()) === 1);
+    const chips = await p.locator('[role=dialog] .fchip').allInnerTexts();
+    check('no high-histamine suggestions', !chips.some((c) => /tomato|spinach|cheese/i.test(c)));
+    const before = await p.locator('[role=dialog] input[type=number]').count();
+    await p.locator('[role=dialog] .fchip').first().click(); await p.waitForTimeout(200);
+    check('tapping a suggestion adds it with an amount', (await p.locator('[role=dialog] input[type=number]').count()) === before + 1);
   } catch (e) { console.log('FAIL', e.message); process.exitCode = 1; }
   console.log('errors:', errs.length ? errs : 'none');
   if (errs.length) process.exitCode = 1;

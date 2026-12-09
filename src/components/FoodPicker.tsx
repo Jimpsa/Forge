@@ -13,6 +13,7 @@ import { aiAvailable } from '../lib/cloud';
 import { MealEstimate } from './MealEstimate';
 import { DescribeMeal } from './DescribeMeal';
 import { searchFoods, logCounts } from '../lib/foodSearch';
+import { missingRoles, suggestPairings, type Role } from '../lib/pairings';
 import { nativeCall, nativeCallWithin } from '../lib/native';
 import { App } from '@capacitor/app';
 import { haptic, sound } from '../lib/fx';
@@ -413,6 +414,12 @@ function RecipeBuilder({ onCreated }: { onCreated: (f: Food) => void }) {
   }, [s, q]);
   const total = items.reduce((a, i) => a + i.grams, 0);
   const per100 = recipePer100(s, items);
+  // "Goes well with": foods often used with the ones chosen so far (recipes, your recipes and your meals).
+  const chosen = items.map((i) => i.foodId);
+  const pairs = useMemo(() => suggestPairings(s, chosen, { histamine: !!s.settings?.histamine, limit: 12 }), [s, items]); // eslint-disable-line react-hooks/exhaustive-deps
+  const missing = useMemo(() => missingRoles(s, chosen), [s, items]); // eslint-disable-line react-hooks/exhaustive-deps
+  const addFood = (foodId: string, grams: number) => setItems((x) => [...x, { foodId, grams }]);
+  const ROLE: Record<Role, string> = { protein: tr('a protein'), veg: tr('a vegetable'), carb: tr('a carb'), fat: '', other: '' };
   const valid = name.trim() && items.length > 0 && total > 0;
 
   const save = () => {
@@ -446,6 +453,25 @@ function RecipeBuilder({ onCreated }: { onCreated: (f: Food) => void }) {
           <button className="icon-btn" onClick={() => setItems((x) => x.filter((_, j) => j !== i))}>✕</button>
         </div>
       ))}
+      {pairs.length > 0 && (
+        <div>
+          <div className="small" style={{ fontWeight: 700, marginBottom: 6 }}>{tr('Goes well with')}</div>
+          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+            {pairs.slice(0, 8).map((x) => (
+              <button key={x.food.id} type="button" className="btn sm fchip" onClick={() => addFood(x.food.id, x.grams)}>+ {trs(x.food.name)}</button>
+            ))}
+          </div>
+          {missing.map((role) => {
+            const opts = pairs.filter((x) => x.role === role).slice(0, 3);
+            return opts.length ? (
+              <p key={role} className="tiny muted" style={{ margin: '8px 0 0' }}>
+                {tr('Tip: add {v0}, for example', { v0: ROLE[role] })}{' '}
+                {opts.map((x, i) => <span key={x.food.id}>{i ? ', ' : ''}<button type="button" className="btn-link" onClick={() => addFood(x.food.id, x.grams)}>{trs(x.food.name)}</button></span>)}
+              </p>
+            ) : null;
+          })}
+        </div>
+      )}
       {items.length > 0 && (
         <p className="small muted">{tr("Total")}{' '}{fmt(total)} g · {fmt(scale(per100, total).kcal)}{' '}{tr("kcal · per portion")}{' '}{fmt(scale(per100, total / Math.max(1, portions ?? 1)).kcal)}{' '}{tr("kcal")}</p>
       )}
