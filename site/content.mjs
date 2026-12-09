@@ -209,13 +209,19 @@ export const ROADMAP = {
     lead: 'What just shipped, what we are building and what comes next. Voimo is built with its users: tell us what you want.',
     cols: [
       ['Just shipped', 'December 2026', [
-        'Barcode scanner on iPhone and Android', 'Finnish store products first in search', 'Live workout in the Dynamic Island and lock screen',
-        'Recipe library, week plans and shopping list', 'Log foods in pieces, with suggested amounts', 'Fiber tracking with a daily target',
-        'Import workouts from your notes', 'iPhone app in testing']],
+        'Describe a meal or paste a lunch menu to log it, no AI needed', '32 new international recipes, 20 of them low-histamine',
+        'Low-histamine week plans', 'Recipes open at the portion that fits your calories', 'Edit recipe ingredients, remembered next time',
+        '“Goes well with” suggestions when you build a recipe', 'Drinks in ml and litres, and a cups setting', 'Search remembers the foods you log',
+        'Kettlebell exercises and your own exercises', 'Barcode scanner on iPhone and Android', 'Finnish store products first in search',
+        'Live workout in the Dynamic Island and lock screen', 'Recipe library, week plans and shopping list', 'Import workouts from your notes']],
       ['Building now', 'Next few weeks', [
-        'AI coach chat', 'AI meal estimate: describe a restaurant meal or paste its menu link', 'AI import from a photo', '“What can I make?” from your fridge', 'Premium and payments']],
+        'Exercise library with animated how-to figures that show the working muscles', 'Levels and XP for every workout, PR and logged day',
+        'Weekly training goal with a week streak', 'Monthly challenges and secret badges', 'Your year in Voimo: a shareable year in review',
+        'AI coach chat with one-tap check-ins', 'AI meal estimate from a photo of your plate, a description or a menu link',
+        'AI import from a photo', '“What can I make?” from your fridge', 'Premium and payments']],
       ['Next', 'Early 2027', [
-        'Public launch on Google Play and the App Store', 'Founding-member offer', 'Dish scanner: snap your plate, get the nutrition', 'Weekly AI check-in', 'Exercise swaps when a machine is busy']],
+        'Public launch on Google Play and the App Store', 'Founding-member offer', 'Share cards for PRs and weeks', 'Friends feed and cheers',
+        'Exercise swaps when a machine is busy']],
       ['Ideas', 'Tell us what matters most', [
         'Program library (5/3/1, Upper/Lower…)', 'Progress photos', 'Share with your personal trainer',
         'Export to PDF for a coach or doctor', 'Notes per exercise', 'Sleep and stress sessions', 'Restaurant and takeaway guide']],
@@ -228,13 +234,19 @@ export const ROADMAP = {
     lead: 'Mitä juuri julkaistiin, mitä rakennetaan nyt ja mitä on tulossa. Voimoa kehitetään yhdessä käyttäjien kanssa: kerro, mitä haluat.',
     cols: [
       ['Juuri julkaistu', 'Joulukuu 2026', [
-        'Viivakoodinlukija iPhonella ja Androidilla', 'Suomalaiset kauppojen tuotteet hakutulosten kärjessä', 'Käynnissä oleva treeni Dynamic Islandissa ja lukitusnäytöllä',
-        'Reseptikirjasto, viikkosuunnitelmat ja ostoslista', 'Ruokien kirjaus kappaleina ehdotetuilla määrillä', 'Kuidun seuranta päivätavoitteella',
-        'Treenien tuonti muistiinpanoista', 'iPhone-sovellus testissä']],
+        'Kuvaile ateria tai liitä lounaslista ja kirjaa se, ilman tekoälyä', '32 uutta kansainvälistä reseptiä, joista 20 vähähistamiinisia',
+        'Vähähistamiiniset viikkosuunnitelmat', 'Reseptit aukeavat kaloreihisi sopivana annoksena', 'Muokkaa reseptin aineksia, muistetaan ensi kerralla',
+        '”Sopii yhteen” -ehdotukset reseptiä tehdessä', 'Juomat millilitroina ja litroina sekä kuppiasetus', 'Haku muistaa kirjaamasi ruoat',
+        'Kahvakuulaliikkeet ja omat liikkeet', 'Viivakoodinlukija iPhonella ja Androidilla', 'Suomalaiset kauppojen tuotteet hakutulosten kärjessä',
+        'Käynnissä oleva treeni Dynamic Islandissa ja lukitusnäytöllä', 'Reseptikirjasto, viikkosuunnitelmat ja ostoslista', 'Treenien tuonti muistiinpanoista']],
       ['Työn alla', 'Lähiviikot', [
-        'Tekoälyvalmentaja', 'Tekoälyn ateria-arvio: kuvaile ravintola-ateria tai liitä ruokalistan linkki', 'Tekoälytuonti kuvasta', '”Mitä voin tehdä?” jääkaapin sisällöstä', 'Premium ja maksut']],
+        'Liikekirjasto animoiduilla ohjehahmoilla, jotka näyttävät työskentelevät lihakset', 'Tasot ja XP jokaisesta treenistä, ennätyksestä ja kirjatusta päivästä',
+        'Viikkotavoite ja viikkoputki', 'Kuukauden haasteet ja salaiset merkit', 'Vuotesi Voimossa: jaettava vuosikatsaus',
+        'Tekoälyvalmentaja ja yhden napautuksen pikakysymykset', 'Tekoälyn ateria-arvio lautasen kuvasta, kuvauksesta tai ruokalistan linkistä',
+        'Tekoälytuonti kuvasta', '”Mitä voin tehdä?” jääkaapin sisällöstä', 'Premium ja maksut']],
       ['Seuraavaksi', 'Alkuvuosi 2027', [
-        'Julkaisu Google Playssa ja App Storessa', 'Perustajajäsentarjous', 'Annosskanneri: kuvaa lautasesi, saat ravintoarvot', 'Viikoittainen tekoälykatsaus', 'Liikkeen vaihto, kun laite on varattu']],
+        'Julkaisu Google Playssa ja App Storessa', 'Perustajajäsentarjous', 'Jakokortit ennätyksistä ja viikoista', 'Kaverisyöte ja kannustukset',
+        'Liikkeen vaihto, kun laite on varattu']],
       ['Ideoita', 'Kerro, mikä on tärkeintä', [
         'Ohjelmakirjasto (5/3/1, ylä-/alavartalo…)', 'Edistymiskuvat', 'Jaa tiedot personal trainerillesi',
         'PDF-vienti valmentajalle tai lääkärille', 'Muistiinpanot liikkeittäin', 'Uni- ja stressiharjoitukset', 'Ravintola- ja noutoruokaopas']],
