@@ -1,7 +1,7 @@
 // Diet → Recipes: browse the recipe library, plan a week of recipes, keep a shopping list,
 // and log a portion that fits the day.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { amountText, unitOf } from '../lib/units';
+import { amountText, quarters, unitOf } from '../lib/units';
 import { searchFoods } from '../lib/foodSearch';
 import { ArrowUpRight, ChefHat, Clock } from 'lucide-react';
 import { Share } from '@capacitor/share';
@@ -305,6 +305,9 @@ function ShoppingList() {
 }
 
 // ---------------- recipe ----------------
+/** "½ portion", "1 portion", "1½ portions". */
+const portionWord = (x: number) => (x <= 1 ? tr('{v0} portion', { v0: quarters(x) }) : tr('{v0} portions', { v0: quarters(x) }));
+
 /** The ingredients, editable: change an amount, swap an ingredient for another food, remove it, or add one.
  *  Your version is remembered for this recipe; "Original recipe" brings the library version back. */
 function IngredientEditor({ r, k }: { r: Recipe; k: number }) {
@@ -389,20 +392,46 @@ function RecipeDetail({ r: base, portions: planned, meal: plannedMeal, onBack, o
           {r.tags.map((x) => <span key={x} className="pill">{tr(FILTERS.find((f) => f.key === x)?.label ?? x)}</span>)}
         </div>
         {r.lowHistamine && r.servings > 1 && <p className="tiny muted" style={{ margin: 0 }}>{tr('Low histamine tip: eat it freshly made and freeze extra portions straight away, as histamine builds up in leftovers in the fridge.')}</p>}
-        <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
-          {(['kcal', 'protein', 'carbs', 'fat'] as const).map((n) => (
-            <div key={n} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
-              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{fmt((r.perServing[n] ?? 0) * portions)}{n === 'kcal' ? '' : ' g'}</div>
-              <div className="tiny muted">{tr(n === 'kcal' ? 'kcal' : n === 'protein' ? 'Protein' : n === 'carbs' ? 'Carbs' : 'Fat')}</div>
-            </div>
-          ))}
-        </div>
-        <p className="tiny muted" style={{ margin: 0 }}>{portions === 1 ? tr('Per portion (about {v0} g).', { v0: r.servingGrams }) : tr('For {v0} portions (about {v1} g).', { v0: fmt(portions, 1), v1: fmt(r.servingGrams * portions) })}</p>
-
-        <div>
-          <div className="row between"><h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
+        {/* 1. What you eat: one amount, its nutrition, and Log. */}
+        <div className="card flat" style={{ margin: 0 }}>
+          <div className="row between">
+            <h3 style={{ margin: 0 }}>{tr('You eat')}</h3>
             <div className="row" style={{ gap: 6 }}>
-              <span className="tiny muted">{tr('Portions')}</span>
+              <button className="btn sm ghost" aria-label={tr('Smaller portion')} onClick={() => setPortions((x) => Math.max(0.5, x - 0.5))}>−</button>
+              <span className="num small" style={{ minWidth: 92, textAlign: 'center', fontWeight: 700 }}>{portionWord(portions)}</span>
+              <button className="btn sm ghost" aria-label={tr('Bigger portion')} onClick={() => setPortions((x) => Math.min(3, x + 0.5))}>+</button>
+            </div>
+          </div>
+          <p className="tiny muted" style={{ margin: '4px 0 8px', textAlign: 'right' }}>{tr('about {v0} g', { v0: fmt(r.servingGrams * portions) })}</p>
+          <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
+            {(['kcal', 'protein', 'carbs', 'fat'] as const).map((n) => (
+              <div key={n} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
+                <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{fmt((r.perServing[n] ?? 0) * portions)}{n === 'kcal' ? '' : ' g'}</div>
+                <div className="tiny muted">{tr(n === 'kcal' ? 'kcal' : n === 'protein' ? 'Protein' : n === 'carbs' ? 'Carbs' : 'Fat')}</div>
+              </div>
+            ))}
+          </div>
+          {suggested > 0 && suggested !== portions && (
+            <div className="row small" style={{ gap: 8, padding: '8px 10px', borderRadius: 12, background: 'var(--accent-soft)', marginTop: 8 }}>
+              <span className="grow">{tr('Suggested: {v0} (≈ {v1} kcal) fits your {v2}', { v0: portionWord(suggested), v1: fmt(perKcal * suggested), v2: mealName })}</span>
+              <button type="button" className="btn sm" onClick={() => setPortions(suggested)}>{tr('Use')}</button>
+            </div>
+          )}
+          <p className="tiny muted" style={{ margin: '8px 0' }}>
+            {after >= 0 ? tr('{v0} kcal left today after this', { v0: fmt(after) }) : tr('{v0} kcal over today’s goal', { v0: fmt(-after) })}
+          </p>
+          <Seg value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.key, label: tr(m.label) }))} />
+          <button className="btn primary block" style={{ marginTop: 10 }} onClick={log}>{tr('Log {v0} · {v1} kcal', { v0: portionWord(portions), v1: fmt(perKcal * portions) })}</button>
+        </div>
+
+        {/* 2. Cooking: how much the recipe makes and the ingredients for the number of portions you cook. */}
+        <div>
+          <h3 style={{ margin: 0 }}>{tr('Cooking')}</h3>
+          <p className="tiny muted" style={{ margin: '2px 0 8px' }}>{tr('This recipe makes {v0}. One portion is about {v1} g and {v2} kcal.', { v0: portionWord(r.servings), v1: fmt(r.servingGrams), v2: fmt(perKcal) })}</p>
+          <div className="row between">
+            <strong className="small">{tr('Ingredients for {v0}', { v0: portionWord(cookFor) })}</strong>
+            <div className="row" style={{ gap: 6 }}>
+              <span className="tiny muted">{tr('Cook for')}</span>
               <button className="btn sm ghost" aria-label={tr('Fewer portions')} onClick={() => setCookFor((x) => Math.max(1, x - 1))}>−</button>
               <span className="num" style={{ minWidth: 18, textAlign: 'center' }}>{cookFor}</span>
               <button className="btn sm ghost" aria-label={tr('More portions')} onClick={() => setCookFor((x) => Math.min(12, x + 1))}>+</button>
@@ -414,32 +443,10 @@ function RecipeDetail({ r: base, portions: planned, meal: plannedMeal, onBack, o
           <button className="btn sm block" onClick={() => { mutate((st) => addToShopping(st, r, cookFor)); notify(tr('Added to your shopping list.')); }}>{tr('🛒 Add to shopping list')}</button>
         </div>
 
+        {/* 3. Method */}
         <div>
           <h3 style={{ margin: 0 }}>{tr('Method')}</h3>
           <ol className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{rSteps(r).map((x, i) => <li key={i} style={{ marginTop: 4 }}>{x}</li>)}</ol>
-        </div>
-
-        <div className="card flat" style={{ margin: 0 }}>
-          <h3 style={{ marginTop: 0 }}>{tr('Log it')}</h3>
-          <div className="row between">
-            <span className="small">{tr('Portion size')}</span>
-            <div className="row" style={{ gap: 6 }}>
-              <button className="btn sm ghost" aria-label={tr('Smaller portion')} onClick={() => setPortions((x) => Math.max(0.5, x - 0.5))}>−</button>
-              <span className="num" style={{ minWidth: 34, textAlign: 'center' }}>{fmt(portions, 1)}×</span>
-              <button className="btn sm ghost" aria-label={tr('Bigger portion')} onClick={() => setPortions((x) => Math.min(3, x + 0.5))}>+</button>
-            </div>
-          </div>
-          {suggested > 0 && suggested !== portions && (
-            <div className="row small" style={{ gap: 8, padding: '8px 10px', borderRadius: 12, background: 'var(--accent-soft)', marginTop: 8 }}>
-              <span className="grow">{tr('Suggested: {v0} (≈ {v1} kcal) fits your {v2}', { v0: tr('{v0} portions', { v0: fmt(suggested, 1) }), v1: fmt(perKcal * suggested), v2: mealName })}</span>
-              <button type="button" className="btn sm" onClick={() => setPortions(suggested)}>{tr('Use')}</button>
-            </div>
-          )}
-          <p className="tiny muted" style={{ margin: '6px 0' }}>
-            <Macros r={r} k={portions} /> · {after >= 0 ? tr('{v0} kcal left today after this', { v0: fmt(after) }) : tr('{v0} kcal over today’s goal', { v0: fmt(-after) })}
-          </p>
-          <Seg value={meal} onChange={setMeal} options={MEALS.map((m) => ({ value: m.key, label: tr(m.label) }))} />
-          <button className="btn primary block" style={{ marginTop: 10 }} onClick={log}>{portions === 1 ? tr('Log 1 portion') : tr('Log {v0} portions', { v0: fmt(portions, 1) })}</button>
         </div>
         <button className="btn block ghost" onClick={onBack}>{tr('Back')}</button>
       </div>

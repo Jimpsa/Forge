@@ -1982,5 +1982,13 @@
 "For the amount you logged. Change, swap (⇄) or remove (✕).": "Kirjaamasi määrän mukaan. Muuta, vaihda (⇄) tai poista (✕).",
 "Make it like this next time too": "Tee näin myös seuraavalla kerralla",
 "Save ingredients": "Tallenna ainesosat",
-"✎ Edit ingredients": "✎ Muokkaa ainesosia"
+"✎ Edit ingredients": "✎ Muokkaa ainesosia",
+"You eat": "Syöt",
+"about {v0} g": "noin {v0} g",
+"{v0} portion": "{v0} annos",
+"Log {v0} · {v1} kcal": "Kirjaa {v0} · {v1} kcal",
+"Cooking": "Ruoanlaitto",
+"This recipe makes {v0}. One portion is about {v1} g and {v2} kcal.": "Resepti tekee {v0}. Yksi annos on noin {v1} g ja {v2} kcal.",
+"Ingredients for {v0}": "Ainesosat: {v0}",
+"Cook for": "Kokkaa"
 }

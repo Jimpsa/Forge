@@ -12,7 +12,7 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     JSON.stringify({ ...seed, entries: [], recipeTweaks: undefined, settings: { ...seed.settings, lang: 'en' } }));
   const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
   const state = () => p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
-  const kcal = async () => Number((await p.locator('[role=dialog] .card.flat .num').first().innerText()).replace(/\D/g, ''));
+  const kcal = async () => Number((await p.locator('[role=dialog] .card.flat .card.flat .num').first().innerText()).replace(/\D/g, ''));
   try {
     await p.goto('http://localhost:4173/'); await p.waitForTimeout(800);
     await p.locator('.tabs button').nth(1).click(); await p.waitForTimeout(300);

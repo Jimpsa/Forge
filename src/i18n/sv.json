@@ -1977,5 +1977,13 @@
 "For the amount you logged. Change, swap (⇄) or remove (✕).": "För mängden du loggade. Ändra, byt (⇄) eller ta bort (✕).",
 "Make it like this next time too": "Gör så här nästa gång också",
 "Save ingredients": "Spara ingredienser",
-"✎ Edit ingredients": "✎ Ändra ingredienser"
+"✎ Edit ingredients": "✎ Ändra ingredienser",
+"You eat": "Du äter",
+"about {v0} g": "cirka {v0} g",
+"{v0} portion": "{v0} portion",
+"Log {v0} · {v1} kcal": "Logga {v0} · {v1} kcal",
+"Cooking": "Matlagning",
+"This recipe makes {v0}. One portion is about {v1} g and {v2} kcal.": "Receptet ger {v0}. En portion är cirka {v1} g och {v2} kcal.",
+"Ingredients for {v0}": "Ingredienser för {v0}",
+"Cook for": "Laga för"
 }

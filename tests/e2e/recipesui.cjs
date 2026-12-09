@@ -41,7 +41,7 @@ const SHOTS = process.argv[3];
     await p.getByRole('button', { name: 'Bigger portion' }).click();
     await p.getByRole('button', { name: 'Dinner', exact: true }).click();
     if (SHOTS) { await p.locator('.sheet').evaluate((el) => { el.scrollTop = el.scrollHeight; }); await p.waitForTimeout(200); await p.screenshot({ path: SHOTS + '/rec-log-en.png' }); }
-    await p.getByRole('button', { name: /^Log 1.5 portions/ }).click(); await p.waitForTimeout(500);
+    await p.getByRole('button', { name: /^Log 1½ portions/ }).click(); await p.waitForTimeout(500);
     const st = await p.evaluate(() => JSON.parse(localStorage.getItem('forge.state.v1')));
     const e = st.entries.at(-1);
     check('logged to dinner with 1.5 portions', e && e.meal === 'dinner' && e.foodId === 'r-beef-chili' && e.grams > 900);

@@ -46,13 +46,13 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     await p.getByRole('button', { name: /^Recipes/ }).click(); await p.waitForTimeout(300);
     await p.locator('[role=dialog] input[type=search]').fill('chili'); await p.waitForTimeout(200);
     await p.locator('[role=dialog] .list-item').first().click(); await p.waitForTimeout(300);
-    const kcal = async () => (await p.locator('[role=dialog] .card.flat .num').first().innerText()).replace(/\D/g, '');
+    const kcal = async () => (await p.locator('[role=dialog] .card.flat .card.flat .num').first().innerText()).replace(/\D/g, '');
     const one = Number(await kcal());
     await p.getByRole('button', { name: 'Bigger portion' }).click(); await p.waitForTimeout(200);
     const oneHalf = Number(await kcal());
     check('calories follow the portion size', Math.abs(oneHalf - one * 1.5) <= 2);
-    check('portion caption updates', (await p.getByText(/^For 1.5 portions/).count()) === 1);
-    check('suggests a portion that fits the meal', (await p.getByText(/^Suggested: [\d.]+ portions/).count()) === 1);
+    check('portion caption updates', (await p.getByText('1½ portions', { exact: true }).count()) === 1);
+    check('suggests a portion that fits the meal', (await p.getByText(/^Suggested: \S+ portions? /).count()) === 1);
     await p.getByRole('button', { name: 'Use', exact: true }).click(); await p.waitForTimeout(200);
     check('Use sets the suggested portion', Number(await kcal()) !== oneHalf);
     await p.getByRole('button', { name: 'More portions' }).click(); await p.waitForTimeout(200);
