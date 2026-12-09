@@ -47,6 +47,24 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     await p.getByRole('button', { name: 'Original recipe' }).click(); await p.waitForTimeout(250);
     check('original recipe restored', (await p.getByRole('button', { name: 'Remove Milk, 1.5% fat' }).count()) === 1 && (await kcal()) === before);
     await p.getByRole('button', { name: 'Close' }).click(); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    // A logged meal: edit its ingredients from the food log
+    await p.getByRole('button', { name: /^Recipes/ }).click(); await p.waitForTimeout(300);
+    await p.locator('[role=dialog] input[type=search]').fill('apple cinnamon'); await p.waitForTimeout(200);
+    await p.locator('[role=dialog] .recipe-row').first().click(); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: /^Log / }).click(); await p.waitForTimeout(400);
+    if (await p.getByRole('button', { name: 'OK', exact: true }).count()) await p.getByRole('button', { name: 'OK', exact: true }).click();
+    await p.locator('.list-item.click', { hasText: 'Apple cinnamon porridge' }).first().click(); await p.waitForTimeout(300);
+    const kBefore = (await state()).entries.find((x) => x.name === 'Apple cinnamon porridge').nutrients.kcal;
+    await p.getByRole('button', { name: '✎ Edit ingredients' }).click(); await p.waitForTimeout(200);
+    await p.getByRole('button', { name: 'Remove Milk, 1.5% fat' }).click(); await p.waitForTimeout(200);
+    await p.getByRole('button', { name: 'Save ingredients' }).click(); await p.waitForTimeout(300);
+    st = await state();
+    const pe = st.entries.find((x) => x.name === 'Apple cinnamon porridge');
+    check('logged meal edited: fewer calories, no milk', pe.nutrients.kcal < kBefore && pe.foodId.startsWith('rv-') && !st.foods.find((f) => f.id === pe.foodId).ingredients.some((x) => /milk/.test(x.foodId)));
+    check('shown without milk in the food log', (await p.locator('[role=dialog] li', { hasText: 'Milk, 1.5% fat' }).count()) === 0);
+    check('also saved for next time', Array.isArray(st.recipeTweaks?.['apple-cinnamon-porridge']) && !st.recipeTweaks['apple-cinnamon-porridge'].some(([id]) => /milk/.test(id)));
+    await p.getByRole('button', { name: 'Close' }).first().click(); await p.waitForTimeout(300);
+
     // drinks are logged in ml
     await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
     await p.locator('[role=dialog] input').first().fill('orange juice'); await p.waitForTimeout(400);

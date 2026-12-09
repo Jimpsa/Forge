@@ -1978,5 +1978,9 @@
 "Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.": "Juomat, kaurahiutaleet, riisi, jogurtti ja vastaavat näytetään amerikkalaisina kuppeina (240 ml); muut ruoat pysyvät grammoina.",
 "{v0} cups": "{v0} kuppia",
 "cup": "kuppi",
-"{v0} cup": "{v0} kuppi"
+"{v0} cup": "{v0} kuppi",
+"For the amount you logged. Change, swap (⇄) or remove (✕).": "Kirjaamasi määrän mukaan. Muuta, vaihda (⇄) tai poista (✕).",
+"Make it like this next time too": "Tee näin myös seuraavalla kerralla",
+"Save ingredients": "Tallenna ainesosat",
+"✎ Edit ingredients": "✎ Muokkaa ainesosia"
 }

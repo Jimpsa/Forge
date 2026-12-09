@@ -5,14 +5,15 @@ import { confetti, haptic, replay, sound, useCountUp } from '../lib/fx';
 import type { FoodEntry, Meal } from '../types';
 import { MEALS, NUTRIENTS } from '../types';
 import { mutate, useAppState } from '../lib/storage';
-import { dailyTargets, entriesFor, findFood, isTrainingDay, microTargets, scale, sum } from '../lib/nutrition';
+import { dailyTargets, entriesFor, findFood, isTrainingDay, microTargets, recipePer100, scale, sum } from '../lib/nutrition';
 import { addDays, fmt, prettyDate, today, uid } from '../lib/util';
 import { Bar, NumField, Ring, Seg, Sheet } from '../components/ui';
 import { FoodPicker, NutrientTable } from '../components/FoodPicker';
 import { askConfirm } from '../components/confirm';
 import { MealPlanCard, MealPlanner } from './MealPlanner';
 import { RecipesCard, RecipesSheet } from '../components/Recipes';
-import { recipeById, rSteps } from '../lib/recipes';
+import { recipeById, rSteps, setRecipeTweak } from '../lib/recipes';
+import { IngredientList, type Item } from '../components/IngredientList';
 import { HistBadge } from '../components/Histamine';
 import { tr } from '../i18n';
 
@@ -193,28 +194,52 @@ export function Diet() {
 }
 
 /** A logged food: what it is, its nutrition for the logged amount, and for recipes the ingredients and method. */
-function ViewEntry({ entry, onClose, onEdit }: { entry: FoodEntry | null; onClose: () => void; onEdit: () => void }) {
+function ViewEntry({ entry: opened, onClose, onEdit }: { entry: FoodEntry | null; onClose: () => void; onEdit: () => void }) {
   const s = useAppState();
+  // Always the saved version of the entry (it changes when its ingredients are edited here).
+  const entry = opened ? s.entries.find((x) => x.id === opened.id) ?? opened : null;
+  // Editing this meal's ingredients: amounts as logged. "Next time" also saves it as your version of the recipe.
+  const [editing, setEditing] = useState<Item[] | null>(null);
+  const [nextTime, setNextTime] = useState(true);
+  useEffect(() => { setEditing(null); }, [entry?.id]);
   if (!entry) return null;
   const food = findFood(s, entry.foodId);
-  const lib = entry.foodId.startsWith('r-') ? recipeById(entry.foodId.slice(2)) : undefined;
+  const lib = recipeById(food?.recipeId ?? (entry.foodId.startsWith('r-') ? entry.foodId.slice(2) : ''));
   const n = entry.nutrients;
-  // Ingredients for the amount that was logged.
+  // Ingredients for the amount that was logged: the saved food's own list first (your version as logged).
   let ingredients: { name: string; grams: number }[] = [];
   let steps: string[] = [];
   let minutes: number | undefined;
-  if (lib) {
+  const foodTotal = food?.ingredients?.reduce((a, x) => a + x.grams, 0) || 0;
+  if (food?.ingredients?.length) {
+    ingredients = food.ingredients.map((x) => ({ name: trs(findFood(s, x.foodId)?.name ?? '?'), grams: (x.grams * entry.grams) / (foodTotal || 1) }));
+  } else if (lib) {
     const total = lib.foods.reduce((a, x) => a + x.grams, 0) || 1;
     ingredients = lib.foods.map((x) => ({ name: trs(x.food.name), grams: (x.grams * entry.grams) / total }));
-    steps = rSteps(lib); minutes = lib.minutes;
   } else if (food?.method) {
     const total = food.method.ingredients.reduce((a, x) => a + x.grams, 0) || 1;
     ingredients = food.method.ingredients.map((x) => ({ name: x.name, grams: (x.grams * entry.grams) / total }));
     steps = food.method.steps; minutes = food.method.minutes;
-  } else if (food?.ingredients?.length) {
-    const total = food.ingredients.reduce((a, x) => a + x.grams, 0) || 1;
-    ingredients = food.ingredients.map((x) => ({ name: trs(findFood(s, x.foodId)?.name ?? '?'), grams: (x.grams * entry.grams) / total }));
   }
+  if (lib) { steps = rSteps(lib); minutes = lib.minutes; }
+  const canEdit = !!food?.ingredients?.length;
+  const startEdit = () => setEditing(food!.ingredients!.map((x) => [x.foodId, (x.grams * entry.grams) / (foodTotal || 1)]));
+  const draft = editing?.filter(([, g]) => g > 0) ?? [];
+  const draftGrams = draft.reduce((a, [, g]) => a + g, 0);
+  const draftN = draft.length ? scale(recipePer100(s, draft.map(([foodId, grams]) => ({ foodId, grams }))), draftGrams) : n;
+  const saveEdit = () => {
+    mutate((st) => {
+      const items = draft.map(([foodId, grams]) => ({ foodId, grams }));
+      const per100 = recipePer100(st, items);
+      const id = 'rv-' + uid();
+      st.foods.push({ id, name: entry.name, source: 'recipe', per100, ingredients: items, servings: [{ label: '1 portion', grams: draftGrams }], ...(lib ? { recipeId: lib.id } : {}) });
+      const e = st.entries.find((x) => x.id === entry.id);
+      if (e) { e.foodId = id; e.grams = draftGrams; e.nutrients = scale(per100, draftGrams); }
+      // Next time: the same change for the whole recipe (logged amounts scaled back up).
+      if (nextTime && lib) { const k = (foodTotal || entry.grams) / entry.grams; setRecipeTweak(st, lib, draft.map(([foodId, grams]) => [foodId, grams * k])); }
+    });
+    setEditing(null);
+  };
   const meal = MEALS.find((m) => m.key === entry.meal);
   return (
     <Sheet open onClose={onClose} title={trs(entry.name)}>
@@ -223,14 +248,31 @@ function ViewEntry({ entry, onClose, onEdit }: { entry: FoodEntry | null; onClos
         <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
           {(['kcal', 'protein', 'carbs', 'fat'] as const).map((k) => (
             <div key={k} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
-              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{n[k] === undefined ? '–' : fmt(n[k])}{k === 'kcal' || n[k] === undefined ? '' : ' g'}</div>
+              <div className="num" style={{ fontWeight: 800, fontSize: '1.1rem' }}>{(editing ? draftN : n)[k] === undefined ? '–' : fmt((editing ? draftN : n)[k])}{k === 'kcal' || (editing ? draftN : n)[k] === undefined ? '' : ' g'}</div>
               <div className="tiny muted">{tr(k === 'kcal' ? 'kcal' : k === 'protein' ? 'Protein' : k === 'carbs' ? 'Carbs' : 'Fat')}</div>
             </div>
           ))}
         </div>
-        {ingredients.length > 0 && (
+        {editing ? (
           <div>
             <h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
+            <p className="tiny muted" style={{ margin: '2px 0 4px' }}>{tr('For the amount you logged. Change, swap (⇄) or remove (✕).')}</p>
+            <IngredientList items={editing} onChange={setEditing} />
+            {lib && (
+              <label className="row small" style={{ gap: 10, marginTop: 10 }}>
+                <input type="checkbox" style={{ width: 'auto' }} checked={nextTime} onChange={(e) => setNextTime(e.target.checked)} />
+                <span>{tr('Make it like this next time too')}</span>
+              </label>
+            )}
+            <div className="grid2" style={{ marginTop: 10 }}>
+              <button className="btn" onClick={() => setEditing(null)}>{tr('Cancel')}</button>
+              <button className="btn primary" disabled={!draft.length} onClick={saveEdit}>{tr('Save ingredients')}</button>
+            </div>
+          </div>
+        ) : ingredients.length > 0 && (
+          <div>
+            <div className="row between"><h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
+              {canEdit && <button className="btn sm" onClick={startEdit}>{tr('✎ Edit ingredients')}</button>}</div>
             <p className="tiny muted" style={{ margin: '2px 0 0' }}>{tr('For the amount you logged.')}</p>
             <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{ingredients.map((x, i) => <li key={i}><span className="num">{amountText(x.name, Math.max(1, Math.round(x.grams)))}</span> {x.name}</li>)}</ul>
           </div>

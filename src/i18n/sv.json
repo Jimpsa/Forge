@@ -1973,5 +1973,9 @@
 "Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.": "Drycker, havregryn, ris, yoghurt och liknande visas i amerikanska koppar (240 ml); andra livsmedel stannar i gram.",
 "{v0} cups": "{v0} koppar",
 "cup": "kopp",
-"{v0} cup": "{v0} kopp"
+"{v0} cup": "{v0} kopp",
+"For the amount you logged. Change, swap (⇄) or remove (✕).": "För mängden du loggade. Ändra, byt (⇄) eller ta bort (✕).",
+"Make it like this next time too": "Gör så här nästa gång också",
+"Save ingredients": "Spara ingredienser",
+"✎ Edit ingredients": "✎ Ändra ingredienser"
 }
