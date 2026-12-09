@@ -1957,5 +1957,21 @@
 "a protein": "protein",
 "a vegetable": "en grönsak",
 "a carb": "en kolhydratkälla",
-"Tip: add {v0}, for example": "Tips: lägg till {v0}, till exempel"
+"Tip: add {v0}, for example": "Tips: lägg till {v0}, till exempel",
+"{v0}, amount": "{v0}, mängd",
+"Swap {v0}": "Byt {v0}",
+"Remove {v0}": "Ta bort {v0}",
+"Swap {v0} for…": "Byt {v0} mot…",
+"Add an ingredient": "Lägg till en ingrediens",
+"Search foods, e.g. oat drink": "Sök livsmedel, t.ex. havredryck",
+"+ Ingredient": "+ Ingrediens",
+"Original recipe": "Originalrecept",
+"Your version": "Din version",
+"Units": "Enheter",
+"Grams & ml": "Gram och ml",
+"Cups": "Koppar",
+"Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.": "Drycker, havregryn, ris, yoghurt och liknande visas i amerikanska koppar (240 ml); andra livsmedel stannar i gram.",
+"{v0} cups": "{v0} koppar",
+"cup": "kopp",
+"{v0} cup": "{v0} kopp"
 }

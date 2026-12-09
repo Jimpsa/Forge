@@ -161,6 +161,8 @@ export interface AppState {
   mealPlan?: SavedMealPlan;
   shopping?: ShoppingItem[];   // shopping list (from recipes or typed in)
   recipePlan?: RecipePlan;     // a week of recipes
+  /** Your own versions of library recipes: recipe id → [food id, grams for the whole recipe][]. */
+  recipeTweaks?: Record<string, [string, number][]>;
   celebrated?: Celebrated;
   nudges?: { backupSnoozeUntil?: string; backupDismissed?: number }; // backup prompt: snoozed until date, times dismissed
 }
@@ -204,6 +206,7 @@ export interface Settings {
   histamine?: boolean; // histamine-aware mode (off by default)
   labs?: boolean; // early features still being planned (Gut, Reset): hidden unless switched on
   lang?: 'auto' | 'en' | 'fi' | 'sv';
+  units?: 'metric' | 'cups'; // how amounts are shown: grams/ml, or US cups where it fits
   kbOffered?: boolean; // the ready-made Kettlebell workout was added once for people who started before it existed
 }
 

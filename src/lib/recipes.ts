@@ -3,7 +3,7 @@ import { RECIPES as BASE_RECIPES, type RecipeDef, type RecipeMeal, type RecipeTa
 import { WORLD_RECIPES } from '../data/recipesWorld';
 import { avoidInElimination, histamineOf } from '../data/histamine';
 import { BUILTIN_FOODS } from '../data/foods';
-import { scale, sum } from './nutrition';
+import { findFood, scale, sum } from './nutrition';
 import { lang } from '../i18n';
 import type { AppState, Food, Meal, Nutrients, RecipePlanDay, RecipePlanMeal } from '../types';
 import { uid } from './util';
@@ -20,6 +20,8 @@ export interface Recipe extends RecipeDef {
   quick: boolean;
   /** Every ingredient is low in histamine (by the app's histamine ratings), and no high-histamine extras. */
   lowHistamine: boolean;
+  /** Your own version of this recipe (ingredients changed). */
+  tweaked?: boolean;
 }
 
 // Extras (spices, garnish) that matter for histamine: citrus, vinegar, soy, tomato, chili, wine.
@@ -31,8 +33,8 @@ export const isLowHistamine = (r: RecipeDef) =>
 /** Ingredient names that are not in the food database (should be none; checked by a unit test). */
 export const missingIngredients = () => RECIPES.flatMap((r) => r.ingredients.filter(([n]) => !byName.has(n)).map(([n]) => `${r.id}: ${n}`));
 
-export const recipes: Recipe[] = RECIPES.map((r) => {
-  const foods = r.ingredients.filter(([n]) => byName.has(n)).map(([n, g]) => ({ food: byName.get(n)!, grams: g }));
+/** Nutrition and labels of a recipe made from these foods (the library's, or your own version of it). */
+export function computeRecipe(r: RecipeDef, foods: { food: Food; grams: number }[]): Recipe {
   const total = sum(foods.map((x) => scale(x.food.per100, x.grams)));
   const perServing = scale(total, 100 / r.servings);
   const grams = foods.reduce((a, x) => a + x.grams, 0);
@@ -43,9 +45,28 @@ export const recipes: Recipe[] = RECIPES.map((r) => {
     // "High protein": a real protein dose for the meal type, or protein is a big share of the calories.
     highProtein: p >= (r.meal === 'snack' ? 15 : 25) || (p * 4) / kcal >= 0.3,
     quick: r.minutes <= 15,
-    lowHistamine: isLowHistamine(r),
+    lowHistamine: isLowHistamine({ ...r, ingredients: foods.map((x) => [x.food.name, x.grams]) }),
   };
-});
+}
+
+export const recipes: Recipe[] = RECIPES.map((r) => computeRecipe(r, r.ingredients.filter(([n]) => byName.has(n)).map(([n, g]) => ({ food: byName.get(n)!, grams: g }))));
+
+/** The recipe as you make it: your own version (ingredients removed, swapped or changed) if you saved one. */
+export function effectiveRecipe(s: AppState, r: Recipe): Recipe {
+  const items = s.recipeTweaks?.[r.id];
+  if (!items) return r;
+  const foods = items.map(([id, g]) => ({ food: findFood(s, id), grams: g })).filter((x): x is { food: Food; grams: number } => !!x.food && x.grams > 0);
+  return { ...computeRecipe(r, foods), tweaked: true };
+}
+
+/** Saves your version of a recipe's ingredients (for the whole recipe); the original list clears it. */
+export function setRecipeTweak(st: AppState, r: Recipe, items: [string, number][]) {
+  const base = recipes.find((x) => x.id === r.id);
+  const same = base && base.foods.length === items.length && base.foods.every((x, i) => x.food.id === items[i][0] && Math.abs(x.grams - items[i][1]) < 0.5);
+  const all = { ...(st.recipeTweaks ?? {}) };
+  if (same) delete all[r.id]; else all[r.id] = items;
+  st.recipeTweaks = all;
+}
 
 /** Text in the app's language. */
 export const rText = (x: { en: string; fi: string; sv: string }) => x[lang() as 'en' | 'fi' | 'sv'] ?? x.en;

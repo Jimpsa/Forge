@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const SUITES = ['e2e', 'meattest', 'numfield', 'plans', 'visual', 'protoui', 'histui', 'consent', 'bug', 'account', 'nudge', 'coach', 'proto', 'art', 'histai', 'importui', 'recipesui', 'aiui', 'labsui', 'piecesui', 'exercisesui', 'memoryui', 'lowhistui'];
+const SUITES = ['e2e', 'meattest', 'numfield', 'plans', 'visual', 'protoui', 'histui', 'consent', 'bug', 'account', 'nudge', 'coach', 'proto', 'art', 'histai', 'importui', 'recipesui', 'aiui', 'labsui', 'piecesui', 'exercisesui', 'memoryui', 'lowhistui', 'ingredientsui'];
 const only = process.argv.slice(2);
 
 // ---- test data, shifted to today ----

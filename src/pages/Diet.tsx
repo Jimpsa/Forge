@@ -1,4 +1,5 @@
 import { trs } from '../i18n';
+import { amountText, unitOf } from '../lib/units';
 import { useEffect, useRef, useState } from 'react';
 import { confetti, haptic, replay, sound, useCountUp } from '../lib/fx';
 import type { FoodEntry, Meal } from '../types';
@@ -151,7 +152,7 @@ export function Diet() {
                     <div key={e.id} className="list-item click" onClick={() => setViewing(e)}>
                       <div className="grow">
                         <div className="small">{trs(e.name)} <HistBadge name={e.name} /></div>
-                        <div className="tiny muted">{fmt(e.grams)} g · P {fmt(e.nutrients.protein)} · C {fmt(e.nutrients.carbs)} · F {fmt(e.nutrients.fat)}</div>
+                        <div className="tiny muted">{amountText(e.name, e.grams)} · P {fmt(e.nutrients.protein)} · C {fmt(e.nutrients.carbs)} · F {fmt(e.nutrients.fat)}</div>
                       </div>
                       <span className="num small">{fmt(e.nutrients.kcal)}</span>
                     </div>
@@ -218,7 +219,7 @@ function ViewEntry({ entry, onClose, onEdit }: { entry: FoodEntry | null; onClos
   return (
     <Sheet open onClose={onClose} title={trs(entry.name)}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>{fmt(entry.grams)} g · {tr(meal?.label ?? '')}{minutes ? ` · ${tr('{v0} min', { v0: minutes })}` : ''}</p>
+        <p className="small muted" style={{ margin: 0 }}>{amountText(entry.name, entry.grams)} · {tr(meal?.label ?? '')}{minutes ? ` · ${tr('{v0} min', { v0: minutes })}` : ''}</p>
         <div className="grid2" style={{ gridTemplateColumns: 'repeat(4, 1fr)', gap: 6, textAlign: 'center' }}>
           {(['kcal', 'protein', 'carbs', 'fat'] as const).map((k) => (
             <div key={k} className="card flat" style={{ padding: '8px 4px', margin: 0 }}>
@@ -231,7 +232,7 @@ function ViewEntry({ entry, onClose, onEdit }: { entry: FoodEntry | null; onClos
           <div>
             <h3 style={{ margin: 0 }}>{tr('Ingredients')}</h3>
             <p className="tiny muted" style={{ margin: '2px 0 0' }}>{tr('For the amount you logged.')}</p>
-            <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{ingredients.map((x, i) => <li key={i}><span className="num">{fmt(Math.max(1, Math.round(x.grams)))} g</span> {x.name}</li>)}</ul>
+            <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>{ingredients.map((x, i) => <li key={i}><span className="num">{amountText(x.name, Math.max(1, Math.round(x.grams)))}</span> {x.name}</li>)}</ul>
           </div>
         )}
         {steps.length > 0 && (
@@ -279,7 +280,7 @@ function EditEntry({ entry, onClose }: { entry: FoodEntry | null; onClose: () =>
         <div className="grid2">
           {mode === 'pcs' && piece
             ? <NumField label={tr('Pieces')} value={grams === undefined ? undefined : Math.round((grams / piece) * 100) / 100} onChange={(v) => setGrams(v === undefined ? undefined : v * piece)} step={0.5} min={0} />
-            : <NumField label={tr("Amount")} suffix="g" value={grams} onChange={setGrams} />}
+            : <NumField label={tr("Amount")} suffix={unitOf(entry.name)} value={grams} onChange={setGrams} />}
           <label className="field"><span>{tr("Meal")}</span>
             <select value={meal} onChange={(e) => setMeal(e.target.value as Meal)}>{MEALS.map((m) => <option key={m.key} value={m.key}>{tr(m.label)}</option>)}</select>
           </label>

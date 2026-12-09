@@ -1,6 +1,8 @@
 // Diet → Recipes: browse the recipe library, plan a week of recipes, keep a shopping list,
 // and log a portion that fits the day.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { amountText, unitOf } from '../lib/units';
+import { searchFoods } from '../lib/foodSearch';
 import { ArrowUpRight, ChefHat, Clock } from 'lucide-react';
 import { Share } from '@capacitor/share';
 import { Seg, Sheet } from './ui';
@@ -11,13 +13,14 @@ import { aiAvailable, callAi } from '../lib/cloud';
 import { errorText } from '../lib/ai';
 import { photoForAi } from '../lib/image';
 import {
+  effectiveRecipe, setRecipeTweak,
   logAiMeal, type AiMeal,
-  addPlanToShopping, addToShopping, defaultMeal, filterRecipes, logRecipe, planDayKcal, planDayProtein, planWeek,
+  addPlanToShopping, addToShopping, defaultMeal, filterRecipes, logRecipe, planWeek,
   recipeById, recipes, rSteps, rText, shopGrams, type Filter, type PlanDiet, type Recipe,
 } from '../lib/recipes';
 import { fmt, today, uid } from '../lib/util';
 import { lang, tr, trs } from '../i18n';
-import { MEALS, type Meal, type RecipePlanMeal } from '../types';
+import { MEALS, type Meal, type RecipePlanDay, type RecipePlanMeal } from '../types';
 import type { RecipeMeal } from '../data/recipes';
 
 const FILTERS: { key: Filter; label: string }[] = [
@@ -93,6 +96,7 @@ export function RecipesSheet({ open, onClose }: { open: boolean; onClose: () => 
 interface LibState { meal: RecipeMeal | 'all'; filters: Filter[]; q: string }
 
 function Library({ st, setSt, lastId, onOpen }: { st: LibState; setSt: (x: LibState) => void; lastId: string | null; onOpen: (r: Recipe) => void }) {
+  const s = useAppState();
   const { meal, filters, q } = st;
   const list = useMemo(() => filterRecipes(recipes, meal, filters, q), [meal, filters, q]);
   const toggle = (f: Filter) => setSt({ ...st, filters: filters.includes(f) ? filters.filter((y) => y !== f) : [...filters, f] });
@@ -113,7 +117,7 @@ function Library({ st, setSt, lastId, onOpen }: { st: LibState; setSt: (x: LibSt
         <button key={r.id} ref={r.id === lastId ? picked : undefined} type="button" className={'list-item recipe-row' + (r.id === lastId ? ' picked' : '')} aria-current={r.id === lastId ? 'true' : undefined} onClick={() => onOpen(r)}>
           <div className="grow">
             <div style={{ fontWeight: 600 }}>{rText(r.name)}</div>
-            <div className="tiny muted"><Macros r={r} /> · {tr('{v0} min', { v0: r.minutes })}</div>
+            <div className="tiny muted"><Macros r={effectiveRecipe(s, r)} /> · {tr('{v0} min', { v0: r.minutes })}{s.recipeTweaks?.[r.id] ? ` · ${tr('Your version')}` : ''}</div>
           </div>
           {r.highProtein && <span className="pill accent">{tr('High protein')}</span>}
         </button>
@@ -171,7 +175,7 @@ function Fridge({ onBack, onLogged }: { onBack: () => void; onLogged: () => void
           </button>
           {open === i && (
             <div className="stack" style={{ marginTop: 8 }}>
-              <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{m.ingredients.map((x, j) => <li key={j}><span className="num">{fmt(x.grams)} g</span> {x.name}</li>)}</ul>
+              <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{m.ingredients.map((x, j) => <li key={j}><span className="num">{amountText(x.name, x.grams)}</span> {x.name}</li>)}</ul>
               <ol className="small" style={{ paddingLeft: 18, margin: 0 }}>{m.steps.map((x, j) => <li key={j} style={{ marginTop: 4 }}>{x}</li>)}</ol>
               {m.missing.length > 0 && <p className="tiny muted" style={{ margin: 0 }}>{tr('You may need: {v0}', { v0: m.missing.join(', ') })}</p>}
               <div className="grid2">
@@ -218,6 +222,8 @@ function WeekPlan({ onOpen, onShopping }: { onOpen: (o: Open) => void; onShoppin
     </>
   );
 
+  // Day totals use your own versions of the recipes.
+  const dayTotal = (d: RecipePlanDay, k: 'kcal' | 'protein') => d.meals.reduce((a, m) => { const r = recipeById(m.recipeId); return a + (r ? (effectiveRecipe(s, r).perServing[k] ?? 0) * m.portions : 0); }, 0);
   const wd = WEEKDAY();
   const order = [...plan.days.slice(plan.days.findIndex((d) => d.weekday === wd)), ...plan.days.slice(0, plan.days.findIndex((d) => d.weekday === wd))];
   return (
@@ -230,7 +236,7 @@ function WeekPlan({ onOpen, onShopping }: { onOpen: (o: Open) => void; onShoppin
           <div key={d.weekday} className="card flat" style={{ margin: 0, padding: 12, borderColor: isToday ? 'var(--accent)' : undefined }}>
             <div className="row between">
               <strong>{isToday ? tr('Today') : trs(d.weekday)}{d.training ? <span className="pill" style={{ marginLeft: 6 }}>{tr('Training day')}</span> : null}</strong>
-              <span className="tiny muted num">{tr('{v0} of {v1} kcal · {v2} g protein', { v0: fmt(planDayKcal(d)), v1: fmt(target), v2: fmt(planDayProtein(d)) })}</span>
+              <span className="tiny muted num">{tr('{v0} of {v1} kcal · {v2} g protein', { v0: fmt(dayTotal(d, 'kcal')), v1: fmt(target), v2: fmt(dayTotal(d, 'protein')) })}</span>
             </div>
             {d.meals.map((m) => {
               const r = recipeById(m.recipeId); if (!r) return null;
@@ -240,7 +246,7 @@ function WeekPlan({ onOpen, onShopping }: { onOpen: (o: Open) => void; onShoppin
                   <button type="button" className="btn-link grow small" style={{ textAlign: 'left' }} onClick={() => onOpen({ r, portions: m.portions, meal: SLOT_MEAL[m.slot] })}>
                     {rText(r.name)}{m.portions !== 1 ? ` ${fmt(m.portions, 1)}×` : ''}{m.leftover ? <span className="pill" style={{ marginLeft: 6 }}>{tr('Leftovers')}</span> : null}
                   </button>
-                  <span className="tiny muted num">{fmt((r.perServing.kcal ?? 0) * m.portions)}</span>
+                  <span className="tiny muted num">{fmt((effectiveRecipe(s, r).perServing.kcal ?? 0) * m.portions)}</span>
                 </div>
               );
             })}
@@ -262,7 +268,7 @@ function ShoppingList() {
   const s = useAppState();
   const list = s.shopping ?? [];
   const [text, setText] = useState('');
-  const label = (i: (typeof list)[number]) => (i.grams ? `${fmt(shopGrams(i.grams))} g ${trs(i.name)}` : trs(i.name));
+  const label = (i: (typeof list)[number]) => (i.grams ? `${amountText(i.name, shopGrams(i.grams))} ${trs(i.name)}` : trs(i.name));
   const share = async () => {
     const body = [tr('Shopping list'), ...list.filter((i) => !i.done).map((i) => '• ' + label(i))].join('\n');
     try { await Share.share({ title: tr('Shopping list'), text: body }); }
@@ -299,8 +305,53 @@ function ShoppingList() {
 }
 
 // ---------------- recipe ----------------
-function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone }: Open & { onBack: () => void; onDone: () => void }) {
+/** The ingredients, editable: change an amount, swap an ingredient for another food, remove it, or add one.
+ *  Your version is remembered for this recipe; "Original recipe" brings the library version back. */
+function IngredientEditor({ r, k }: { r: Recipe; k: number }) {
   const s = useAppState();
+  const [pick, setPick] = useState<{ swap?: number } | null>(null);
+  const [q, setQ] = useState('');
+  const items: [string, number][] = r.foods.map((x) => [x.food.id, x.grams]);
+  const save = (next: [string, number][]) => mutate((st) => setRecipeTweak(st, r, next));
+  const hits = q.trim() ? searchFoods(s, q, 6).map((x) => x.food).filter((f) => f.source !== 'recipe') : [];
+  const choose = (id: string) => {
+    if (pick?.swap !== undefined) save(items.map((x, i) => (i === pick.swap ? [id, x[1]] : x)));
+    else { const f = hits.find((x) => x.id === id); save([...items, [id, f?.servings.find((v) => v.grams > 1)?.grams ?? 100]]); }
+    setPick(null); setQ('');
+  };
+  return (
+    <div style={{ marginTop: 6 }}>
+      {r.foods.map((x, i) => (
+        <div key={x.food.id + i} className="row" style={{ gap: 6, marginTop: 4 }}>
+          <input type="number" inputMode="decimal" min={0} style={{ width: 64, padding: 6 }} aria-label={tr('{v0}, amount', { v0: trs(x.food.name) })}
+            value={Math.round(x.grams * k)} onChange={(e) => save(items.map((y, j) => (j === i ? [y[0], Math.max(0, Number(e.target.value) || 0) / k] : y)))} />
+          <span className="tiny muted" style={{ width: 20 }}>{unitOf(x.food.name)}</span>
+          <button type="button" className="btn-link grow small" style={{ textAlign: 'left' }} aria-label={tr('Swap {v0}', { v0: trs(x.food.name) })} onClick={() => { setPick({ swap: i }); setQ(''); }}>{trs(x.food.name)} <span className="muted">⇄</span></button>
+          <button type="button" className="icon-btn" style={{ width: 28 }} aria-label={tr('Remove {v0}', { v0: trs(x.food.name) })} onClick={() => save(items.filter((_, j) => j !== i))}>✕</button>
+        </div>
+      ))}
+      {pick ? (
+        <div className="card flat" style={{ margin: '8px 0 0', padding: 10 }}>
+          <div className="small" style={{ marginBottom: 6 }}>{pick.swap !== undefined ? tr('Swap {v0} for…', { v0: trs(r.foods[pick.swap]?.food.name ?? '') }) : tr('Add an ingredient')}</div>
+          <input autoFocus placeholder={tr('Search foods, e.g. oat drink')} value={q} onChange={(e) => setQ(e.target.value)} />
+          {hits.map((f) => <div key={f.id} className="list-item click" onClick={() => choose(f.id)}><span className="grow small">{trs(f.name)}</span></div>)}
+          <button type="button" className="btn sm ghost block" style={{ marginTop: 6 }} onClick={() => { setPick(null); setQ(''); }}>{tr('Cancel')}</button>
+        </div>
+      ) : (
+        <div className="row" style={{ gap: 8, marginTop: 8 }}>
+          <button type="button" className="btn sm" onClick={() => setPick({})}>{tr('+ Ingredient')}</button>
+          {r.tweaked && <button type="button" className="btn sm ghost" onClick={() => mutate((st) => { const all = { ...(st.recipeTweaks ?? {}) }; delete all[r.id]; st.recipeTweaks = all; })}>{tr('Original recipe')}</button>}
+          {r.tweaked && <span className="tiny muted" style={{ alignSelf: 'center' }}>{tr('Your version')}</span>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RecipeDetail({ r: base, portions: planned, meal: plannedMeal, onBack, onDone }: Open & { onBack: () => void; onDone: () => void }) {
+  const s = useAppState();
+  // Your own version of the recipe (ingredients removed, swapped or changed) is used everywhere below.
+  const r = effectiveRecipe(s, base);
   const t = today();
   const target = dailyTargets(s.profile, isTrainingDay(s, t));
   const eaten = sum(entriesFor(s, t).map((e) => e.nutrients));
@@ -357,10 +408,8 @@ function RecipeDetail({ r, portions: planned, meal: plannedMeal, onBack, onDone 
               <button className="btn sm ghost" aria-label={tr('More portions')} onClick={() => setCookFor((x) => Math.min(12, x + 1))}>+</button>
             </div>
           </div>
-          <ul className="small" style={{ paddingLeft: 18, marginTop: 6 }}>
-            {r.foods.map((x) => <li key={x.food.id}><span className="num">{fmt(Math.round((x.grams * k) / 5) * 5 || x.grams * k)} g</span> {trs(x.food.name)}</li>)}
-            {r.extra?.map((x, i) => <li key={i} className="muted">{rText(x)}</li>)}
-          </ul>
+          <IngredientEditor r={r} k={k} />
+          {r.extra?.length ? <ul className="small muted" style={{ paddingLeft: 18, margin: '4px 0 6px' }}>{r.extra.map((x, i) => <li key={i}>{rText(x)}</li>)}</ul> : null}
           <p className="tiny muted" style={{ margin: '0 0 8px' }}>{tr('All {v0} portions: {v1} kcal · {v2} g protein', { v0: cookFor, v1: fmt((r.perServing.kcal ?? 0) * cookFor), v2: fmt((r.perServing.protein ?? 0) * cookFor) })}</p>
           <button className="btn sm block" onClick={() => { mutate((st) => addToShopping(st, r, cookFor)); notify(tr('Added to your shopping list.')); }}>{tr('🛒 Add to shopping list')}</button>
         </div>

@@ -13,6 +13,7 @@ import { aiAvailable } from '../lib/cloud';
 import { MealEstimate } from './MealEstimate';
 import { DescribeMeal } from './DescribeMeal';
 import { searchFoods, logCounts } from '../lib/foodSearch';
+import { amountText, cupGrams, isLiquid, unitsSetting } from '../lib/units';
 import { missingRoles, suggestPairings, type Role } from '../lib/pairings';
 import { nativeCall, nativeCallWithin } from '../lib/native';
 import { App } from '@capacitor/app';
@@ -268,7 +269,10 @@ function ScanTab({ onPick }: { onPick: (f: Food) => void }) {
 
 function AmountStep({ food, date, meal, setMeal, onAdd, onBack }: { food: Food; date: string; meal: Meal; setMeal: (m: Meal) => void; onAdd: (g: number) => void; onBack: () => void }) {
   const state = useAppState();
-  const servings = [...food.servings, { label: tr("grams"), grams: 1 }];
+  // Drinks are typed in ml (1 ml ≈ 1 g); with the cups setting, a cup comes first where it fits.
+  const liquid = isLiquid(food.name);
+  const cup = unitsSetting() === 'cups' ? cupGrams(food.name) : undefined;
+  const servings = [...(cup ? [{ label: tr('cup'), grams: cup }] : []), ...food.servings, { label: liquid ? 'ml' : tr("grams"), grams: 1 }];
   const [si, setSi] = useState(0);
   const [qty, setQty] = useState<number | undefined>(servings[0].grams === 1 ? 100 : 1);
   // Countable foods (eggs, fruit, slices): log in pieces by default, with a switch to grams.
@@ -286,7 +290,7 @@ function AmountStep({ food, date, meal, setMeal, onAdd, onBack }: { food: Food; 
   const sugG = Math.min(400, sugGrams >= 100 ? Math.round(sugGrams / 10) * 10 : Math.round(sugGrams / 5) * 5);
   const suggestion = budget < 30 || kcal100 <= 0 ? null
     : mode === 'pcs' && food.piece ? (sugPcs >= 0.5 ? { label: tr('{v0} pcs', { v0: fmt(sugPcs, 1) }), kcal: (sugPcs * food.piece * kcal100) / 100, use: () => setPcs(sugPcs) } : null)
-    : sugG >= 5 ? { label: `${fmt(sugG)} g`, kcal: (sugG * kcal100) / 100, use: () => { setSi(servings.length - 1); setQty(sugG); } } : null;
+    : sugG >= 5 ? { label: amountText(food.name, sugG), kcal: (sugG * kcal100) / 100, use: () => { setSi(servings.length - 1); setQty(sugG); } } : null;
   const mealName = tr(MEALS.find((m) => m.key === meal)?.label ?? '').toLowerCase();
   const toggleFav = () => mutate((s) => {
     const f = s.foods.find((x) => x.id === food.id);
@@ -310,7 +314,7 @@ function AmountStep({ food, date, meal, setMeal, onAdd, onBack }: { food: Food; 
         <NumField label={tr("Quantity")} value={qty} onChange={setQty} step={0.25} min={0} />
         <label className="field"><span>{tr("Unit")}</span>
           <select value={si} onChange={(e) => { const i = +e.target.value; setSi(i); setQty(servings[i].grams === 1 ? 100 : 1); }}>
-            {servings.map((s, i) => <option key={i} value={i}>{trs(s.grams === 1 ? tr("grams") : `${tr(s.label)} (${fmt(s.grams)} g)`)}</option>)}
+            {servings.map((s, i) => <option key={i} value={i}>{trs(s.grams === 1 ? s.label : `${tr(s.label)} (${amountText(food.name, s.grams, 'metric')})`)}</option>)}
           </select>
         </label>
       </div>}
@@ -327,7 +331,7 @@ function AmountStep({ food, date, meal, setMeal, onAdd, onBack }: { food: Food; 
       <NutrientTable n={n} />
       <div className="row">
         <button className="btn" onClick={onBack}>{tr("Back")}</button>
-        <button className="btn primary grow" disabled={grams <= 0} onClick={() => onAdd(grams)}>{tr("Add")}{' '}{fmt(grams)} g · {fmt(n.kcal)}{' '}{tr("kcal")}</button>
+        <button className="btn primary grow" disabled={grams <= 0} onClick={() => onAdd(grams)}>{tr("Add")}{' '}{amountText(food.name, grams)} · {fmt(n.kcal)}{' '}{tr("kcal")}</button>
       </div>
     </div>
   );

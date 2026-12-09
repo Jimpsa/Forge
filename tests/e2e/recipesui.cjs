@@ -36,7 +36,7 @@ const SHOTS = process.argv[3];
     check('detail shows the method', (await p.getByText('Brown the mince in a large pot.').count()) === 1);
     // Scale the ingredient list to 8 portions: 500 g mince becomes 1000 g.
     for (let i = 0; i < 4; i++) await p.getByRole('button', { name: 'More portions' }).click();
-    check('ingredients scale', (await p.getByText(/^1[,\s\u00a0]?000 g$/).count()) === 1);
+    check('ingredients scale', (await p.locator('[role=dialog] input[type=number]').evaluateAll((els) => els.map((e) => e.value))).includes('1000'));
     if (SHOTS) { await p.screenshot({ path: SHOTS + '/rec-detail-en.png' }); }
     await p.getByRole('button', { name: 'Bigger portion' }).click();
     await p.getByRole('button', { name: 'Dinner', exact: true }).click();

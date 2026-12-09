@@ -22,6 +22,9 @@ export function SettingsCard() {
       <div className="stack">
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Language")}</div>
           <Seg value={st.lang ?? 'auto'} onChange={(v) => set({ lang: v as Settings['lang'] })} options={[{ value: 'auto', label: tr('Phone') }, ...LANGS.map((l) => ({ value: l.key, label: l.label }))]} /></div>
+        <div><div className="small" style={{ marginBottom: 4 }}>{tr("Units")}</div>
+          <Seg value={st.units ?? 'metric'} onChange={(v) => set({ units: v as Settings['units'] })} options={[{ value: 'metric', label: tr('Grams & ml') }, { value: 'cups', label: tr('Cups') }]} />
+          {st.units === 'cups' && <div className="tiny muted" style={{ marginTop: 4 }}>{tr('Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.')}</div>}</div>
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Colours")}</div>
           <Seg value={st.palette} onChange={(v) => set({ palette: v })} options={[{ value: 'ember', label: tr("Ember") }, { value: 'green', label: tr("Green") }]} /></div>
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Theme")}</div>

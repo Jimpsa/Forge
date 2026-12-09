@@ -1962,5 +1962,21 @@
 "a protein": "proteiinia",
 "a vegetable": "kasvis",
 "a carb": "hiilihydraatin lähde",
-"Tip: add {v0}, for example": "Vinkki: lisää {v0}, esimerkiksi"
+"Tip: add {v0}, for example": "Vinkki: lisää {v0}, esimerkiksi",
+"{v0}, amount": "{v0}, määrä",
+"Swap {v0}": "Vaihda {v0}",
+"Remove {v0}": "Poista {v0}",
+"Swap {v0} for…": "Vaihda {v0} tilalle…",
+"Add an ingredient": "Lisää ainesosa",
+"Search foods, e.g. oat drink": "Hae ruokia, esim. kaurajuoma",
+"+ Ingredient": "+ Ainesosa",
+"Original recipe": "Alkuperäinen resepti",
+"Your version": "Oma versiosi",
+"Units": "Yksiköt",
+"Grams & ml": "Grammat ja ml",
+"Cups": "Kupit",
+"Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.": "Juomat, kaurahiutaleet, riisi, jogurtti ja vastaavat näytetään amerikkalaisina kuppeina (240 ml); muut ruoat pysyvät grammoina.",
+"{v0} cups": "{v0} kuppia",
+"cup": "kuppi",
+"{v0} cup": "{v0} kuppi"
 }

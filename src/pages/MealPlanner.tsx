@@ -1,4 +1,5 @@
 import { ArrowUpRight, Salad } from 'lucide-react';
+import { amountText } from '../lib/units';
 import { trs } from '../i18n';
 import { useEffect, useMemo, useState } from 'react';
 import type { Meal, PlannedDay, PlannedMeal } from '../types';
@@ -180,8 +181,8 @@ export function MealPlanner({ open, onClose }: { open: boolean; onClose: () => v
           {shop && (
             <div style={{ marginTop: 8 }}>
               {inp.style === 'protocol' && prepItems(s).length > 0 && <div className="tiny" style={{ margin: '4px 0 6px', color: 'var(--accent-2)' }}>{tr("Coming up soon:")}{' '}{trs(prepItems(s).flatMap((x) => x.buy).join(', '))}</div>}
-              {list.map((x) => <div key={x.name} className="row between small" style={{ padding: '3px 0' }}><span>{trs(x.name)}</span><span className="num muted">{trs(x.grams >= 1000 ? tr("{v0} kg", { v0: fmt(x.grams / 1000, 1) }) : `${fmt(x.grams)} g`)}</span></div>)}
-              <button className="btn sm" style={{ marginTop: 8 }} onClick={() => shareText('Voimo shopping list', list.map((x) => `• ${x.name}: ${x.grams >= 1000 ? `${fmt(x.grams / 1000, 1)} kg` : `${fmt(x.grams)} g`}`).join('\n'))}>{tr("Share / copy list")}</button>
+              {list.map((x) => <div key={x.name} className="row between small" style={{ padding: '3px 0' }}><span>{trs(x.name)}</span><span className="num muted">{amountText(x.name, x.grams)}</span></div>)}
+              <button className="btn sm" style={{ marginTop: 8 }} onClick={() => shareText('Voimo shopping list', list.map((x) => `• ${x.name}: ${amountText(x.name, x.grams)}`).join('\n'))}>{tr("Share / copy list")}</button>
             </div>
           )}
         </div>
