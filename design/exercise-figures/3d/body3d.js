@@ -6,19 +6,17 @@ import { MarchingCubes } from './vendor/addons/MarchingCubes.js';
 import { MAT } from './figure3d.js';
 
 const tmpM = new THREE.Matrix4(), tmpV = new THREE.Vector3();
+// Apparel look: skin, fitted charcoal t-shirt, black shorts, white socks, dark trainers (white sole added by height)
+export const COL = { skin: [0.5, 0.29, 0.19], shirt: [0.07, 0.075, 0.085], shorts: [0.008, 0.008, 0.009], sock: [0.62, 0.62, 0.6], shoe: [0.018, 0.018, 0.02], hair: [0.012, 0.008, 0.006] };
 
 export class SdfBody {
   constructor(scene, fig, res = 150) {
     this.fig = fig; this.res = res;
-    const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.4, clearcoat: 0.55, clearcoatRoughness: 0.3, sheen: 0.35, sheenColor: 0xffe6d6 });
-    mat.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;',
-        'float gl0 = clamp((vColor.r - vColor.b - 0.2) * 1.6, 0.0, 1.0); vec3 totalEmissiveRadiance = emissive + vec3(1.0, 0.22, 0.03) * gl0 * 0.95;');
-    };
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5, sheen: 0.5, sheenColor: 0x9a8c86 });
     this.mc = new MarchingCubes(res, mat, false, true, 700000);
     this.mc.isolation = 0; this.mc.castShadow = true; this.mc.receiveShadow = true; this.mc.frustumCulled = false;
     scene.add(this.mc);
-    this.sdf = new Float32Array(res ** 3); this.glow = new Float32Array(res ** 3);
+    this.sdf = new Float32Array(res ** 3); this.cr = new Float32Array(res ** 3); this.cg = new Float32Array(res ** 3); this.cb = new Float32Array(res ** 3);
     // hide the rig's own meshes (the sculpted body replaces them); keep eyes and face seam
     scene.traverse((o) => { if (o.isMesh && (o.material === MAT.ivory || o.material === MAT.joint || o.material === MAT.glow)) o.userData.rig = true; });
   }
@@ -37,7 +35,11 @@ export class SdfBody {
       const pr = seg.profile;
       for (let i = 0; i < pr.length - 1; i++) {
         const p0 = a.clone().add(y.clone().multiplyScalar(pr[i][0] * seg.len)), p1 = a.clone().add(y.clone().multiplyScalar(pr[i + 1][0] * seg.len));
-        P.push({ type: 'cone', a: p0, b: p1, r1: pr[i][1], r2: pr[i + 1][1], k: seg === fig.neck ? 0.02 : 0.045, glow: 0 });
+        const t0 = pr[i][0], thigh = fig.L.thigh === seg || fig.R.thigh === seg, upper = fig.L.upper === seg || fig.R.upper === seg, shank = fig.L.shank === seg || fig.R.shank === seg;
+        const col = thigh && t0 < 0.5 ? COL.shorts : upper && t0 < 0.3 ? COL.shirt : shank && t0 >= 0.6 ? COL.sock : COL.skin;
+        const cut = this.cutOf(seg);
+        const inflate = col === COL.shorts ? 0.008 : col === COL.shirt ? 0.004 : 0;
+        P.push({ type: 'cone', a: p0, b: p1, r1: pr[i][1] + inflate, r2: pr[i + 1][1] + inflate, k: seg === fig.neck ? 0.02 : 0.045, col, cut });
       }
     }
     // every ellipsoid (muscles, torso masses, head, hands, feet)
@@ -46,19 +48,44 @@ export class SdfBody {
       if (Object.values(fig.joints).includes(o)) return;
       const parentSeg = o.parent && o.parent !== fig.scene;
       const muscle = parentSeg && (isGlow(o) || this.isMuscle(o));
-      P.push({ type: o.userData.box ? 'box' : 'ell', round: o.userData.box ?? 0, inv: tmpM.copy(o.matrixWorld).invert().clone(), r: o.scale.clone(), k: o.userData.k ?? (muscle ? 0.009 : 0.05), glow: isGlow(o) ? 1 : 0 });
+      const col = this.regionOf(o);
+      const segOf = [fig.L, fig.R].flatMap((S) => [S.thigh, S.upper, S.shank]).find((sg) => sg.g === o.parent);
+      const cut = segOf ? this.cutOf(segOf) : undefined;
+      const soft = col === COL.shirt || col === COL.shorts || (cut && cut.top !== COL.skin); // fabric smooths over muscle detail
+      P.push({ type: o.userData.box ? 'box' : 'ell', round: o.userData.box ?? 0, inv: tmpM.copy(o.matrixWorld).invert().clone(), r: o.scale.clone(), k: o.userData.k ?? (muscle ? (soft ? 0.045 : 0.009) : 0.05), col, cut });
     });
     return P;
+  }
+  /** Clothing edge along a limb: colour above/below a fraction of its length (shorts hem, sleeve, socks). */
+  cutOf(seg) {
+    const f = this.fig;
+    const a = seg.g.position.clone(), dir = new THREE.Vector3(0, 1, 0).applyQuaternion(seg.g.quaternion);
+    if (seg === f.L.thigh || seg === f.R.thigh) return { a, dir, at: 0.5 * seg.len, top: COL.shorts, bottom: COL.skin };
+    if (seg === f.L.upper || seg === f.R.upper) return { a, dir, at: 0.33 * seg.len, top: COL.shirt, bottom: COL.skin };
+    if (seg === f.L.shank || seg === f.R.shank) return { a, dir, at: 0.66 * seg.len, top: COL.skin, bottom: COL.sock };
+    return undefined;
+  }
+  regionOf(o) {
+    const f = this.fig, par = o.parent;
+    if (o.userData.region) return COL[o.userData.region];
+    if (par === f.T.thorax || par === f.T.abdomen) return COL.shirt;
+    if (par === f.T.pelvis) return COL.shorts;
+    if (par === f.L.foot || par === f.R.foot) return COL.shoe;
+    for (const S of [f.L, f.R]) {
+      if (par === S.thigh.g) return o.position.y / S.thigh.len < 0.6 ? COL.shorts : COL.skin;
+      if (par === S.upper.g) return o.position.y / S.upper.len < 0.3 ? COL.shirt : COL.skin;
+    }
+    return COL.skin;
   }
   isMuscle(o) { for (const [, ms] of this.fig.allMuscles()) if (ms.includes(o)) return true; return false; }
 
   update(bounds) {
     this.fig.scene.traverse((o) => { if (o.userData.rig) o.visible = false; });
-    const res = this.res, sdf = this.sdf, glow = this.glow, mc = this.mc;
+    const res = this.res, sdf = this.sdf, cr = this.cr, cg = this.cg, cb = this.cb, mc = this.mc;
     // grid box
     const c = bounds.getCenter(new THREE.Vector3()), h = bounds.getSize(new THREE.Vector3()).multiplyScalar(0.5);
     mc.position.copy(c); mc.scale.copy(h);
-    sdf.fill(1e3); glow.fill(0);
+    sdf.fill(1e3);
     const half = res / 2, toW = (i, ax) => c.getComponent(ax) + ((i - half) / half) * h.getComponent(ax);
     const toI = (w, ax) => ((w - c.getComponent(ax)) / h.getComponent(ax)) * half + half;
     const xs = new Float32Array(res), ys = new Float32Array(res), zs = new Float32Array(res);
@@ -74,7 +101,7 @@ export class SdfBody {
       const x0 = Math.max(0, Math.floor(toI(lo.x, 0))), x1 = Math.min(res - 1, Math.ceil(toI(hi.x, 0)));
       const y0 = Math.max(0, Math.floor(toI(lo.y, 1))), y1 = Math.min(res - 1, Math.ceil(toI(hi.y, 1)));
       const z0 = Math.max(0, Math.floor(toI(lo.z, 2))), z1 = Math.min(res - 1, Math.ceil(toI(hi.z, 2)));
-      const k = p.k, g = p.glow;
+      const k = p.k, g = p.col;
       if (p.type === 'cone') {
         const ax = p.a.x, ay = p.a.y, az = p.a.z, bx = p.b.x - ax, by = p.b.y - ay, bz = p.b.z - az, bb = bx * bx + by * by + bz * bz || 1e-9;
         for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++) {
@@ -84,7 +111,7 @@ export class SdfBody {
             let t = (px * bx + py * by + pz * bz) / bb; t = t < 0 ? 0 : t > 1 ? 1 : t;
             const dx = px - bx * t, dy = py - by * t, dz = pz - bz * t;
             const d = Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.r1 + (p.r2 - p.r1) * t);
-            blend(row + x, d, k, g);
+            blend(row + x, d, k, p.cut ? cutCol(p.cut, xs[x], ys[y], zs[z]) : g);
           }
         }
       } else {
@@ -99,30 +126,36 @@ export class SdfBody {
               // rounded box in metres: unit coords × half-sizes
               const rr = p.round, qx = Math.abs(ux * rx) - (rx - rr), qy = Math.abs(uy * ry) - (ry - rr), qz = Math.abs(uz * rz) - (rz - rr);
               const mx = Math.max(qx, 0), my = Math.max(qy, 0), mz = Math.max(qz, 0);
-              blend(row + x, Math.sqrt(mx * mx + my * my + mz * mz) + Math.min(Math.max(qx, qy, qz), 0) - rr, k, g);
+              blend(row + x, Math.sqrt(mx * mx + my * my + mz * mz) + Math.min(Math.max(qx, qy, qz), 0) - rr, k, p.cut ? cutCol(p.cut, wx, wy, wz) : g);
               continue;
             }
             const k0 = Math.sqrt(ux * ux + uy * uy + uz * uz);
             const k1 = Math.sqrt((ux / rx) ** 2 + (uy / ry) ** 2 + (uz / rz) ** 2) || 1e-9;
-            blend(row + x, (k0 * (k0 - 1)) / k1, k, g);
+            blend(row + x, (k0 * (k0 - 1)) / k1, k, p.cut ? cutCol(p.cut, wx, wy, wz) : g);
           }
         }
       }
     }
+    function cutCol(c, x, y, z) { return (x - c.a.x) * c.dir.x + (y - c.a.y) * c.dir.y + (z - c.a.z) * c.dir.z < c.at ? c.top : c.bottom; }
     function blend(i, d, k, g) {
       const a = sdf[i];
       if (a > 0.5 && d > 0.5) return;
       const hh = Math.min(1, Math.max(0, 0.5 + (0.5 * (d - a)) / k)); // weight of the old value
       sdf[i] = d + (a - d) * hh - k * hh * (1 - hh);
-      glow[i] = g + (glow[i] - g) * hh;
+      if (a >= 1e3) { cr[i] = g[0]; cg[i] = g[1]; cb[i] = g[2]; return; }
+      // colour follows the nearer surface with a narrow band, so seams (sleeve, shorts hem, socks) stay crisp
+      const w = Math.min(1, Math.max(0, 0.5 + (0.5 * (d - a)) / 0.005));
+      cr[i] = g[0] + (cr[i] - g[0]) * w; cg[i] = g[1] + (cg[i] - g[1]) * w; cb[i] = g[2] + (cb[i] - g[2]) * w;
     }
-    // field: inside positive; colours: ivory → Voimo orange
-    const f = mc.field, pal = mc.palette;
+    // field: inside positive; colours from the blended regions, white rubber sole on the shoes
+    const f = mc.field, pal = mc.palette, n2 = res * res;
     for (let i = 0; i < f.length; i++) {
       f[i] = -sdf[i];
-      const g0 = Math.min(1, Math.max(0, (glow[i] - 0.12) / 0.45)), gl = g0 * g0 * (3 - 2 * g0);
-      pal[i * 3] = 0.74 + (0.92 - 0.74) * gl; pal[i * 3 + 1] = 0.70 + (0.2 - 0.70) * gl; pal[i * 3 + 2] = 0.66 + (0.03 - 0.66) * gl;
+      const wy = ys[Math.floor(i / res) % res];
+      const shoe = cr[i] < 0.05 && wy < 0.028;
+      pal[i * 3] = shoe ? 0.7 : cr[i]; pal[i * 3 + 1] = shoe ? 0.7 : cg[i]; pal[i * 3 + 2] = shoe ? 0.68 : cb[i];
     }
+    void n2;
     mc.normal_cache.fill(0);
     mc.update();
   }

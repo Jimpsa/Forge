@@ -44,7 +44,7 @@ function squat(scene, fig) {
   const top = solve(0.935, null), bottom = solve(0.47, 0.215);
   const bar = barbell(scene, { plates: 2 });
   const tl = timeline([[0.35, top, top], [1.3, top, bottom], [0.15, bottom, bottom], [1.0, bottom, top], [0.3, top, top]]);
-  return { muscles: ['quads', 'glutes', 'adductors'], cam: { pos: V(2.9, 1.35, 3.2), look: V(0.02, 0.85, 0) },
+  return { muscles: ['quads', 'glutes', 'adductors'], cam: { pos: V(2.35, 1.15, 3.4), look: V(0.0, 0.82, 0) },
     frame(t) { const p = tl(t); fig.pose(p); const g = fig.L.grip.clone().add(fig.R.grip).multiplyScalar(0.5); bar.position.set(p.bar.x, p.bar.y, 0); void g; } };
 }
 
@@ -74,7 +74,7 @@ function deadlift(scene, fig) {
   const sh = fig.pose(top).shoulderC; top.bar = V(sh.x + 0.035, sh.y - ARM * 0.985, 0); top.hands = hands(top.bar);
   const bar = barbell(scene, { plates: 2 });
   const tl = timeline([[0.4, floor, floor], [0.7, floor, knee], [0.6, knee, top], [0.45, top, top], [0.6, top, knee], [0.55, knee, floor]]);
-  return { muscles: ['glutes', 'hams', 'lowback', 'back', 'traps', 'forearms'], cam: { pos: V(3.2, 1.3, 3.3), look: V(0.0, 0.85, 0) },
+  return { muscles: ['glutes', 'hams', 'lowback', 'back', 'traps', 'forearms'], cam: { pos: V(2.4, 1.1, 3.4), look: V(0.05, 0.8, 0) },
     frame(t) { const p = tl(t); fig.pose(p); bar.position.copy(p.bar); } };
 }
 
@@ -119,7 +119,7 @@ function pulldown(scene, fig) {
   for (const s of [-1, 1]) { const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.18, 16), scene.userData.frame); tip.rotation.x = Math.PI / 2 + s * 0.35; tip.position.set(0, -0.025, s * 0.62); bar.add(tip); }
   const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), scene.userData.steel); scene.add(cable);
   const tl = timeline([[0.35, top, top], [0.9, top, low], [0.25, low, low], [1.2, low, top], [0.25, top, top]]);
-  return { muscles: ['back', 'biceps', 'forearms'], cam: { pos: V(3.0, 1.55, 2.9), look: V(0.02, 1.05, 0) },
+  return { muscles: ['back', 'biceps', 'forearms'], cam: { pos: V(1.3, 1.4, 3.9), look: V(0.0, 1.05, 0) },
     frame(t) {
       const p = tl(t); fig.pose(p); bar.position.copy(p.bar);
       const a = p.bar, b = V(0.22, 2.24, 0); cable.position.copy(a).add(b).multiplyScalar(0.5); cable.scale.y = a.distanceTo(b); cable.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
@@ -143,7 +143,7 @@ function curl(scene, fig) {
   const down = pose(deg(8), 0.02), up = pose(deg(138), 0.085);
   const bells = [dumbbell(scene), dumbbell(scene)];
   const tl = timeline([[0.3, down, down], [0.9, down, up], [0.25, up, up], [1.5, up, down], [0.2, down, down]]);
-  return { muscles: ['biceps', 'forearms'], cam: { pos: V(2.7, 1.4, 2.7), look: V(0.05, 1.0, 0) },
+  return { muscles: ['biceps', 'forearms'], cam: { pos: V(1.4, 1.2, 3.7), look: V(0.03, 0.92, 0) },
     frame(t) { const p = tl(t); fig.pose(p); bells[0].position.copy(fig.L.grip); bells[1].position.copy(fig.R.grip); } };
 }
 
@@ -162,7 +162,7 @@ function ohp(scene, fig) {
   const rack = at(rackP, rackBar), pass = at(passP, passBar), top = at(topP, topBar);
   const bar = barbell(scene, { plates: 1 });
   const tl = timeline([[0.3, rack, rack], [0.45, rack, pass], [0.55, pass, top], [0.35, top, top], [0.55, top, pass], [0.45, pass, rack], [0.15, rack, rack]]);
-  return { muscles: ['shoulders', 'triceps', 'traps'], cam: { pos: V(3.4, 1.65, 3.5), look: V(0.0, 1.18, 0) },
+  return { muscles: ['shoulders', 'triceps', 'traps'], cam: { pos: V(2.4, 1.3, 3.7), look: V(0.0, 1.1, 0) },
     frame(t) { const p = tl(t); fig.pose(p); bar.position.copy(p.bar); } };
 }
 

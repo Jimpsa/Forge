@@ -35,7 +35,7 @@ function materials() {
   MAT.seam = new THREE.MeshStandardMaterial({ color: 0x1a1517, roughness: 0.6 });
   const s = stripeTexture();
   MAT.glow = new THREE.MeshStandardMaterial({ color: 0xff6a2b, map: s, emissive: 0xff5a1f, emissiveMap: s, emissiveIntensity: 2.6, roughness: 0.45 });
-  MAT.eye = new THREE.MeshStandardMaterial({ color: 0x220a02, emissive: 0xff7a2e, emissiveIntensity: 2.2 });
+  MAT.eye = new THREE.MeshStandardMaterial({ color: 0x1b1412, roughness: 0.3 });
   MAT.steel = new THREE.MeshPhysicalMaterial({ color: 0x8f8a87, metalness: 1, roughness: 0.38 });
   MAT.plate = new THREE.MeshStandardMaterial({ color: 0x1d191b, roughness: 0.55, metalness: 0.1 });
   MAT.plateRim = new THREE.MeshStandardMaterial({ color: 0xff6a2b, roughness: 0.4, emissive: 0x3a1000 });
@@ -177,7 +177,7 @@ export class Android {
       F(0.016, 0.011, 0.016, s * 0.045, 0.094, 0.05, 0.022);               // cheekbones
       F(0.007, 0.022, 0.014, s * 0.07, 0.102, -0.01, 0.01);                // ears
     }
-    for (const s of [-1, 1]) hd.add(put(ell(0.013, 0.003, 0.004, M.eye), { position: V(s * 0.028, 0.106, 0.074) }));
+    F(0.077, 0.066, 0.092, 0, 0.162, -0.024, 0.008).userData.region = 'hair';  // short hair
     this.allMuscles = () => {
       const out = [];
       for (const S of [this.L, this.R]) for (const seg of [S.thigh, S.shank, S.upper, S.fore]) for (const [n, ms] of Object.entries(seg.muscles)) out.push([n, ms]);
@@ -286,28 +286,36 @@ export function stage(canvas, size) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setPixelRatio(1); renderer.setSize(size, size, false);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x151013);
-  scene.fog = new THREE.Fog(0x151013, 4.2, 8.5);
+  // minimal dark gym: charcoal backdrop with a soft lighter band near the floor
+  const bc = document.createElement('canvas'); bc.width = 4; bc.height = 256; const bg = bc.getContext('2d');
+  const bgr = bg.createLinearGradient(0, 0, 0, 256); bgr.addColorStop(0, '#0b0b0d'); bgr.addColorStop(0.62, '#1c1c20'); bgr.addColorStop(1, '#111114');
+  bg.fillStyle = bgr; bg.fillRect(0, 0, 4, 256);
+  const bgt = new THREE.CanvasTexture(bc); bgt.colorSpace = THREE.SRGBColorSpace; scene.background = bgt;
+  scene.fog = new THREE.Fog(0x16161a, 4.5, 9);
   const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.45;
-  const key = new THREE.DirectionalLight(0xfff3ea, 1.9); key.position.set(2.5, 4.5, 3); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); put(key.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 0.5, far: 12 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
+  scene.environmentIntensity = 0.35;
+  // soft studio light: large key from the front, two rim lights from behind, low fill
+  const key = new THREE.DirectionalLight(0xfff6ee, 1.7); key.position.set(2.2, 4.0, 3.2); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 0.5, far: 12 }); key.shadow.bias = -0.0004; key.shadow.radius = 8;
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff8a4a, 2.2); rim.position.set(-3, 2.5, -2.5); scene.add(rim);
-  const fill = new THREE.DirectionalLight(0x9fb4ff, 0.35); fill.position.set(-1, 1, 4); scene.add(fill);
-  // floor: soft spotlight disc that fades into the background
-  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const g = fc.getContext('2d');
-  const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128); grd.addColorStop(0, 'rgba(46,36,40,1)'); grd.addColorStop(0.7, 'rgba(24,18,21,1)'); grd.addColorStop(1, 'rgba(21,16,19,1)'); g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
-  const floorTex = new THREE.CanvasTexture(fc); floorTex.colorSpace = THREE.SRGBColorSpace;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }));
+  const rimL = new THREE.DirectionalLight(0xe8f0ff, 2.6); rimL.position.set(-3, 2.6, -2.2); scene.add(rimL);
+  const rimR = new THREE.DirectionalLight(0xfff0e2, 2.0); rimR.position.set(-1.5, 2.2, 3.2); scene.add(rimR);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(3, 0.8, 0.5); scene.add(fill);
+  // matte rubber gym floor: speckled black rubber tiles (1 m) that fade into the dark
+  const fc = document.createElement('canvas'); fc.width = fc.height = 512; const g = fc.getContext('2d');
+  g.fillStyle = '#1f1f22'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) { const c = 24 + Math.random() * 26; g.fillStyle = `rgb(${c},${c},${c + 2})`; g.fillRect(Math.random() * 512, Math.random() * 512, 1.6, 1.6); }
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 3; g.strokeRect(0, 0, 512, 512);
+  const floorTex = new THREE.CanvasTexture(fc); floorTex.colorSpace = THREE.SRGBColorSpace; floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(18, 18); floorTex.anisotropy = 8;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.96, metalness: 0 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(size, size), 0.6, 0.45, 1.25));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(size, size), 0.2, 0.4, 1.4));
   composer.addPass(new OutputPass());
   return { renderer, scene, camera, composer };
 }
