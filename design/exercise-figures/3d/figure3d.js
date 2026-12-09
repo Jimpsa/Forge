@@ -1,0 +1,274 @@
+// Voimo 3D exercise figure: an ivory android "host" with anatomically proportioned segments
+// (Drillis & Contini segment lengths for a 1.80 m body), sculpted muscle bodies that glow orange
+// when they are the ones working, and movement driven by joint targets + two-bone IK so the
+// bar paths, knee tracking and balance (bar over mid-foot) follow real lifting technique.
+import * as THREE from 'three';
+import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
+
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const H = 1.8;
+// Segment lengths (m) — Drillis & Contini proportions of body height
+export const SEG = {
+  thigh: 0.245 * H, shank: 0.246 * H, ankleH: 0.039 * H, foot: 0.152 * H,
+  upper: 0.186 * H, fore: 0.146 * H, grip: 0.055,
+  hipHalf: 0.088, shoulderHalf: 0.185, lumbar: 0.235, thorax: 0.275, neck: 0.09,
+};
+
+// ---------------- materials ----------------
+function stripeTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#ff7a2e'; g.fillRect(0, 0, 256, 64);
+  for (let x = 0; x < 256; x += 8) { g.fillStyle = 'rgba(255,214,150,.85)'; g.fillRect(x, 0, 2, 64); g.fillStyle = 'rgba(140,30,0,.35)'; g.fillRect(x + 4, 0, 2, 64); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const MAT = {};
+function materials() {
+  if (MAT.ivory) return MAT;
+  MAT.ivory = new THREE.MeshPhysicalMaterial({ color: 0xe4dbd2, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.3, sheenColor: 0xffe8d8 });
+  MAT.joint = new THREE.MeshPhysicalMaterial({ color: 0x2b2629, metalness: 0.75, roughness: 0.3 });
+  MAT.seam = new THREE.MeshStandardMaterial({ color: 0x1a1517, roughness: 0.6 });
+  const s = stripeTexture();
+  MAT.glow = new THREE.MeshStandardMaterial({ color: 0xff6a2b, map: s, emissive: 0xff5a1f, emissiveMap: s, emissiveIntensity: 2.6, roughness: 0.45 });
+  MAT.eye = new THREE.MeshStandardMaterial({ color: 0x220a02, emissive: 0xff7a2e, emissiveIntensity: 2.2 });
+  MAT.steel = new THREE.MeshPhysicalMaterial({ color: 0xb9b4b0, metalness: 1, roughness: 0.25 });
+  MAT.plate = new THREE.MeshStandardMaterial({ color: 0x1d191b, roughness: 0.55, metalness: 0.1 });
+  MAT.plateRim = new THREE.MeshStandardMaterial({ color: 0xff6a2b, roughness: 0.4, emissive: 0x3a1000 });
+  MAT.frame = new THREE.MeshStandardMaterial({ color: 0x2a2427, roughness: 0.5, metalness: 0.4 });
+  MAT.pad = new THREE.MeshStandardMaterial({ color: 0x3b3236, roughness: 0.8 });
+  return MAT;
+}
+
+// ---------------- geometry helpers ----------------
+/** Limb shell along +Y from 0 to 1 with a radius profile [[t, r], ...] (lathe). */
+function limbGeo(profile) {
+  const pts = [V(0.0001, 0)];
+  for (const [t, r] of profile) pts.push(new THREE.Vector2(r, t));
+  pts.push(new THREE.Vector2(0.0001, 1));
+  return new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p.x, p.y)), 40);
+}
+const SPHERE = new THREE.SphereGeometry(1, 40, 28);
+function put(m, o) { if (o.position) m.position.copy(o.position); if (o.rotation) m.rotation.copy(o.rotation); return m; }
+function ell(rx, ry, rz, mat) { const m = new THREE.Mesh(SPHERE, mat); m.scale.set(rx, ry, rz); m.castShadow = true; return m; }
+
+/** A limb segment: group whose local +Y runs proximal → distal (length 1, scaled by the bone length),
+ *  local +Z = anterior. Muscle bodies are children positioned in metres (the group is not scaled). */
+class Segment {
+  constructor(profile, len, scene) {
+    this.len = len;
+    this.g = new THREE.Group(); scene.add(this.g);
+    this.shell = new THREE.Mesh(limbGeo(profile), materials().ivory); this.shell.castShadow = true;
+    // keep a small gap at each end, so the dark joint balls show (android look)
+    this.shell.scale.set(1, len - 0.03, 1); this.shell.position.y = 0.015;
+    this.g.add(this.shell);
+    this.muscles = {};
+  }
+  muscle(name, t, ant, lat, rx, ry, rz) {
+    const m = ell(rx, ry, rz, materials().ivory); m.position.set(lat, t * this.len, ant); this.g.add(m); (this.muscles[name] ??= []).push(m); return m;
+  }
+  /** Place from a to b; anterior hint gives the roll. */
+  place(a, b, anterior) {
+    const y = b.clone().sub(a).normalize();
+    const z = anterior.clone().sub(y.clone().multiplyScalar(anterior.dot(y))).normalize();
+    const x = new THREE.Vector3().crossVectors(y, z);
+    this.g.position.copy(a);
+    this.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+  }
+}
+
+// ---------------- the android ----------------
+export class Android {
+  constructor(scene) {
+    const M = materials();
+    this.scene = scene;
+    this.joints = {};
+    const J = (name, r) => { const m = new THREE.Mesh(SPHERE, M.joint); m.scale.setScalar(r); m.castShadow = true; scene.add(m); this.joints[name] = m; };
+    this.L = {}; this.R = {};
+    for (const side of ['L', 'R']) {
+      const S = this[side];
+      S.thigh = new Segment([[0, 0.07], [0.08, 0.078], [0.4, 0.07], [0.8, 0.054], [1, 0.047]], SEG.thigh, scene);
+      S.thigh.muscle('quads', 0.45, 0.032, 0, 0.056, 0.17, 0.042);
+      S.thigh.muscle('quads', 0.78, 0.03, -0.018 * (side === 'L' ? 1 : -1), 0.036, 0.07, 0.034); // vastus medialis teardrop
+      S.thigh.muscle('hams', 0.48, -0.03, 0, 0.054, 0.17, 0.04);
+      S.thigh.muscle('adductors', 0.3, 0, 0.03 * (side === 'L' ? -1 : 1), 0.04, 0.13, 0.045);
+      S.shank = new Segment([[0, 0.046], [0.22, 0.05], [0.6, 0.036], [1, 0.03]], SEG.shank, scene);
+      S.shank.muscle('calves', 0.26, -0.03, 0, 0.044, 0.12, 0.036);
+      S.shank.muscle('shins', 0.35, 0.025, 0.012, 0.022, 0.14, 0.02);
+      S.upper = new Segment([[0, 0.045], [0.3, 0.046], [1, 0.035]], SEG.upper, scene);
+      S.upper.muscle('shoulders', 0.06, 0.0, 0.012, 0.068, 0.095, 0.066);
+      S.upper.muscle('biceps', 0.55, 0.026, 0, 0.034, 0.11, 0.031);
+      S.upper.muscle('triceps', 0.5, -0.026, 0, 0.038, 0.13, 0.033);
+      S.fore = new Segment([[0, 0.038], [0.25, 0.039], [1, 0.025]], SEG.fore, scene);
+      S.fore.muscle('forearms', 0.22, 0.012, 0.012, 0.034, 0.1, 0.03);
+      S.foot = new THREE.Group(); scene.add(S.foot);
+      const f = ell(0.05, 0.035, SEG.foot / 2, M.ivory); f.position.set(0, 0.0, SEG.foot / 2 - 0.05); S.foot.add(f);
+      S.hand = new THREE.Group(); scene.add(S.hand);
+      const h = ell(0.035, 0.05, 0.03, M.ivory); h.position.y = 0.035; S.hand.add(h);
+      for (const j of ['hip', 'knee', 'ankle', 'shoulder', 'elbow', 'wrist']) J(side + j, { hip: 0.06, knee: 0.05, ankle: 0.035, shoulder: 0.05, elbow: 0.04, wrist: 0.028 }[j]);
+    }
+    // torso: pelvis, abdomen (lumbar frame), thorax (thoracic frame)
+    const T = (this.T = { pelvis: new THREE.Group(), abdomen: new THREE.Group(), thorax: new THREE.Group(), head: new THREE.Group() });
+    for (const g of Object.values(T)) scene.add(g);
+    this.tm = {}; // torso muscles
+    const tmus = (name, grp, mesh) => { grp.add(mesh); (this.tm[name] ??= []).push(mesh); return mesh; };
+    // pelvis (origin = hip-joint centre; +Y up the spine, +Z forward in local terms → we map local Z to anterior)
+    T.pelvis.add(put(ell(0.16, 0.1, 0.11, M.ivory), { position: V(0, 0.05, -0.005) }));
+    for (const s of [-1, 1]) tmus('glutes', T.pelvis, put(ell(0.075, 0.085, 0.07, M.ivory), { position: V(s * 0.075, 0.03, -0.075) }));
+    // abdomen
+    T.abdomen.add(put(ell(0.135, 0.15, 0.095, M.ivory), { position: V(0, 0.12, 0) }));
+    tmus('abs', T.abdomen, put(ell(0.085, 0.14, 0.03, M.ivory), { position: V(0, 0.13, 0.075) }));
+    for (const s of [-1, 1]) tmus('lowback', T.abdomen, put(ell(0.035, 0.14, 0.03, M.ivory), { position: V(s * 0.045, 0.12, -0.08) }));
+    for (const s of [-1, 1]) tmus('obliques', T.abdomen, put(ell(0.03, 0.11, 0.06, M.ivory), { position: V(s * 0.115, 0.13, 0.01) }));
+    // thorax
+    T.thorax.add(put(ell(0.165, 0.19, 0.115, M.ivory), { position: V(0, 0.15, -0.005) }));
+    for (const s of [-1, 1]) {
+      tmus('chest', T.thorax, put(ell(0.085, 0.07, 0.045, M.ivory), { position: V(s * 0.07, 0.19, 0.088), rotation: new THREE.Euler(0, 0, s * 0.25) }));
+      tmus('back', T.thorax, put(ell(0.06, 0.16, 0.05, M.ivory), { position: V(s * 0.115, 0.1, -0.06), rotation: new THREE.Euler(0, 0, -s * 0.22) }));
+      tmus('traps', T.thorax, put(ell(0.075, 0.05, 0.05, M.ivory), { position: V(s * 0.06, 0.285, -0.045), rotation: new THREE.Euler(0, 0, s * 0.5) }));
+    }
+    // neck + head (host: smooth mannequin face, faceplate seam, glowing eye slits)
+    this.neck = new Segment([[0, 0.05], [1, 0.042]], SEG.neck, scene);
+    const hd = T.head;
+    hd.add(put(ell(0.078, 0.105, 0.092, M.ivory), { position: V(0, 0.105, -0.005) })); // cranium
+    hd.add(put(ell(0.062, 0.06, 0.07, M.ivory), { position: V(0, 0.045, 0.03) }));    // jaw
+    hd.add(put(ell(0.013, 0.03, 0.018, M.ivory), { position: V(0, 0.09, 0.09) }));     // nose
+    const plate = new THREE.Mesh(new THREE.TorusGeometry(0.083, 0.0025, 8, 48, Math.PI * 1.2), M.seam);
+    plate.position.set(0, 0.085, 0.02); plate.rotation.set(0, Math.PI / 2 - 0.25, Math.PI / 2 - Math.PI * 0.6); hd.add(plate);
+    for (const s of [-1, 1]) hd.add(put(ell(0.018, 0.004, 0.006, M.eye), { position: V(s * 0.032, 0.115, 0.082) }));
+    this.allMuscles = () => {
+      const out = [];
+      for (const S of [this.L, this.R]) for (const seg of [S.thigh, S.shank, S.upper, S.fore]) for (const [n, ms] of Object.entries(seg.muscles)) out.push([n, ms]);
+      for (const [n, ms] of Object.entries(this.tm)) out.push([n, ms]);
+      return out;
+    };
+  }
+
+  highlight(list) {
+    const M = materials();
+    for (const [n, ms] of this.allMuscles()) for (const m of ms) m.material = list.includes(n) ? M.glow : M.ivory;
+  }
+
+  /** Pose from targets. p: { pelvis: V, lumbar, thorax, head (radians, sagittal lean from vertical, + = forward),
+   *   ankles: [V, V], toeOut, hands: [V, V], elbowPole: [V, V], shrug } — figure faces +X, Z = left/right. */
+  pose(p) {
+    const fwdOf = (a) => V(Math.cos(a), -Math.sin(a), 0); // trunk "anterior" for lean a
+    const upOf = (a) => V(Math.sin(a), Math.cos(a), 0);
+    const frame = (grp, origin, lean, yaw = 0) => {
+      const y = upOf(lean), z = fwdOf(lean), x = new THREE.Vector3().crossVectors(y, z);
+      // local axes: X = lateral (to figure's left), Y = up the spine, Z = forward
+      grp.position.copy(origin); grp.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+      void yaw;
+    };
+    const pel = p.pelvis;
+    const pelvisLean = p.pelvisLean ?? p.lumbar;
+    frame(this.T.pelvis, pel, pelvisLean);
+    const L5 = pel.clone().add(upOf(pelvisLean).multiplyScalar(0.07)).add(fwdOf(pelvisLean).multiplyScalar(-0.03));
+    frame(this.T.abdomen, L5, p.lumbar);
+    const T12 = L5.clone().add(upOf(p.lumbar).multiplyScalar(SEG.lumbar));
+    frame(this.T.thorax, T12, p.thorax);
+    const C7 = T12.clone().add(upOf(p.thorax).multiplyScalar(SEG.thorax));
+    const shrug = p.shrug ?? 0;
+    const shoulderC = C7.clone().add(fwdOf(p.thorax).multiplyScalar(-0.005 + (p.protract ?? 0))).add(upOf(p.thorax).multiplyScalar(-0.035 + shrug));
+    const neckTop = C7.clone().add(upOf((p.thorax + (p.head ?? 0)) / 2 + (p.neckLean ?? 0)).multiplyScalar(SEG.neck)).add(fwdOf(p.thorax).multiplyScalar(0.01));
+    this.neck.place(C7.clone().add(fwdOf(p.thorax).multiplyScalar(0.01)), neckTop, fwdOf(p.thorax));
+    frame(this.T.head, neckTop.clone().add(fwdOf(p.head ?? 0).multiplyScalar(-0.01)), p.head ?? p.thorax);
+    this.ref = { C7, shoulderC, T12, pel, upOf, fwdOf };
+    // trunk lateral axis (figure's left = +Z in world for an upright body facing +X)
+    const lat = V(0, 0, 1);
+    const ik = (A, C, l1, l2, pole) => {
+      const d0 = C.clone().sub(A); let d = d0.length(); const dir = d0.clone().normalize();
+      d = Math.min(Math.max(d, Math.abs(l1 - l2) + 1e-3), (l1 + l2) * 0.9995);
+      const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+      const n = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+      return { B: A.clone().add(dir.clone().multiplyScalar(a)).add(n.multiplyScalar(h)), C: A.clone().add(dir.multiplyScalar(d)) };
+    };
+    const pelvisLat = lat.clone();
+    ['L', 'R'].forEach((side, i) => {
+      const s = side === 'L' ? 1 : -1, S = this[side];
+      // legs
+      const hip = pel.clone().add(pelvisLat.clone().multiplyScalar(s * SEG.hipHalf));
+      const ankle = p.ankles[i].clone();
+      const toe = V(Math.cos(p.toeOut ?? 0), 0, s * Math.sin(p.toeOut ?? 0));
+      const kneePole = (p.kneePole ? p.kneePole[i].clone() : toe.clone().add(V(0, 0.15, 0))).normalize();
+      const { B: knee, C: ank } = ik(hip, ankle, SEG.thigh, SEG.shank, kneePole);
+      S.thigh.place(hip, knee, kneePole);
+      const shinAnt = toe.clone().add(knee.clone().sub(ank).normalize().multiplyScalar(-0.2));
+      S.shank.place(knee, ank, shinAnt);
+      S.foot.position.copy(ank); S.foot.lookAt(ank.clone().add(p.footDir ? p.footDir[i] : toe));
+      this.joints[side + 'hip'].position.copy(hip); this.joints[side + 'knee'].position.copy(knee); this.joints[side + 'ankle'].position.copy(ank);
+      // arms
+      const sh = shoulderC.clone().add(lat.clone().multiplyScalar(s * SEG.shoulderHalf));
+      const handT = p.hands[i].clone();
+      const wristT = handT.clone().add((p.handDir ? p.handDir[i] : V(0, 1, 0)).clone().multiplyScalar(-SEG.grip));
+      const pole = p.elbowPole[i].clone().normalize();
+      const { B: el, C: wr } = ik(sh, wristT, SEG.upper, SEG.fore, pole);
+      S.upper.place(sh, el, pole.clone().negate());
+      S.fore.place(el, wr, pole.clone().negate());
+      S.hand.position.copy(wr);
+      const hd = (p.handDir ? p.handDir[i] : wr.clone().sub(el)).clone().normalize();
+      S.hand.quaternion.setFromUnitVectors(V(0, 1, 0), hd);
+      this.joints[side + 'shoulder'].position.copy(sh); this.joints[side + 'elbow'].position.copy(el); this.joints[side + 'wrist'].position.copy(wr);
+      S.grip = wr.clone().add(hd.multiplyScalar(SEG.grip));
+    });
+    return this.ref;
+  }
+}
+
+// ---------------- equipment ----------------
+export function barbell(scene, { plates = 1, len = 2.0 } = {}) {
+  const M = materials(), g = new THREE.Group();
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.0145, 0.0145, len, 24), M.steel); bar.rotation.x = Math.PI / 2; bar.castShadow = true; g.add(bar);
+  for (const s of [-1, 1]) {
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 24), M.steel); sleeve.rotation.x = Math.PI / 2; sleeve.position.z = s * (len / 2 - 0.21); g.add(sleeve);
+    for (let k = 0; k < plates; k++) {
+      const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.05, 56), M.plate); pl.rotation.x = Math.PI / 2; pl.position.z = s * (0.53 + k * 0.055); pl.castShadow = true; g.add(pl);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.006, 8, 64), M.plateRim); rim.position.z = s * (0.53 + k * 0.055 + 0.026); g.add(rim);
+    }
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 24), M.steel); col.rotation.x = Math.PI / 2; col.position.z = s * 0.49; g.add(col);
+  }
+  scene.add(g); return g;
+}
+export function dumbbell(scene) {
+  const M = materials(), g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.14, 16), M.steel); h.rotation.x = Math.PI / 2; g.add(h);
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.06, 6), M.plate); b.rotation.x = Math.PI / 2; b.position.z = s * 0.1; b.castShadow = true; g.add(b); }
+  scene.add(g); return g;
+}
+export function box(scene, w, h, d, x, y, z, mat) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat ?? materials().frame); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m;
+}
+
+// ---------------- stage ----------------
+export function stage(canvas, size) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(size, size, false);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.82;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x151013);
+  scene.fog = new THREE.Fog(0x151013, 4.2, 8.5);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.45;
+  const key = new THREE.DirectionalLight(0xfff3ea, 1.9); key.position.set(2.5, 4.5, 3); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); put(key.shadow.camera, { left: -2, right: 2, top: 2.5, bottom: -1, near: 0.5, far: 12 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff8a4a, 2.2); rim.position.set(-3, 2.5, -2.5); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x9fb4ff, 0.35); fill.position.set(-1, 1, 4); scene.add(fill);
+  // floor: soft spotlight disc that fades into the background
+  const fc = document.createElement('canvas'); fc.width = fc.height = 256; const g = fc.getContext('2d');
+  const grd = g.createRadialGradient(128, 128, 10, 128, 128, 128); grd.addColorStop(0, 'rgba(46,36,40,1)'); grd.addColorStop(0.7, 'rgba(24,18,21,1)'); grd.addColorStop(1, 'rgba(21,16,19,1)'); g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  const floorTex = new THREE.CanvasTexture(fc); floorTex.colorSpace = THREE.SRGBColorSpace;
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.9 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(size, size), 0.6, 0.45, 1.25));
+  composer.addPass(new OutputPass());
+  return { renderer, scene, camera, composer };
+}

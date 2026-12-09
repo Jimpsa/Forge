@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Voimo 3D figures</title>
+<style>body{margin:0;background:#0f0c0e;color:#f4ece8;font-family:system-ui,sans-serif}canvas{display:block;border-radius:22px}#ui{position:fixed;top:10px;left:10px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="c"></canvas><div id="ui"></div>
+<script type="module">
+import * as THREE from 'three';
+import { stage } from './figure3d.js';
+import { EXERCISES, Android } from './exercises3d.js';
+const q = new URLSearchParams(location.search), size = Number(q.get('size') ?? 640);
+const canvas = document.getElementById('c');
+const { scene, camera, composer, renderer } = stage(canvas, size);
+// shared materials for equipment that exercises reach for
+const { box } = await import('./figure3d.js');
+scene.userData.pad = new THREE.MeshStandardMaterial({ color: 0x3b3236, roughness: 0.8 });
+scene.userData.frame = new THREE.MeshStandardMaterial({ color: 0x2a2427, roughness: 0.5, metalness: 0.4 });
+scene.userData.steel = new THREE.MeshPhysicalMaterial({ color: 0xb9b4b0, metalness: 1, roughness: 0.25 });
+const fig = new Android(scene);
+const name = q.get('ex') ?? 'Back Squat';
+const ex = EXERCISES[name](scene, fig);
+fig.highlight(ex.muscles);
+camera.position.copy(ex.cam.pos); camera.lookAt(ex.cam.look);
+window.renderAt = (t) => { ex.frame(t); composer.render(); return true; };
+window.ready = true;
+if (!q.has('still')) { const t0 = performance.now(); (function loop() { renderAt(((performance.now() - t0) / 3600) % 1); requestAnimationFrame(loop); })(); }
+void box; void renderer;
+</script></body></html>
