@@ -17,6 +17,16 @@ Every release gets a language check and a bug check first, whatever the change.
 4. **Language review:** read every Finnish and Swedish string added since the last release (diff `src/i18n/fi.json` and `sv.json`). Write natural, catchy wording for each language, not word-for-word translation. Use typographic quotes and never glue an English plural "s" onto a translated word.
 5. Only then merge to `main`.
 
+## Security check (with every change)
+Whenever code or dependencies change, check security as part of the work and fix what can be fixed:
+
+1. **Dependencies:** `npm audit` and `npm audit --omit=dev`. The app's own runtime dependencies must have 0 known vulnerabilities (CI enforces this in `tests.yml`). Run `npm audit fix` (never `--force` without checking what it breaks), then re-run the tests. For build-only tools, fix what has a safe update; anything that can't be fixed yet gets noted in the release summary with its real exposure.
+   Known open item: `tar` inside `@capacitor/cli` (build machine only, used for Capacitor's own templates). Fixed only in tar 8, which Capacitor doesn't support yet; recheck on each Capacitor update.
+2. **Secrets:** no keys or tokens in the code, commits or chat. API keys live only in GitHub secrets or Supabase secrets. Never ask for or accept the Supabase `service_role` key. Scan the diff for anything that looks like a key before committing.
+3. **Data access:** every Supabase table has row level security, and policies only let people reach their own rows (`supabase/*.sql`). Edge functions require a signed-in user and keep usage limits.
+4. **App code:** no `dangerouslySetInnerHTML` with user or network content (only our own bundled files, like the exercise figures). Validate user input, keep external fetches to known hosts, and don't log personal data.
+5. **Updates:** when touching an area, update its outdated libraries if the update is safe and the tests pass.
+
 ## Other rules
 - New features go to the preview branch first; nothing is released until Jimmy has seen it and said so.
 - English text is the translation key; every user-facing string needs Finnish and Swedish (`src/i18n/fi.json`, `sv.json`).

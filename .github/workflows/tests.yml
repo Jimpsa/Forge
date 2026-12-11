@@ -17,6 +17,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Security audit (code that ships in the app)
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Type check
         run: npx tsc -b
       - name: Unit tests
