@@ -1,8 +1,9 @@
 // Open Food Facts — free, open product database (3M+ products, barcodes). https://world.openfoodfacts.org
-import type { Food, Nutrients, Serving } from '../types';
+import type { Food, Nutrients } from '../types';
+import { checkServings } from './servings';
 
 const BASE = 'https://world.openfoodfacts.org';
-const FIELDS = 'code,product_name,brands,nutriments,serving_size,serving_quantity';
+const FIELDS = 'code,product_name,brands,nutriments,serving_size,serving_quantity,quantity,product_quantity';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 function toFood(p: any): Food | null {
@@ -23,10 +24,10 @@ function toFood(p: any): Food | null {
     zinc: mg('zinc_100g'), vitA: ug('vitamin-a_100g'), vitC: mg('vitamin-c_100g'), vitD: ug('vitamin-d_100g'), vitB12: ug('vitamin-b12_100g'),
   };
   for (const k of Object.keys(per100) as (keyof Nutrients)[]) if (per100[k] === undefined) delete per100[k];
-  const servings: Serving[] = [];
-  const sq = Number(p.serving_quantity);
-  if (sq > 0) servings.push({ label: p.serving_size || `1 serving`, grams: sq });
-  return { id: 'off-' + p.code, name, brand: p.brands?.split(',')[0]?.trim(), per100, servings, source: 'off', barcode: p.code };
+  // Portions are checked: per-piece weight from the pack ("6 kpl", "6 x 70 g") or typical weights, and the
+  // database's "serving" relabelled when it is really several pieces or the whole pack.
+  const { piece, servings } = checkServings(name, Number(p.serving_quantity), p.serving_size, p.quantity, p.product_quantity);
+  return { id: 'off-' + p.code, name, brand: p.brands?.split(',')[0]?.trim(), per100, servings, source: 'off', barcode: p.code, portionsChecked: true, ...(piece ? { piece } : {}) };
 }
 
 const SEARCH = 'https://search.openfoodfacts.org/search';

@@ -34,7 +34,7 @@ export function Reset({ goGut, ask }: { goGut: () => void; ask: (q: string) => v
         <p className="small muted">{trs(ph.goal)}</p>
         {ph.minDays > 0 && (
           <div style={{ marginTop: 10 }}>
-            <div className="row between small"><span>{tr("Day")}{' '}{day}{' '}{tr("of this phase")}</span><span className="muted">{trs(p.phase === 1 ? tr("min") : tr("suggested"))} {ph.minDays}{trs(p.phase === 2 ? '–28' : '')}{' '}{tr("days")}</span></div>
+            <div className="row between small"><span>{tr("Day")}{' '}{day}{' '}{tr("of this phase")}</span><span className="muted">{trs(p.phase === 1 ? tr("at least") : tr("suggested"))} {ph.minDays}{trs(p.phase === 2 ? '–28' : '')}{' '}{tr("days")}</span></div>
             <Bar value={day} max={ph.minDays} />
           </div>
         )}
@@ -296,7 +296,7 @@ function OffProtocol() {
     <div className="card">
       <h2>{tr("Not on your current list")}</h2>
       <p className="tiny muted" style={{ marginBottom: 6 }}>{tr("Logged in the last 7 days, outside")}{' '}{trs(PHASES[s.protocol!.phase].name)}{tr(". If one was a deliberate test, start it as a test so it’s tracked.")}</p>
-      {list.map((x) => <div key={x.name} className="list-item small"><span className="grow">{trs(x.name)}</span><span className="muted">{x.days}{' '}{tr("day")}{trs(x.days > 1 ? 's' : '')}</span></div>)}
+      {list.map((x) => <div key={x.name} className="list-item small"><span className="grow">{trs(x.name)}</span><span className="muted">{tr(x.days === 1 ? '{v0} day' : '{v0} days', { v0: x.days })}</span></div>)}
     </div>
   );
 }

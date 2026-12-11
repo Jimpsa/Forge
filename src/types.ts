@@ -39,6 +39,7 @@ export interface Food {
   favorite?: boolean;
   keywords?: string; // extra search terms (e.g. Swedish names)
   piece?: number;
+  portionsChecked?: boolean; // store products: portions were sanity-checked (see lib/servings.ts)
   recipeId?: string; // your edited version of a library recipe, logged once: which recipe it came from // grams per piece for foods people count (eggs, fruit, slices): enables the pcs unit
 }
 
