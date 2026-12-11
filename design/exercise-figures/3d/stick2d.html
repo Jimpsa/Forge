@@ -6,7 +6,9 @@
 // Hand-drawn stick-figure style: the technique rig projected to 2D and drawn as ink lines,
 // with the working muscles as red bellies on the limbs. Painter-sorted so near limbs overlap far ones.
 import * as THREE from 'three';
-import { EXERCISES, Android } from './exercises3d.js';
+import { EXERCISES as BASE, Android } from './exercises3d.js';
+import { MORE } from './exercises-more.js';
+const EXERCISES = { ...BASE, ...MORE };
 import { MAT } from './figure3d.js';
 
 const q = new URLSearchParams(location.search), size = Number(q.get('size') ?? 720);
@@ -20,7 +22,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // orthographic view: mostly from the side, turned a little toward the front
 const look = ex.cam.look.clone();
-const dir = ex.cam.pos.clone().sub(look).normalize().multiplyScalar(0.45).add(V(0, 0, 1).multiplyScalar(0.55)).setY(0.12).normalize();
+const dir = ex.view === 'front' ? V(1, 0.14, 0.42).normalize() : ex.view === 'back' ? V(-1, 0.14, 0.42).normalize() : ex.cam.pos.clone().sub(look).normalize().multiplyScalar(0.45).add(V(0, 0, 1).multiplyScalar(0.55)).setY(0.12).normalize();
 const cam = new THREE.OrthographicCamera(-2, 2, 2, -2, 0.1, 50);
 cam.position.copy(look).addScaledVector(dir, 10); cam.lookAt(look); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
 const P = (p) => { const v = p.clone().applyMatrix4(cam.matrixWorldInverse); return [v.x * 100, -v.y * 100, v.z]; }; // cm, y down, depth
@@ -110,6 +112,19 @@ function frame(t) {
       for (const s of [-1, 1]) { const c = P(V(0, 0, s * 0.1).applyMatrix4(o.matrixWorld)); add(c[2] + 0.03, `<rect x="${f2(c[0] - 4.5)}" y="${f2(c[1] - 5.5)}" width="9" height="11" rx="2.5" fill="${BG}" stroke="${INK}" stroke-width="${W * 0.85}"/>`); }
     }
     if (k === 'cable') { const a = P(V(0, -0.5, 0).applyMatrix4(o.matrixWorld)), b = P(V(0, 0.5, 0).applyMatrix4(o.matrixWorld)); add(-99, `<path d="M${f2(a[0])} ${f2(a[1])} L${f2(b[0])} ${f2(b[1])}" stroke="${INK}" stroke-width="1"/>`); }
+    if (k === 'kb') {
+      // kettlebell: round body hanging below the handle
+      const c = P(V(0, -0.1, 0).applyMatrix4(o.matrixWorld)), hnd = P(V().applyMatrix4(o.matrixWorld));
+      add(c[2] + 0.035, `<g><path d="M${f2(hnd[0] - 4.6)} ${f2(hnd[1] + 3)} Q${f2(hnd[0] - 5)} ${f2(hnd[1] - 4.5)} ${f2(hnd[0])} ${f2(hnd[1] - 4.5)} Q${f2(hnd[0] + 5)} ${f2(hnd[1] - 4.5)} ${f2(hnd[0] + 4.6)} ${f2(hnd[1] + 3)}" fill="none" stroke="${INK}" stroke-width="${W * 0.8}" stroke-linecap="round"/><circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="8.5" fill="${BG}" stroke="${INK}" stroke-width="${W * 0.9}"/></g>`);
+    }
+    if (k === 'line') {
+      const a = P(o.userData.a), b = P(o.userData.b);
+      add(o.userData.front ? Math.max(a[2], b[2]) + 0.02 : -97, `<path d="M${f2(a[0])} ${f2(a[1])} L${f2(b[0])} ${f2(b[1])}" stroke="${o.userData.band ? RED : INK}" stroke-opacity="${o.userData.band ? 0.55 : 1}" stroke-width="${o.userData.band ? 2.2 : 1}" stroke-linecap="round"/>`);
+    }
+    if (k === 'wheel') {
+      const c = P(V().applyMatrix4(o.matrixWorld));
+      add(c[2] + 0.05, `<g><circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="9.5" fill="${BG}" stroke="${INK}" stroke-width="${W}"/><circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="2.2" fill="${INK}"/></g>`);
+    }
     if (k === 'pulley') { const c = P(V().applyMatrix4(o.matrixWorld)); add(-98, `<circle cx="${f2(c[0])}" cy="${f2(c[1])}" r="4.5" fill="${BG}" stroke="${INK}" stroke-width="${W * 0.8}"/>`); }
   });
   // floor line
@@ -130,8 +145,9 @@ function convexHull(p) {
 let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
 for (let i = 0; i < 24; i++) {
   ex.frame(i / 24); scene.updateMatrixWorld(true);
-  const pts = [...Object.values(fig.joints).map((j) => j.position), fig.T.head.position.clone().add(V(0, 0.23, 0)), fig.L.grip, fig.R.grip];
-  scene.traverse((o) => { if (o.userData.kind === 'barbell') for (const s of [-1, 1]) for (const dy of [-0.23, 0.23]) pts.push(V(0, dy, s * 0.6).applyMatrix4(o.matrixWorld)); if (o.userData.kind === 'box' || o.userData.kind === 'pulley') pts.push(V().setFromMatrixPosition(o.matrixWorld)); });
+  const hc = fig.T.head.position.clone().add(V(0, 0.115, 0.02).applyQuaternion(fig.T.head.quaternion));
+  const pts = [...Object.values(fig.joints).map((j) => j.position), hc.clone().add(V(0, 0.14, 0)), hc.clone().add(V(0.14, 0, 0)), hc.clone().add(V(-0.14, 0, 0)), hc.clone().add(V(0, -0.14, 0)), fig.L.grip, fig.R.grip];
+  scene.traverse((o) => { if (o.userData.kind === 'barbell') for (const s of [-1, 1]) for (const dy of [-0.23, 0.23]) pts.push(V(0, dy, s * 0.6).applyMatrix4(o.matrixWorld)); if (o.userData.kind === 'box' || o.userData.kind === 'pulley' || o.userData.kind === 'kb' || o.userData.kind === 'wheel') pts.push(V().setFromMatrixPosition(o.matrixWorld)); if (o.userData.kind === 'line') pts.push(o.userData.a.clone(), o.userData.b.clone()); });
   for (const p of pts) { const [x, y] = P(p); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
 }
 const pad = 16, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, side = Math.max(x1 - x0, y1 - y0) + pad * 2;
