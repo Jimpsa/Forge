@@ -18,16 +18,16 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
     await p.locator('[role=dialog] input').first().fill('egg, whole'); await p.waitForTimeout(400);
     await p.locator('[role=dialog]').getByText('Egg, whole', { exact: true }).first().click(); await p.waitForTimeout(300);
-    check('pieces is the default for eggs', (await p.getByText('1 pcs ≈ 50 g').count()) === 1);
+    check('pieces is the default for eggs', (await p.getByText('1 pcs ≈ 55 g').count()) === 1);
     const sug = p.getByText(/^Suggested: [\d.]+ pcs \(≈ \d+ kcal\) fits your breakfast$/);
     check('suggests a number of eggs for breakfast', (await sug.count()) === 1);
     const n = Number((await sug.innerText()).match(/Suggested: ([\d.]+)/)[1]);
     await p.getByRole('button', { name: 'Use', exact: true }).click(); await p.waitForTimeout(200);
     check('Use fills in the suggestion', Number(await p.getByLabel('Pieces').inputValue()) === n);
     await p.getByLabel('Pieces').fill('3'); await p.waitForTimeout(200);
-    await p.getByRole('button', { name: /^Add 150 g/ }).click(); await p.waitForTimeout(400);
+    await p.getByRole('button', { name: /^Add 165 g/ }).click(); await p.waitForTimeout(400);
     let st = await state();
-    check('3 eggs logged as 150 g', st.entries.length === 1 && st.entries[0].grams === 150);
+    check('3 eggs logged as 165 g', st.entries.length === 1 && st.entries[0].grams === 165);
     // Grams mode still works
     await p.getByRole('button', { name: '+ Add' }).first().click(); await p.waitForTimeout(300);
     await p.locator('[role=dialog] input').first().fill('banana'); await p.waitForTimeout(400);
@@ -41,7 +41,7 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
     check('edit shows 3 pieces', (await p.getByLabel('Pieces').inputValue()) === '3');
     await p.getByLabel('Pieces').fill('2'); await p.getByRole('button', { name: 'Save', exact: true }).click(); await p.waitForTimeout(300);
     st = await state();
-    check('edited to 2 eggs = 100 g', st.entries[0].grams === 100);
+    check('edited to 2 eggs = 110 g', st.entries[0].grams === 110);
     // Recipe calories follow the portion size
     await p.getByRole('button', { name: /^Recipes/ }).click(); await p.waitForTimeout(300);
     await p.locator('[role=dialog] input[type=search]').fill('chili'); await p.waitForTimeout(200);

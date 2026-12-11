@@ -3,6 +3,7 @@
 // - When hosted on claude.ai, also synced to the viewer's private cloud store (`connectRemote`).
 // To move to your own backend later (e.g. Supabase/Postgres), replace `connectRemote`/`flush` —
 // the rest of the app only talks to `useAppState` and `mutate`.
+import { checkServings } from './servings';
 import { useSyncExternalStore } from 'react';
 import type { AppState, FoodEntry, Session } from '../types';
 import { DEFAULT_TEMPLATES, KETTLEBELL_TEMPLATE } from '../data/exercises';
@@ -38,6 +39,19 @@ function offerKettlebell(st: AppState) {
 }
 offerKettlebell(state);
 
+/** Store products saved before portions were checked (e.g. a 140 g "serving" that is 2 rice pies) get the same check once. */
+export function recheckStoredPortions(st: AppState) {
+  for (const f of st.foods) {
+    if (f.source !== 'off' || f.portionsChecked) continue;
+    const db = f.servings.find((x) => x.label !== '1 piece');
+    const { piece, servings } = checkServings(f.name, db?.grams, db?.label);
+    f.servings = servings;
+    if (piece) f.piece = piece;
+    f.portionsChecked = true;
+  }
+}
+recheckStoredPortions(state);
+
 /** Older data has no "custom" flag on workouts: Voimo's own are the default ones and those made by the program
  *  builder; every other workout name was written by the user and must not be translated. */
 function markUserNames(st: AppState) {
@@ -71,6 +85,7 @@ export const onLocalChange = (fn: () => void) => { changeHooks.add(fn); return (
 export function applyCloudState(next: AppState) {
   state = { ...defaultState(), ...next };
   markUserNames(state);
+  recheckStoredPortions(state);
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
   emit();
 }
