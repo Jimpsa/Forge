@@ -5,6 +5,9 @@ import { Dumbbell, House, MessageCircle, TrendingUp, User, Utensils, type Lucide
 import { mutate, useAppState, useSyncStatus } from './lib/storage';
 import { applySettings, settingsOf } from './lib/settings';
 import { newlyEarned, perfectDay } from './lib/achievements';
+import { levelOf, xpBreakdown } from './lib/game';
+import { GOLD_THEME_LEVEL, REWARDS } from './lib/levels';
+import { useAccount } from './lib/cloud';
 import { celebrate } from './lib/fx';
 import { ToastHost, toast } from './components/Toast';
 import { ConsentScreen } from './components/Legal';
@@ -45,6 +48,27 @@ function useCelebrations() {
     mutate((st) => { st.celebrated = { ...st.celebrated, badges: { ...st.celebrated?.badges, ...Object.fromEntries(earned.fresh.map((b) => [b.id, today()])) } }; });
     earned.fresh.forEach((b, i) => setTimeout(() => { toast({ icon: <Icon name={b.icon} size={20} />, title: tr("Badge earned: {v0}", { v0: b.name }), sub: b.desc }); if (i === 0) celebrate(null, 80); }, i * 600));
   }, [earned]);
+  // Level ups: celebrate once, list what unlocked. Level rewards are an extra for account holders.
+  const acct = useAccount();
+  const lvl = useMemo(() => (s.onboarded ? levelOf(xpBreakdown(s).total).level : 0), [s]);
+  useEffect(() => {
+    if (!s.onboarded) return;
+    const prev = s.celebrated?.level;
+    const want = acct.user ? lvl : 0;
+    const fresh = prev !== undefined && lvl > prev;
+    if (prev === undefined || fresh || (acct.ready && (s.celebrated?.rewardLevel ?? 0) !== want) || (acct.ready && s.settings?.palette === 'gold' && want < GOLD_THEME_LEVEL)) {
+      mutate((st) => {
+        st.celebrated = { ...st.celebrated, level: Math.max(lvl, st.celebrated?.level ?? 0), ...(acct.ready ? { rewardLevel: want } : {}) };
+        if (acct.ready && st.settings?.palette === 'gold' && want < GOLD_THEME_LEVEL) st.settings = { ...st.settings, palette: 'ember' };
+      });
+    }
+    if (fresh) {
+      const unlocked = REWARDS.filter((r) => r.level > prev! && r.level <= lvl);
+      const sub = unlocked.length ? (acct.user ? tr('Unlocked: {v0}', { v0: unlocked.map((r) => tr(r.name)).join(', ') }) : tr('Sign in to your free Voimo account to unlock level rewards.')) : tr('Keep going: the next reward is coming.');
+      toast({ title: tr('Level {v0}! {v1}', { v0: lvl, v1: tr(levelOf(xpBreakdown(s).total).title) }), sub });
+      celebrate(null, 110);
+    }
+  }, [lvl, acct.user, acct.ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!pd?.perfect || s.celebrated?.perfectDays?.includes(today())) return;
     mutate((st) => { st.celebrated = { ...st.celebrated, perfectDays: [...(st.celebrated?.perfectDays ?? []), today()].slice(-120) }; });

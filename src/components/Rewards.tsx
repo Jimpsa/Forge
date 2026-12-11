@@ -60,7 +60,7 @@ export function StreakCard() {
           </div>
         ))}
       </div>
-      <p className="tiny muted" style={{ marginTop: 8 }}>{tr("A missed day is covered by a freeze ❄ (2 per month), so one busy day doesn’t reset your streak.")}</p>
+      <p className="tiny muted" style={{ marginTop: 8 }}>{tr("A missed day is covered by a freeze ❄ ({v0} per month), so one busy day doesn’t reset your streak.", { v0: st.perMonth })}</p>
     </div>
   );
 }

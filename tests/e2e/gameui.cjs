@@ -26,7 +26,7 @@ const check = (label, ok) => { console.log(label + ':', ok); if (!ok) { console.
       await p.locator('[role=dialog]').getByRole('button', { name: T('Close', 'Sulje') }).click(); await p.waitForTimeout(300);
       check(`[${lang}] XP sheet closes with ✕`, (await p.locator('[role=dialog]').count()) === 0);
       await lvl.click(); await p.waitForTimeout(300);
-      await p.mouse.click(195, 40); await p.waitForTimeout(300);
+      { const top = (await p.locator('.sheet').last().boundingBox()).y; await p.mouse.click(195, Math.max(2, top / 2)); } await p.waitForTimeout(300);
       check(`[${lang}] XP sheet closes by tapping outside`, (await p.locator('[role=dialog]').count()) === 0);
       // Progress → Awards
       await p.locator('.tabs button').nth(3).click(); await p.waitForTimeout(500);

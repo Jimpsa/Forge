@@ -19,6 +19,10 @@
   --accent: #6ee7a0; --accent-2: #b8f5a6; --accent-ink: #08140d; --glow: rgba(110, 231, 160, .3); --accent-soft: rgba(110, 231, 160, .14);
   --tabbar: rgba(14, 17, 22, .94);
 }
+:root[data-palette="gold"] {
+  --accent: #f2b632; --accent-2: #ffe7a0; --accent-ink: #1a1305; --glow: rgba(242, 182, 50, .35); --accent-soft: rgba(242, 182, 50, .15);
+}
+:root[data-mode="light"][data-palette="gold"] { --accent: #b8860b; --accent-2: #dcae3a; --accent-ink: #ffffff; --glow: rgba(184, 134, 11, .3); --accent-soft: rgba(184, 134, 11, .12); }
 :root[data-mode="light"] {
   --bg: #f6f2ef; --surface: #ffffff; --surface-2: #f0e9e5; --border: #e4d9d3; --text: #1d1719; --muted: #786b67;
   --accent: #ea6a2c; --accent-2: #e9a514; --accent-ink: #ffffff; --glow: rgba(234, 106, 44, .3); --accent-soft: rgba(234, 106, 44, .12);
@@ -36,6 +40,7 @@
     --good: #1f9d5b; --water: #2f8fe0; --protein: #2f80d6; --carbs: #c98a00; --fat: #d65a4f; --warn: #c86a12;
     --tabbar: rgba(255, 255, 255, .94); color-scheme: light;
   }
+  :root[data-mode="system"][data-palette="gold"] { --accent: #b8860b; --accent-2: #dcae3a; --accent-ink: #ffffff; --glow: rgba(184, 134, 11, .3); --accent-soft: rgba(184, 134, 11, .12); }
   :root[data-mode="system"][data-palette="green"] {
     --bg: #f2f6f4; --surface-2: #e8f0ec; --border: #d9e4de; --text: #121a16; --muted: #66746d;
     --accent: #1f9d5b; --accent-2: #67c98a; --glow: rgba(31, 157, 91, .28); --accent-soft: rgba(31, 157, 91, .12);
@@ -478,3 +483,108 @@ body.sheet-open .tabs { visibility: hidden; pointer-events: none; }
 .chips-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 2px; scrollbar-width: none; }
 .chips-scroll::-webkit-scrollbar { display: none; }
 .chips-scroll .btn { flex: none; white-space: nowrap; }
+
+/* Level frames: the ring around the profile picture gets cooler with your level; from steel up it gets dramatic */
+.lframe { position: relative; display: inline-grid; place-items: center; border-radius: 50%; flex: none; isolation: isolate; }
+.lframe > .avatar, .lframe > .num { position: relative; z-index: 3; }
+.lframe:not(.tier-plain) > .avatar { box-shadow: 0 0 0 2px var(--bg); }
+.lframe .ring { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; z-index: 1; }
+.lframe .ring::before { content: ""; position: absolute; inset: -45%; border-radius: 50%; }
+.tier-bronze, .tier-silver, .tier-gold { padding: 5px; }
+.tier-steel { padding: 6px; } .tier-titanium, .tier-ember { padding: 7px; } .tier-foil { padding: 8px; }
+.tier-bronze .ring::before { background: conic-gradient(from 210deg, #7a4a22, #e3a56c, #8c5a2e, #f0bd8a, #7a4a22); }
+.tier-silver .ring::before { background: conic-gradient(from 210deg, #7f858c, #f7f9fb, #8f969e, #e6e9ed, #7f858c); }
+.tier-gold .ring::before { background: conic-gradient(from 210deg, #9c6a12, #ffe38f, #c08b1d, #fff3c4, #9c6a12); }
+.tier-gold { filter: drop-shadow(0 0 7px rgba(255, 196, 70, .55)); }
+/* steel: brushed metal, a fast shine and four rivets */
+.tier-steel .ring::before { background: conic-gradient(#4f5861, #eef3f7, #66717c, #ffffff, #4f5861, #c9d1d8, #4f5861); animation: frameSpin 3.2s linear infinite; }
+.tier-steel .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at 50% 4%, #2a2f35 0 2.2px, #e9eef2 2.3px 3.2px, transparent 3.3px), radial-gradient(circle at 96% 50%, #2a2f35 0 2.2px, #e9eef2 2.3px 3.2px, transparent 3.3px),
+    radial-gradient(circle at 50% 96%, #2a2f35 0 2.2px, #e9eef2 2.3px 3.2px, transparent 3.3px), radial-gradient(circle at 4% 50%, #2a2f35 0 2.2px, #e9eef2 2.3px 3.2px, transparent 3.3px); }
+.tier-steel { filter: drop-shadow(0 0 6px rgba(220, 235, 245, .45)); }
+/* titanium: electric arcs, an orbiting spark and a pulsing blue glow */
+.tier-titanium .ring::before { background: conic-gradient(#5d7697, #f0f8ff, #7d97ba, #bfe3ff, #5d7697); animation: frameSpin 5s linear infinite; }
+.tier-titanium { animation: tiGlow 2.2s ease-in-out infinite; }
+.fx-arc { position: absolute; inset: -6px; border-radius: 50%; border: 2px solid transparent; z-index: 2; pointer-events: none; }
+.fx-arc.a1 { border-top-color: #9fe2ff; border-right-color: rgba(159, 226, 255, .35); animation: frameSpin 1.4s linear infinite; filter: drop-shadow(0 0 4px #6cd0ff); }
+.fx-arc.a2 { inset: -10px; border-bottom-color: #d4f1ff; border-left-color: rgba(212, 241, 255, .3); animation: frameSpin 2.3s linear infinite reverse; filter: drop-shadow(0 0 4px #9fdcff); }
+.fx-spark { position: absolute; inset: -13px; z-index: 2; animation: frameSpin 3s linear infinite; pointer-events: none; }
+.fx-spark::after { content: ""; position: absolute; left: 50%; top: 0; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 3px #7fd6ff; }
+@keyframes tiGlow { 0%, 100% { filter: drop-shadow(0 0 6px rgba(120, 200, 255, .55)); } 50% { filter: drop-shadow(0 0 16px rgba(120, 200, 255, .95)); } }
+/* ember: a flickering flame aura and rising embers */
+.tier-ember .ring::before { background: conic-gradient(#ff2d12, #ffb03a, #ff5a12, #ffe08a, #ff2d12); animation: frameSpin 2.2s linear infinite; }
+.fx-flame { position: absolute; inset: -12px; border-radius: 50%; z-index: 0; pointer-events: none; filter: blur(7px);
+  background: radial-gradient(circle at 50% 12%, rgba(255, 170, 40, .95), transparent 38%), radial-gradient(circle at 18% 38%, rgba(255, 90, 20, .85), transparent 36%),
+    radial-gradient(circle at 82% 38%, rgba(255, 90, 20, .85), transparent 36%), radial-gradient(circle, rgba(255, 80, 20, .7) 55%, transparent 72%);
+  animation: flicker .9s ease-in-out infinite alternate; }
+.fx-embers { position: absolute; inset: -4px; z-index: 4; pointer-events: none; }
+.fx-embers i { position: absolute; bottom: 30%; width: 4px; height: 4px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 6px 2px #ff7a1f; opacity: 0; animation: emberRise 2.2s ease-out infinite; }
+.fx-embers i:nth-child(1) { left: 8%; animation-delay: 0s; } .fx-embers i:nth-child(2) { left: 28%; animation-delay: .4s; } .fx-embers i:nth-child(3) { left: 50%; animation-delay: .9s; }
+.fx-embers i:nth-child(4) { left: 70%; animation-delay: .2s; } .fx-embers i:nth-child(5) { left: 90%; animation-delay: 1.3s; } .fx-embers i:nth-child(6) { left: 18%; animation-delay: 1.6s; } .fx-embers i:nth-child(7) { left: 80%; animation-delay: 1.9s; }
+@keyframes flicker { 0% { opacity: .75; transform: scale(.97) translateY(1px); } 100% { opacity: 1; transform: scale(1.06) translateY(-2px); } }
+@keyframes emberRise { 0% { opacity: 0; transform: translateY(0) scale(1); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-26px) translateX(3px) scale(.5); } }
+/* legend foil: holographic ring, turning light rays, twinkling stars and a rainbow glow */
+.tier-foil .ring::before { inset: 0; border-radius: 50%; background: linear-gradient(115deg, #ff9ec4, #ffe07a, #8fffc9, #7cc8ff, #c39bff, #ff9ec4, #ffe07a); background-size: 300% 300%; animation: foilShift 3.5s ease-in-out infinite; }
+.tier-foil .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); background-size: 250% 100%; animation: foilSweep 2.6s ease-in-out infinite; mix-blend-mode: overlay; }
+.tier-foil { animation: foilGlow 4s linear infinite; }
+.fx-rays { position: absolute; inset: -22px; border-radius: 50%; z-index: 0; pointer-events: none; opacity: .55;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 240, 200, .55) 0 5deg, transparent 5deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 35%, transparent 70%); mask: radial-gradient(circle, #000 35%, transparent 70%); animation: frameSpin 16s linear infinite; }
+.fx-stars { position: absolute; inset: -14px; z-index: 4; pointer-events: none; }
+.fx-stars i { position: absolute; font-style: normal; font-size: 10px; color: #fff; text-shadow: 0 0 6px #ffe6ff, 0 0 10px #9fd8ff; opacity: 0; animation: twinkle 2.4s ease-in-out infinite; }
+.fx-stars i:nth-child(1) { left: 2%; top: 12%; } .fx-stars i:nth-child(2) { right: 0; top: 4%; animation-delay: .6s; font-size: 13px; } .fx-stars i:nth-child(3) { right: 4%; bottom: 10%; animation-delay: 1.2s; }
+.fx-stars i:nth-child(4) { left: 6%; bottom: 4%; animation-delay: 1.8s; font-size: 8px; } .fx-stars i:nth-child(5) { left: 46%; top: -6%; animation-delay: .9s; font-size: 9px; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.5) rotate(0); } 50% { opacity: 1; transform: scale(1.15) rotate(20deg); } }
+@keyframes foilGlow { 0% { filter: drop-shadow(0 0 9px rgba(255, 150, 200, .7)); } 33% { filter: drop-shadow(0 0 9px rgba(140, 255, 210, .7)); } 66% { filter: drop-shadow(0 0 9px rgba(130, 190, 255, .7)); } 100% { filter: drop-shadow(0 0 9px rgba(255, 150, 200, .7)); } }
+@keyframes frameSpin { to { transform: rotate(360deg); } }
+@keyframes foilShift { 50% { background-position: 100% 50%; } }
+@keyframes foilSweep { 0%, 100% { background-position: 120% 0; } 50% { background-position: -20% 0; } }
+/* level badge (hexagon) in the tier's metal */
+.lvl-badge.tier-bronze { background: linear-gradient(150deg, #e3a56c, #7a4a22); color: #1a1008; }
+.lvl-badge.tier-silver { background: linear-gradient(150deg, #f7f9fb, #8f969e); color: #16181b; }
+.lvl-badge.tier-gold { background: linear-gradient(150deg, #fff3c4, #c08b1d); color: #1c1404; }
+.lvl-badge.tier-steel { background: linear-gradient(150deg, #ffffff, #66717c 60%, #c9d1d8); color: #11161a; }
+.lvl-badge.tier-titanium { background: linear-gradient(150deg, #f0f8ff, #7d97ba 60%, #bfe3ff); color: #0d1622; }
+.lvl-badge.tier-ember { background: linear-gradient(150deg, #ffe08a, #ff5a12 55%, #b3200a); color: #1c0802; }
+.lvl-badge.tier-foil { background: linear-gradient(115deg, #ff9ec4, #ffe07a, #8fffc9, #7cc8ff, #c39bff, #ff9ec4); background-size: 300% 300%; animation: foilShift 3.5s ease-in-out infinite; color: #1a1420; }
+.lvl-badge.tier-plain, .lvl-badge[class*="tier-"] { padding: 0; }
+.lvl-badge > span { position: relative; z-index: 1; }
+/* the level card at level 40: a shimmering foil edge, a holo sheen and a few stars */
+.level-card.foil { position: relative; overflow: hidden; border: 2px solid transparent;
+  background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(115deg, #ff9ec4, #ffe07a, #8fffc9, #7cc8ff, #c39bff, #ff9ec4) border-box;
+  background-size: 100% 100%, 300% 300%; animation: foilEdge 4s ease-in-out infinite; box-shadow: 0 0 22px -6px rgba(195, 155, 255, .6); }
+.level-card.foil::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(115deg, rgba(255, 158, 196, .10) 0 14px, rgba(143, 255, 201, .10) 14px 28px, rgba(124, 200, 255, .10) 28px 42px, rgba(195, 155, 255, .10) 42px 56px),
+    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .22) 48%, transparent 66%);
+  background-size: 200% 100%, 260% 100%; animation: foilCardSweep 4s ease-in-out infinite; mix-blend-mode: screen; }
+.foil-stars { position: absolute; inset: 0; pointer-events: none; }
+.foil-stars i { position: absolute; font-style: normal; color: #fff; font-size: 11px; text-shadow: 0 0 6px #ffd6f5, 0 0 10px #a9dcff; opacity: 0; animation: twinkle 3s ease-in-out infinite; }
+.foil-stars i:nth-child(1) { left: 12%; top: 14%; } .foil-stars i:nth-child(2) { left: 46%; top: 8%; animation-delay: .8s; } .foil-stars i:nth-child(3) { right: 10%; bottom: 16%; animation-delay: 1.6s; } .foil-stars i:nth-child(4) { right: 30%; top: 20%; animation-delay: 2.2s; font-size: 8px; }
+@keyframes foilEdge { 50% { background-position: 0 0, 100% 50%; } }
+@keyframes foilCardSweep { 0%, 100% { background-position: 0 0, 130% 0; } 50% { background-position: 100% 0, -30% 0; } }
+.calm .lframe *, .calm .lframe .ring::before, .calm .lframe .ring::after, .calm .lframe, .calm .lvl-badge, .calm .level-card.foil, .calm .level-card.foil::after, .calm .foil-stars i { animation: none !important; }
+.calm .fx-embers, .calm .fx-stars, .calm .foil-stars, .calm .fx-spark { display: none; }
+/* rewards road */
+.road-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); opacity: .62; }
+.road-row.on { opacity: 1; }
+.road-frame { flex: none; }
+.road-frame .lframe > .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-weight: 800; font-size: .8rem; }
+.road-frame .tier-plain > .num { border: 2px solid var(--border); }
+
+/* Rank emblem (RankFrame) */
+.rank { position: relative; display: inline-block; flex: none; }
+.rank svg { position: relative; z-index: 2; overflow: visible; display: block; }
+.rank .fx-rays { inset: 0 0 12% 0; opacity: .35; }
+.rank .fx-flame { inset: -2% 4% 18% 4%; }
+.rank .fx-embers { inset: 10% 8% 30% 8%; }
+.rank .fx-stars { inset: -6% -6% 10% -6%; }
+.rank-glow { transform-origin: center; transform-box: fill-box; }
+.rank-steel .rank-glow, .rank-titanium .rank-glow, .rank-ember .rank-glow, .rank-foil .rank-glow { animation: rankGlow 4.5s ease-in-out infinite; }
+@keyframes rankGlow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.rank-titanium svg { filter: drop-shadow(0 0 3px rgba(120, 200, 255, .45)); }
+/* embers: few, slow, fading out just above the spikes */
+.rank .fx-embers i { animation-duration: 3.6s; width: 3px; height: 3px; box-shadow: 0 0 4px 1px rgba(255, 122, 31, .7); }
+.rank .fx-embers i:nth-child(n+5) { display: none; }
+.rank-foil svg { animation: foilGlowSoft 6s linear infinite; }
+@keyframes foilGlowSoft { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 150, 200, .45)); } 33% { filter: drop-shadow(0 0 3px rgba(140, 255, 210, .45)); } 66% { filter: drop-shadow(0 0 3px rgba(130, 190, 255, .45)); } }
+.calm .rank-glow, .calm .rank svg { animation: none !important; }

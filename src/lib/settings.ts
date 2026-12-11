@@ -13,5 +13,5 @@ export function applySettings(st: Settings) {
   const reduce = st.motion === 'reduce' || (st.motion === 'system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   el.classList.toggle('calm', reduce);
   const dark = st.mode === 'dark' || (st.mode === 'system' && !matchMedia('(prefers-color-scheme: light)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? (st.palette === 'ember' ? '#121014' : '#0e1116') : '#f6f2ef');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? (st.palette === 'green' ? '#0e1116' : '#121014') : '#f6f2ef');
 }

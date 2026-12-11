@@ -131,3 +131,30 @@ describe('wrapped', () => {
     expect(wrappedYear('2026-12-10')).toBe(2026);
   });
 });
+
+describe('level rewards', () => {
+  it('levels stop at 40 and take dedication', async () => {
+    const { levelOf, levelCost } = await import('../../src/lib/game');
+    expect(levelOf(1e9)).toMatchObject({ level: 40, max: true, progress: 1, title: 'Legend' });
+    let xp = 0; for (let n = 1; n < 40; n++) xp += levelCost(n);
+    expect(xp / 450).toBeGreaterThan(100); // an active user (~450 XP a week) needs 2+ years
+    expect(levelOf(xp - 1).level).toBe(39);
+  });
+  it('frames and freezes follow the reward level', async () => {
+    const { frameFor, bonusFreezes, bonusAi } = await import('../../src/lib/levels');
+    expect(frameFor(0)).toBe('plain');
+    expect([1, 5, 10, 15, 20, 25, 30, 39, 40].map(frameFor)).toEqual(['plain', 'bronze', 'silver', 'gold', 'steel', 'titanium', 'ember', 'ember', 'foil']);
+    expect([0, 9, 10, 25, 35, 40].map((l) => bonusFreezes(l))).toEqual([0, 0, 1, 2, 3, 3]);
+    expect(bonusAi(40)).toBe(20);
+  });
+  it('extra freezes only count with a reward level (an account)', () => {
+    const days = Array.from({ length: 20 }, (_, i) => `2026-11-${String(i + 10).padStart(2, '0')}`).filter((d) => !['2026-11-14', '2026-11-18', '2026-11-22'].includes(d));
+    const entries = days.map((d, i) => ({ id: 'e' + i, date: d, meal: 'lunch' as const, foodId: 'f', name: 'x', grams: 1, nutrients: {} }));
+    vi.setSystemTime(new Date('2026-11-29T12:00:00'));
+    const base = st({ entries });
+    return import('../../src/lib/achievements').then(({ loggingStreak }) => {
+      expect(loggingStreak(base).count).toBeLessThan(15); // 3 missed days, only 2 freezes
+      expect(loggingStreak({ ...base, celebrated: { rewardLevel: 10 } }).count).toBe(17);
+    });
+  });
+});

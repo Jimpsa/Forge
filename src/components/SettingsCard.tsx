@@ -2,6 +2,7 @@ import { trs } from '../i18n';
 import type { Settings } from '../types';
 import { mutate, useAppState } from '../lib/storage';
 import { settingsOf } from '../lib/settings';
+import { GOLD_THEME_LEVEL } from '../lib/levels';
 import { celebrate, haptic } from '../lib/fx';
 import { Seg } from './ui';
 import { LANGS, tr } from '../i18n';
@@ -26,7 +27,8 @@ export function SettingsCard() {
           <Seg value={st.units ?? 'metric'} onChange={(v) => set({ units: v as Settings['units'] })} options={[{ value: 'metric', label: tr('Grams & ml') }, { value: 'cups', label: tr('Cups') }]} />
           {st.units === 'cups' && <div className="tiny muted" style={{ marginTop: 4 }}>{tr('Drinks, oats, rice, yogurt and similar are shown in US cups (240 ml); other foods stay in grams.')}</div>}</div>
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Colours")}</div>
-          <Seg value={st.palette} onChange={(v) => set({ palette: v })} options={[{ value: 'ember', label: tr("Ember") }, { value: 'green', label: tr("Green") }]} /></div>
+          <Seg value={st.palette} onChange={(v) => set({ palette: v })} options={[{ value: 'ember', label: tr("Ember") }, { value: 'green', label: tr("Green") }, ...((s.celebrated?.rewardLevel ?? 0) >= GOLD_THEME_LEVEL ? [{ value: 'gold' as const, label: tr("Gold") }] : [])]} />
+          {(s.celebrated?.rewardLevel ?? 0) < GOLD_THEME_LEVEL && <p className="tiny muted" style={{ margin: '6px 0 0' }}>{tr('🔒 Gold theme unlocks at level 15 (with a free Voimo account).')}</p>}</div>
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Theme")}</div>
           <Seg value={st.mode} onChange={(v) => set({ mode: v })} options={[{ value: 'dark', label: tr("Dark") }, { value: 'light', label: tr("Light") }, { value: 'system', label: tr("Follow phone") }]} /></div>
         <div><div className="small" style={{ marginBottom: 4 }}>{tr("Motion")}</div>

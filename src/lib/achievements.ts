@@ -5,6 +5,7 @@ import { allExercises, e1rm, exerciseHistory, sessionVolume, weeklySummaries, wo
 import { foodCategory, weightTrend } from './coach';
 import { addDays, parseDate, today, weekStart } from './util';
 import { locale } from '../i18n';
+import { bonusFreezes } from './levels';
 
 // ---------------- Streak (forgiving) ----------------
 
@@ -17,13 +18,14 @@ export type DayState = 'log' | 'freeze' | 'miss' | 'future' | 'pending';
 export function loggingStreak(s: AppState) {
   const t = today();
   const freezes = new Set<string>();
+  const perMonth = FREEZES_PER_MONTH + bonusFreezes(s.celebrated?.rewardLevel);
   const used: Record<string, number> = {};
   let d = logged(s, t) ? t : addDays(t, -1); // today not logged yet doesn't break anything
   let count = 0;
   for (let i = 0; i < 2000; i++) {
     if (logged(s, d)) { count++; d = addDays(d, -1); continue; }
     const m = d.slice(0, 7);
-    if (count > 0 && (used[m] ?? 0) < FREEZES_PER_MONTH && logged(s, addDays(d, -1))) { used[m] = (used[m] ?? 0) + 1; freezes.add(d); d = addDays(d, -1); continue; }
+    if (count > 0 && (used[m] ?? 0) < perMonth && logged(s, addDays(d, -1))) { used[m] = (used[m] ?? 0) + 1; freezes.add(d); d = addDays(d, -1); continue; }
     break;
   }
   const ws = weekStart(t);
@@ -32,7 +34,7 @@ export function loggingStreak(s: AppState) {
     const state: DayState = day > t ? 'future' : logged(s, day) ? 'log' : freezes.has(day) ? 'freeze' : day === t ? 'pending' : 'miss';
     return { date: day, state, today: day === t };
   });
-  return { count, freezesLeft: FREEZES_PER_MONTH - (used[t.slice(0, 7)] ?? 0), week };
+  return { count, freezesLeft: perMonth - (used[t.slice(0, 7)] ?? 0), perMonth, week };
 }
 
 // ---------------- Perfect day ----------------

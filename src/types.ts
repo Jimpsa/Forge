@@ -199,7 +199,7 @@ export interface CycleSettings {
 }
 
 export interface Settings {
-  palette: 'ember' | 'green';
+  palette: 'ember' | 'green' | 'gold'; // gold unlocks at level 15
   mode: 'system' | 'dark' | 'light';
   celebrations: boolean;
   vibration: boolean;
@@ -219,6 +219,8 @@ export interface Celebrated {
   badges?: Record<string, string>; // badge id -> date earned
   recapSeen?: string; // week start of the last recap opened
   prepDone?: string[]; // gut-reset prep reminders the user ticked off
+  level?: number; // highest level reached and celebrated
+  rewardLevel?: number; // level whose rewards are active: level rewards are an extra for (free) account holders, 0 when signed out
 }
 
 export interface SavedProgram {

@@ -9,7 +9,7 @@ import { requestOpenBuilder, startWorkout } from './Train';
 import { ReadinessCard } from '../components/Readiness';
 import { CycleCard } from '../components/Cycle';
 import { RecapCard, RingsCard, StreakCard } from '../components/Rewards';
-import { LevelCard, WrappedCard } from '../components/Game';
+import { LevelCard, LevelFrame, WrappedCard } from '../components/Game';
 import { programInfo } from '../lib/program';
 import { PrepCard } from '../components/Prep';
 import { BackupNudge } from '../components/BackupNudge';
@@ -76,7 +76,7 @@ export function Today({ go }: { go: (t: Tab) => void }) {
   return (
     <div>
       <div className="hello">
-        <div className="avatar" aria-hidden="true">{(name || 'F')[0].toUpperCase()}</div>
+        <LevelFrame size={64} center={(name || 'F')[0].toUpperCase()} />
         <div className="grow"><div className="hi">{tr(greet)}</div><div className="name">{name || 'Voimo'}</div></div>
         <button className="orb" style={{ color: 'var(--muted)' }} onClick={() => go('profile')} aria-label={tr('Profile')}><Gear /></button>
       </div>

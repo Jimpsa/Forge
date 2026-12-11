@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Check, Lock, Gift } from 'lucide-react';
 import { mutate, useAppState } from '../lib/storage';
+import { useAccount } from '../lib/cloud';
+import { RankFrame } from './RankFrame';
+import { FRAMES, REWARDS, frameFor, type FrameId } from '../lib/levels';
 import { challengesFor, hiddenBadges, levelOf, monthlyMedals, weeklyGoal, wrapped, wrappedSeason, wrappedYear, xpBreakdown } from '../lib/game';
 import { fmt, parseDate, today } from '../lib/util';
 import { Icon } from './Icon';
@@ -8,6 +11,37 @@ import { Sheet } from './ui';
 import { settingsOf } from '../lib/settings';
 import { shareText } from './Rewards';
 import { tr, trs, locale } from '../i18n';
+
+// ---------------- Level frames ----------------
+
+/** The rank emblem around your profile picture: more ornate with your level (an extra for account holders). */
+export function LevelFrame({ center, size = 76, level, tier: forced, fx = true }: { center: string; size?: number; level?: number; tier?: FrameId; fx?: boolean }) {
+  const s = useAppState();
+  const tier = forced ?? frameFor(s.celebrated?.rewardLevel ?? 0);
+  return <RankFrame tier={tier} size={size} center={center} level={level} fx={fx} />;
+}
+
+function RewardsRoad({ level }: { level: number }) {
+  const { user } = useAccount();
+  const active = user ? level : 0;
+  const levels = [...new Set(REWARDS.map((r) => r.level))];
+  return (
+    <div style={{ marginTop: 14 }}>
+      <h3 style={{ margin: '0 0 6px' }}>{tr('Level rewards')}</h3>
+      <p className="tiny muted" style={{ margin: '0 0 8px' }}>{user ? tr('Rewards unlock as you level up. They are an extra for account holders.') : tr('Level rewards are an extra for Voimo account holders. The account is free and optional: XP and levels work without it. Sign in under Profile → Account & backup.')}</p>
+      {levels.map((lv) => (
+        <div key={lv} className={'road-row' + (active >= lv ? ' on' : '')}>
+          <div className="road-frame"><LevelFrame tier={frameFor(lv)} fx={false} size={44} center={String(lv)} /></div>
+          <div className="grow small">
+            {REWARDS.filter((r) => r.level === lv).map((r) => <div key={r.name}><strong>{tr(r.name)}</strong>{r.later ? <span className="tiny muted"> · {tr('when the AI coach launches')}</span> : null}</div>)}
+          </div>
+          <span className="tiny muted">{active >= lv ? '✓' : level >= lv ? tr('Sign in') : '🔒'}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+void FRAMES;
 
 // ---------------- Level & XP ----------------
 
@@ -20,13 +54,16 @@ export function LevelCard({ compact }: { compact?: boolean }) {
   // so a sheet inside the clickable card would reopen itself when you tap ✕ or the backdrop.
   return (
     <>
-    <div className="card level-card" onClick={() => setOpen(true)} style={{ cursor: 'pointer' }}>
+    <div className={'card level-card' + ((s.celebrated?.rewardLevel ?? 0) >= 40 ? ' foil' : '')} onClick={() => setOpen(true)} style={{ cursor: 'pointer' }}>
+      {(s.celebrated?.rewardLevel ?? 0) >= 40 && <span className="foil-stars" aria-hidden="true">{[0, 1, 2, 3].map((i) => <i key={i}>✦</i>)}</span>}
       <div className="row" style={{ gap: 14 }}>
-        <div className="lvl-badge"><span className="num">{L.level}</span></div>
+        {frameFor(s.celebrated?.rewardLevel ?? 0) === 'plain'
+          ? <div className="lvl-badge"><span className="num">{L.level}</span></div>
+          : <LevelFrame size={70} center={(s.profile.name || 'V')[0].toUpperCase()} level={L.level} />}
         <div className="grow">
           <div className="row between"><strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.15rem' }}>{tr(L.title)}</strong><span className="small muted num">{fmt(xp.total)} XP</span></div>
           <div className="xpbar"><i style={{ width: `${Math.max(3, L.progress * 100)}%` }} /></div>
-          <div className="tiny muted">{tr('{v0} XP to level {v1}', { v0: fmt(L.need - L.into), v1: L.level + 1 })}</div>
+          <div className="tiny muted">{L.max ? tr('Max level reached. Legend status ✦') : tr('{v0} XP to level {v1}', { v0: fmt(L.need - L.into), v1: L.level + 1 })}</div>
         </div>
       </div>
       {!compact && <p className="tiny muted" style={{ marginTop: 8 }}>{tr('Every workout, PR, logged day and goal earns XP. Tap to see where yours came from.')}</p>}
@@ -38,6 +75,7 @@ export function LevelCard({ compact }: { compact?: boolean }) {
           </div>
         ))}
         <p className="tiny muted" style={{ marginTop: 10 }}>{tr('XP is counted from your history, so nothing is lost if you reinstall.')}</p>
+        <RewardsRoad level={L.level} />
       </Sheet>
     </>
   );

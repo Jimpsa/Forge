@@ -5,6 +5,7 @@ import type { AppState, Session } from '../types';
 import { allExercises, e1rm, exerciseHistory, sessionVolume, workingSets } from './training';
 import { dailyTargets, entriesFor, sum } from './nutrition';
 import { loggingStreak, newlyEarned } from './achievements';
+import { MAX_LEVEL } from './levels';
 import { addDays, parseDate, toDateKey, today, weekStart } from './util';
 
 // ---------------- XP & levels ----------------
@@ -41,13 +42,15 @@ export function xpBreakdown(s: AppState) {
   return { parts, total: parts.reduce((a, p) => a + p.xp, 0) };
 }
 
-/** XP needed to go from level n to n+1: grows gently so early levels come fast (quick wins), later ones mean something. */
-export const levelCost = (n: number) => Math.round(150 + 60 * (n - 1) ** 1.35);
+/** XP needed to go from level n to n+1: early levels come fast (quick wins). For an active user (~450 XP a week)
+ *  level 10 takes about 2 months, level 20 about 7, level 30 about 1.3 years and level 40 is a 2–3 year goal. */
+export const levelCost = (n: number) => Math.round(150 + 50 * (n - 1) ** 1.1);
 export const TITLES = ['Rookie', 'Regular', 'Grinder', 'Athlete', 'Iron', 'Steel', 'Titan', 'Legend'];
 export function levelOf(xp: number) {
   let lvl = 1, rest = xp;
-  while (rest >= levelCost(lvl)) { rest -= levelCost(lvl); lvl++; }
-  return { level: lvl, into: rest, need: levelCost(lvl), progress: rest / levelCost(lvl), title: TITLES[Math.min(TITLES.length - 1, Math.floor((lvl - 1) / 5))] };
+  while (lvl < MAX_LEVEL && rest >= levelCost(lvl)) { rest -= levelCost(lvl); lvl++; }
+  const max = lvl >= MAX_LEVEL;
+  return { level: lvl, into: max ? levelCost(lvl) : rest, need: levelCost(lvl), progress: max ? 1 : rest / levelCost(lvl), max, title: TITLES[Math.min(TITLES.length - 1, Math.floor((lvl - 1) / 5))] };
 }
 
 // ---------------- Weekly training goal (forgiving: weeks, not days) ----------------
