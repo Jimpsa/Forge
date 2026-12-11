@@ -61,8 +61,16 @@ function make({ muscles, view = 'side', keys, equip = () => () => {}, loop = fal
     if (seg) phases = [[seg[0], ks[0], ks[0]], [seg[1], ks[0], ks[1]], [seg[2], ks[1], ks[1]], [seg[3], ks[1], ks[0]], [seg[4], ks[0], ks[0]]];
     else if (loop) phases = ks.map((k, i) => [0.8, k, ks[(i + 1) % ks.length]]);
     else { phases = [[0.3, ks[0], ks[0]]]; for (let i = 0; i < ks.length - 1; i++) phases.push([0.75, ks[i], ks[i + 1]]); phases.push([0.3, ks.at(-1), ks.at(-1)]); for (let i = ks.length - 1; i > 0; i--) phases.push([0.7, ks[i], ks[i - 1]]); }
-    const tl = timeline(phases);
-    return { muscles, view, cam: { pos: V(1.2, 1.1, 3.4), look: V(0, 0.8, 0) }, frame(t) { const p = tl(t); fig.pose(p); fig.scene.updateMatrixWorld(true); update(fig, p); } };
+    // Hands: if they stay put in the world (bar, floor, bench) keep them there; otherwise move them with the body
+    // (relative to the shoulders) so arms never stretch past their length mid-movement.
+    const fixedH = [0, 1].map((i) => ks.every((k) => k.hands[i].distanceTo(ks[0].hands[i]) < 0.005));
+    const fixed = fixedH[0] && fixedH[1];
+    if (!fixed) for (const k of ks) { const S = shoulders(fig, k); k._rel = [k.hands[0].clone().sub(S.L), k.hands[1].clone().sub(S.R)]; }
+    const tl = timeline(phases.map(([d, a, b]) => [d, a, b]));
+    return { muscles, view, cam: { pos: V(1.2, 1.1, 3.4), look: V(0, 0.8, 0) }, frame(t) {
+      const p = tl(t);
+      if (!fixed && p._rel) { const S = shoulders(fig, p); p.hands = [S.L.clone().add(p._rel[0]), S.R.clone().add(p._rel[1])].map((h, i) => { if (fixedH[i]) return ks[0].hands[i].clone(); const s0 = i ? S.R : S.L; const d = h.clone().sub(s0); return d.length() > ARM * 0.995 ? s0.clone().add(d.setLength(ARM * 0.995)) : h; }); }
+      fig.pose(p); fig.scene.updateMatrixWorld(true); update(fig, p); } };
   };
 }
 // equipment that follows the hands
@@ -235,7 +243,8 @@ function lungePose(fig, { front = 0.42, back = -0.5, down = 0.42, which = 'L', b
   const h = hold === 'rack' ? hands(fig, { ...p, elbowPole: [V(0.3, -1, 0.4), V(0.3, -1, -0.4)] }, (s, side) => s.clone().add(V(0.12, 0.0, side * -0.06))) : hands(fig, p, (s, side) => toward(s, V(0.02, -1, side * 0.1), ARM * 0.98));
   return { ...p, ...h, handDir: hold === 'rack' ? UP : DOWN };
 }
-const standFrom = (fig, l) => { const p = { ...l, pelvis: V(l.pelvis.x, 0.93, 0) }; return { ...p, ...(l.handDir === UP ? hands(fig, p, (s, side) => s.clone().add(V(0.12, 0, side * -0.06))) : hands(fig, p, (s, side) => toward(s, V(0.02, -1, side * 0.1), ARM * 0.98))) }; };
+const legReachY = (ank, x) => Math.min(...ank.map((a) => a.y + Math.sqrt(Math.max(0, 0.875 ** 2 - (a.x - x) ** 2))));
+const standFrom = (fig, l) => { const p = { ...l, pelvis: V(l.pelvis.x, Math.min(0.93, legReachY(l.ankles, l.pelvis.x) - 0.01), 0) }; return { ...p, ...(l.handDir === UP ? hands(fig, p, (s, side) => s.clone().add(V(0.12, 0, side * -0.06))) : hands(fig, p, (s, side) => toward(s, V(0.02, -1, side * 0.1), ARM * 0.98))) }; };
 def('Split Squat', { muscles: ['quads', 'glutes'], keys: (fig) => { const lo = lungePose(fig, { front: 0.36, back: -0.46, down: 0.4 }); return [standFrom(fig, lo), lo]; } });
 def('Bulgarian Split Squat', { muscles: ['quads', 'glutes'], keys: (fig) => {
   const lo = lungePose(fig, { front: 0.32, down: 0.4, backOn: V(-0.62, 0.5, -0.11), a: 0.18 }); lo.footDir = [V(1, 0, 0), V(0.2, 1, 0)]; lo.kneePole = [V(1, 0.1, 0), V(0.2, -1, 0)];
@@ -301,20 +310,20 @@ function plankLine(fig, { shoulderY, handsZ = 0.24, pelvisX = 0, feetZ = 0.1, ar
   const S = shoulders(fig, p);
   return { ...p, hands: arms === 'straight' ? [V(S.L.x, 0.04, handsZ), V(S.R.x, 0.04, -handsZ)] : [V(S.L.x + 0.02, 0.04, handsZ), V(S.R.x + 0.02, 0.04, -handsZ)] };
 }
-function pushKeys(fig, { z = 0.25, elbows = 0.4 } = {}) {
-  const hi = plankLine(fig, { shoulderY: 0.66, handsZ: z });
+function pushKeys(fig, { z = 0.25, elbows = 0.4, top = 0.66 } = {}) {
+  const hi = plankLine(fig, { shoulderY: top, handsZ: z });
   const lo = { ...hi, elbowPole: [V(-1, 0.4, elbows), V(-1, 0.4, -elbows)] };
   // lower as one piece: rotate about the toes until the chest is a fist above the floor, hands stay put
   const lo2 = plankLine(fig, { shoulderY: 0.2, handsZ: z });
   return [{ ...hi, elbowPole: lo.elbowPole }, { ...lo2, hands: hi.hands, elbowPole: lo.elbowPole }];
 }
 def('Push-Up', { muscles: ['chest', 'triceps', 'shoulders', 'abs'], keys: (fig) => pushKeys(fig) });
-def('Diamond Push-Up', { muscles: ['triceps', 'chest'], keys: (fig) => pushKeys(fig, { z: 0.05, elbows: 0.1 }) });
+def('Diamond Push-Up', { muscles: ['triceps', 'chest'], keys: (fig) => pushKeys(fig, { z: 0.05, elbows: 0.1, top: 0.6 }) });
 def('Pike Push-Up', { muscles: ['shoulders', 'triceps'], keys: (fig) => {
   // hips high, trunk pointing down to the hands, head lowers between the hands
-  const mk = (sy) => { const a = deg(150); const p = STAND({ pelvis: V(0, 0.95, 0), ...lean(a, { head: a + 0.2 }), pelvisLean: a, ankles: [V(-0.62, 0.07, 0.12), V(-0.62, 0.07, -0.12)], footDir: [V(1, -0.6, 0), V(1, -0.6, 0)], kneePole: [V(1, 0, 0), V(1, 0, 0)], elbowPole: [V(-0.6, 0.3, 0.5), V(-0.6, 0.3, -0.5)], handDir: FWD });
+  const mk = (sy) => { const a = deg(150); const p = STAND({ pelvis: V(0, 0.95, 0), ...lean(a, { head: a + 0.2 }), pelvisLean: a, ankles: [V(-0.3, 0.07, 0.12), V(-0.3, 0.07, -0.12)], footDir: [V(1, -0.6, 0), V(1, -0.6, 0)], kneePole: [V(1, 0, 0), V(1, 0, 0)], elbowPole: [V(-0.6, 0.3, 0.5), V(-0.6, 0.3, -0.5)], handDir: FWD });
     p.pelvis.y = sy; const S = shoulders(fig, p); return { ...p, _hx: S.C.x }; };
-  const hi = mk(0.98), lo = mk(0.82);
+  const hi = mk(0.86), lo = mk(0.81);
   const h = [V(hi._hx + 0.05, 0.04, 0.22), V(hi._hx + 0.05, 0.04, -0.22)];
   return [{ ...hi, hands: h }, { ...lo, hands: h }];
 } });
@@ -429,6 +438,9 @@ function bridgeKeys(fig, { bench = 0.42, feetX = 0.42, oneLeg = false }) {
     return p; };
   // on a bench the shoulders sit higher than the hips at the bottom; on the floor they stay on the floor and the hips rise above them
   const lo = mk(bench ? 0.3 : 0.12, bench ? deg(-55) : deg(-92)), hi = mk(bench ? 0.53 : 0.34, bench ? deg(-88) : deg(-114));
+  if (!bench) for (const q of [lo, hi]) { // upper back on the floor: tilt the trunk until the base of the neck is just above it
+    const a = bisect((x) => { q.pelvisLean = x; q.lumbar = x; q.thorax = x - 0.05; return fig.pose({ ...q, hands: [V(), V()] }).C7.y - 0.13; }, deg(-140), deg(-80));
+    q.pelvisLean = a; q.lumbar = a; q.thorax = a - 0.05; q.head = deg(-80); }
   const hh = (p) => (bench ? hands(fig, p, (s, side) => V(s.x + 0.1, bench + 0.02, side * 0.32)) : hands(fig, p, (s, side) => V(p.pelvis.x - 0.05, 0.04, side * 0.3)));
   return [{ ...lo, ...hh(lo) }, { ...hi, ...hh(hi) }];
 }
@@ -439,7 +451,9 @@ def('Glute Bridge', { muscles: ['glutes', 'hams'], keys: (fig) => bridgeKeys(fig
 def('Sliding Leg Curl', { muscles: ['hams', 'glutes'], keys: (fig) => {
   const mk = (feetX, hipY, a) => { const p = STAND({ pelvis: V(0, hipY, 0), pelvisLean: a, lumbar: a, thorax: a, head: a + 0.2, ankles: [V(feetX, 0.06, 0.13), V(feetX, 0.06, -0.13)], kneePole: [V(0.2, 1, 0.15), V(0.2, 1, -0.15)], footDir: [V(0.4, 1, 0), V(0.4, 1, 0)] });
     return { ...p, ...hands(fig, p, (s, side) => V(p.pelvis.x - 0.1, 0.04, side * 0.3)) }; };
-  return [mk(0.86, 0.24, deg(-104)), mk(0.38, 0.34, deg(-114))];
+  const out = [mk(0.86, 0.24, deg(-104)), mk(0.38, 0.34, deg(-114))];
+  for (const q of out) { const a = bisect((x) => { q.pelvisLean = x; q.lumbar = x; q.thorax = x; return fig.pose({ ...q, hands: [V(), V()] }).C7.y - 0.13; }, deg(-140), deg(-80)); q.pelvisLean = a; q.lumbar = a; q.thorax = a; q.head = deg(-80); Object.assign(q, hands(fig, q, (s2, side) => V(q.pelvis.x - 0.1, 0.04, side * 0.3))); }
+  return out;
 }, equip: (scene) => { const w = [wheel(scene)]; return (fig) => w[0].position.copy(fig.joints.Lankle.position).add(V(0, -0.04, 0)); } });
 def('Cable Kickback', { muscles: ['glutes', 'hams'], keys: (fig) => {
   const mk = (back) => { const p = STAND({ ...lean(0.42), pelvis: V(-0.04, 0.92, 0), ankles: [V(0.05, 0.07, 0.1), V(-0.12 - 0.5 * back, 0.1 + 0.42 * back, -0.1)], footDir: [V(1, 0, 0), V(1, -0.5 * back, 0)], kneePole: [V(1, 0, 0), V(1, -0.3, 0)], handDir: FWD, elbowPole: [V(-1, -0.2, 0.2), V(-1, -0.2, -0.2)] });
@@ -449,7 +463,7 @@ def('Cable Kickback', { muscles: ['glutes', 'hams'], keys: (fig) => {
 def('Cable Pull-Through', { muscles: ['glutes', 'hams'], keys: (fig) => {
   const top = STAND({ ankles: [V(0, 0.07, 0.2), V(0, 0.07, -0.2)], toeOut: deg(15) });
   const bottom = STAND({ ...lean(1.15, { head: 0.8 }), pelvis: V(-0.2, 0.86, 0), ankles: top.ankles, toeOut: deg(15) });
-  const h = (p, back) => hands(fig, p, (s) => V(back ? -0.05 : 0.08, back ? 0.42 : 0.82, 0)).hands;
+  const h = (p, back) => hands(fig, p, (s) => toward(s, back ? V(-0.45, -1, 0) : V(0.12, -1, 0), ARM * 0.97).setZ(0)).hands;
   return [{ ...top, hands: h(top, false), handDir: DOWN }, { ...bottom, hands: h(bottom, true), handDir: pair(V(-0.6, -1, 0)) }];
 }, equip: (scene) => cable(scene, V(-0.8, 0.12, 0)) });
 def('45° Back Extension', { muscles: ['lowback', 'glutes', 'hams'], keys: (fig) => {
@@ -468,8 +482,8 @@ def('Banded Lateral Walk', { view: 'front', muscles: ['glutes'], keys: (fig) => 
 // ================= CORE =================
 def('Plank (reps = seconds)', { muscles: ['abs', 'obliques', 'shoulders'], keys: (fig) => {
   // forearm plank: elbows under the shoulders, body straight; a slow breath so it doesn't look frozen
-  const mk = (hip) => { const p = plankLine(fig, { shoulderY: 0.3, hip }); const S = shoulders(fig, p);
-    return { ...p, elbowPole: [V(-0.2, -1, 0.1), V(-0.2, -1, -0.1)], handDir: FWD, hands: [V(S.L.x + 0.3, 0.05, 0.1), V(S.R.x + 0.3, 0.05, -0.1)] }; };
+  const mk = (hip) => { const p = plankLine(fig, { shoulderY: 0.39, hip }); const S = shoulders(fig, p);
+    return { ...p, elbowPole: [V(-0.6, -1, 0.1), V(-0.6, -1, -0.1)], handDir: FWD, hands: [V(S.L.x + 0.27, 0.06, 0.1), V(S.R.x + 0.27, 0.06, -0.1)] }; };
   return [mk(0), mk(0.03)];
 }, tempo: [0.5, 1.5, 0.5, 1.5, 0.5] });
 def('Ab Wheel Rollout', { muscles: ['abs', 'lowback', 'shoulders'], keys: (fig) => {
@@ -477,12 +491,12 @@ def('Ab Wheel Rollout', { muscles: ['abs', 'lowback', 'shoulders'], keys: (fig) 
   const mk = (a, reach) => { const p = STAND({ pelvis: V(0, 0.5, 0), ...lean(a, { head: a - 0.2 }), ankles: [V(-0.44, 0.07, 0.1), V(-0.44, 0.07, -0.1)], kneePole: [V(1, -0.2, 0.1), V(1, -0.2, -0.1)], footDir: [V(-1, 0.2, 0), V(-1, 0.2, 0)], handDir: DOWN });
     // knees stay on the floor: move the pelvis along the thigh as the body tips forward
     const k = V(0.0, 0.06, 0); p.pelvis = k.clone().add(V(Math.sin(a * 0.55), Math.cos(a * 0.55), 0).multiplyScalar(0.44));
-    const S = shoulders(fig, p); return { ...p, hands: zpair(V(S.C.x + reach, 0.1, 0), 0.08), elbowPole: [V(-1, 0.3, 0.3), V(-1, 0.3, -0.3)] }; };
+    const S = shoulders(fig, p); const dy = S.C.y - 0.1; const maxX = Math.sqrt(Math.max(0, (ARM * 0.97) ** 2 - dy * dy)); return { ...p, hands: zpair(V(S.C.x + Math.min(reach, maxX), 0.1, 0), 0.08), elbowPole: [V(-1, 0.3, 0.3), V(-1, 0.3, -0.3)] }; };
   return [mk(0.9, 0.05), mk(1.4, 0.55)];
 }, equip: (scene) => { const w = wheel(scene); return (fig) => w.position.copy(grips(fig)).setY(0.1); } });
 def('Dead Bug', { muscles: ['abs', 'obliques'], keys: (fig) => {
   // on the back, arms up, hips and knees at 90°; lower the opposite arm and leg, then switch
-  const mk = (lArm, rLeg, rArm, lLeg) => { const p = STAND({ pelvis: V(0, 0.1, 0), pelvisLean: deg(-90), lumbar: deg(-92), thorax: deg(-92), head: deg(-85), kneePole: [V(0.3, 1, 0.1), V(0.3, 1, -0.1)], handDir: UP });
+  const mk = (lArm, rLeg, rArm, lLeg) => { const p = STAND({ pelvis: V(0, 0.11, 0), pelvisLean: deg(-90), lumbar: deg(-90), thorax: deg(-88), head: deg(-75), kneePole: [V(0.3, 1, 0.1), V(0.3, 1, -0.1)], handDir: UP });
     const hip = p.pelvis; const leg = (ext) => (ext ? V(hip.x + 0.86, 0.12, 0) : V(hip.x + 0.44, 0.52, 0));
     p.ankles = [leg(lLeg).setZ(0.11), leg(rLeg).setZ(-0.11)];
     const S = shoulders(fig, p); const arm = (s, ext) => (ext ? s.clone().add(V(-ARM * 0.95, 0.08, 0)) : s.clone().add(V(0.02, ARM * 0.97, 0)));
@@ -502,8 +516,8 @@ def('Cable Crunch', { muscles: ['abs', 'obliques'], keys: (fig) => {
     const r = fig.pose({ ...p, hands: [V(), V()] }); const h = r.C7.clone().add(r.upOf(a).multiplyScalar(0.12)).add(r.fwdOf(a).multiplyScalar(0.12)); return { ...p, hands: zpair(h, 0.08) }; };
   return [mk(0.3, 0.2), mk(1.6, 1.05)];
 }, equip: (scene) => cable(scene, V(0.3, 2.25, 0)) });
-def('Kettlebell Russian Twist', { view: 'front', muscles: ['obliques', 'abs'], keys: (fig) => {
-  const mk = (side) => { const p = STAND({ pelvis: V(0, 0.12, 0), ...lean(-0.75, { head: -0.4 }), ankles: [V(0.6, 0.2, 0.1), V(0.6, 0.2, -0.1)], kneePole: [V(0.2, 1, 0.2), V(0.2, 1, -0.2)], footDir: [V(1, 0.3, 0), V(1, 0.3, 0)], handDir: FWD, elbowPole: [V(0, -1, 0.5), V(0, -1, -0.5)] });
+def('Kettlebell Russian Twist', { muscles: ['obliques', 'abs'], keys: (fig) => {
+  const mk = (side) => { const p = STAND({ pelvis: V(0, 0.12, 0), ...lean(-0.75, { head: -0.4 }), ankles: [V(0.52, 0.3, 0.1), V(0.52, 0.3, -0.1)], kneePole: [V(0.2, 1, 0.05), V(0.2, 1, -0.05)], footDir: [V(1, 0.3, 0), V(1, 0.3, 0)], handDir: FWD, elbowPole: [V(0, -1, 0.5), V(0, -1, -0.5)] });
     const S = shoulders(fig, p); const c = S.C.clone().add(V(0.3, -0.2, side * 0.3)); return { ...p, hands: [c.clone().add(V(0, 0, 0.06)), c.clone().add(V(0, 0, -0.06))] }; };
   return [mk(1), mk(-1)];
 }, equip: withKB, tempo: [0.2, 0.9, 0.2, 0.9, 0.2] });
@@ -531,7 +545,7 @@ function oneArmKeys(fig, phases) {
   const hikeP = STAND({ ...st, ...lean(1.0, { head: 0.7 }), pelvis: V(-0.17, 0.83, 0), elbowPole: [V(-1, 0, 0.2), V(-1, 0, -0.2)] });
   const S = shoulders(fig, hikeP);
   const free = (s, P) => P.R.clone().add(V(0.04, -0.58, -0.1));
-  const hike = { ...hikeP, hands: [V(S.C.x - 0.22, 0.52, 0.04), free(null, S)], handDir: [V(-0.5, -1, 0), DOWN[1]] };
+  const hike = { ...hikeP, hands: [toward(S.L, V(-0.4, -1, -0.25), ARM * 0.97), free(null, S)], handDir: [V(-0.5, -1, 0), DOWN[1]] };
   const top = STAND({ ...st });
   const T = shoulders(fig, top);
   const out = { hike };
@@ -569,19 +583,19 @@ def('Kettlebell Windmill', { muscles: ['obliques', 'shoulders', 'hams', 'glutes'
   const lowP = STAND({ ...st, ...lean(1.25, { head: -0.4 }), pelvis: V(-0.16, 0.9, 0), kneePole: [V(1, 0, 0.1), V(1, 0.1, -0.5)] });
   const L = shoulders(fig, lowP);
   return [{ ...top, elbowPole: [V(0, -0.2, 1), V(-1, 0, -0.2)], hands: [T.L.clone().add(V(0, ARM * 0.97, 0)), T.R.clone().add(V(0.02, -0.6, -0.05))], handDir: [UP[0], DOWN[1]] },
-    { ...lowP, elbowPole: [V(0, -0.2, 1), V(-1, 0, -0.2)], hands: [L.L.clone().add(V(0, ARM * 0.97, 0)), V(0.12, 0.12, -0.2)], handDir: [UP[0], DOWN[1]] }];
+    { ...lowP, elbowPole: [V(0, -0.2, 1), V(-1, 0, -0.2)], hands: [L.L.clone().add(V(0, ARM * 0.97, 0)), toward(L.R, V(0.25, -1, -0.05), ARM * 0.97)], handDir: [UP[0], DOWN[1]] }];
 }, equip: withKBLeft });
 def('Turkish Get-Up', { muscles: ['shoulders', 'abs', 'glutes', 'quads'], keys: (fig) => {
   // the bell stays locked out over the left shoulder the whole way: lie → elbow → hand → bridge → kneel → stand
   const lockOut = (p) => { const S = shoulders(fig, p); return S.L.clone().add(V(0, ARM * 0.97, 0)); };
-  const base = (o) => STAND({ handDir: [UP[0], DOWN[1]], elbowPole: [V(0, -0.2, 1), V(-0.3, -1, -0.3)], ...o });
+  const base = (o) => STAND({ handDir: [UP[0], DOWN[1]], elbowPole: [V(0, -0.2, 1), V(-1, 0.2, -0.6)], ...o });
   const lie = base({ pelvis: V(0, 0.1, 0), pelvisLean: deg(-90), lumbar: deg(-90), thorax: deg(-90), head: deg(-90), ankles: [V(0.5, 0.07, 0.15), V(0.88, 0.07, -0.25)], kneePole: [V(0.3, 1, 0.2), V(0, 1, -0.2)] });
   const elbow = base({ pelvis: V(0, 0.1, 0), pelvisLean: deg(-90), lumbar: deg(-70), thorax: deg(-45), head: deg(-35), ankles: lie.ankles, kneePole: lie.kneePole });
   const hand = base({ pelvis: V(0, 0.1, 0), pelvisLean: deg(-80), lumbar: deg(-40), thorax: deg(-20), head: deg(-15), ankles: lie.ankles, kneePole: lie.kneePole });
   const bridge = base({ pelvis: V(0.05, 0.42, 0), pelvisLean: deg(-60), lumbar: deg(-40), thorax: deg(-25), head: deg(-15), ankles: [V(0.5, 0.07, 0.15), V(0.75, 0.07, -0.25)], kneePole: [V(0.3, 1, 0.2), V(0.3, 1, -0.2)] });
   const kneel = base({ pelvis: V(0.0, 0.52, 0), ...lean(0.02), ankles: [V(0.46, 0.07, 0.13), V(-0.44, 0.07, -0.13)], kneePole: [V(1, 0.2, 0), V(1, -0.3, 0)], footDir: [V(1, 0, 0), V(-1, 0.2, 0)] });
   const stand = base({ ankles: [V(0.05, 0.07, 0.13), V(-0.05, 0.07, -0.13)] });
-  const floorHand = (p, x) => { const S = shoulders(fig, p); return V(x ?? S.R.x - 0.05, 0.04, -0.4); };
+  const floorHand = (p, x) => { const S = shoulders(fig, p); const h = V(x ?? S.R.x - 0.05, 0.04, -0.42); const d = h.clone().sub(S.R); return d.length() > ARM * 0.97 ? S.R.clone().add(d.setLength(ARM * 0.97)) : h; };
   const fin = (p, other) => ({ ...p, hands: [lockOut(p), other] });
   const sideHand = (p) => { const S = shoulders(fig, p); return S.R.clone().add(V(0.05, -0.58, -0.08)); };
   return [fin(lie, floorHand(lie, 0.1)), fin(elbow, floorHand(elbow)), fin(hand, floorHand(hand)), fin(bridge, floorHand(bridge)), fin(kneel, sideHand(kneel)), fin(stand, sideHand(stand))];
@@ -589,6 +603,11 @@ def('Turkish Get-Up', { muscles: ['shoulders', 'abs', 'glutes', 'quads'], keys: 
 def('Power Clean', { muscles: ['glutes', 'hams', 'quads', 'traps', 'back'], keys: (fig) => {
   const st = { ankles: [V(0, 0.07, 0.13), V(0, 0.07, -0.13)], toeOut: deg(10) };
   const floor = STAND({ ...st, ...lean(0.8, { head: 0.5 }), pelvis: V(-0.21, 0.66, 0), elbowPole: [V(-1, 0, 0.3), V(-1, 0, -0.3)], kneePole: [V(1, 0.1, 0.3), V(1, 0.1, -0.3)] });
+  // like the deadlift: shoulders just in front of the bar over mid-foot, arms straight down to the bar on the floor
+  for (let it = 0; it < 3; it++) {
+    floor.pelvis.y = bisect((y) => { floor.pelvis.y = y; return shoulders(fig, floor).C.y - ARM * 0.98 - 0.235; }, 0.4, 0.95);
+    floor.pelvis.x = bisect((x) => { floor.pelvis.x = x; return shoulders(fig, floor).C.x - (MID + 0.04); }, -0.6, 0.3);
+  }
   const Sf = shoulders(fig, floor);
   const ext = STAND({ ...st, ...lean(-0.12), shrug: 0.06, ankles: [V(-0.04, 0.16, 0.13), V(-0.04, 0.16, -0.13)], pelvis: V(0.0, 1.03, 0), footDir: pair(V(1, -0.8, 0)), elbowPole: [V(-0.3, 1, 0.6), V(-0.3, 1, -0.6)] });
   const Se = shoulders(fig, ext);
@@ -596,7 +615,7 @@ def('Power Clean', { muscles: ['glutes', 'hams', 'quads', 'traps', 'back'], keys
   const Sc = shoulders(fig, catchP), rc = Sc.ref;
   const rackC = rc.shoulderC.clone().add(rc.fwdOf(catchP.thorax).multiplyScalar(0.11));
   const stand = STAND({ ...st, elbowPole: catchP.elbowPole, handDir: catchP.handDir }); const Ss = shoulders(fig, stand);
-  return [{ ...floor, hands: zpair(V(Sf.C.x + 0.03, 0.24, 0), 0.25), handDir: DOWN }, { ...ext, hands: zpair(Se.C.clone().add(V(0.08, -0.38, 0)), 0.25), handDir: DOWN },
+  return [{ ...floor, hands: zpair(V(Sf.C.x - 0.03, 0.235, 0), 0.25), handDir: DOWN }, { ...ext, hands: zpair(Se.C.clone().add(V(0.08, -0.38, 0)), 0.25), handDir: DOWN },
     { ...catchP, hands: zpair(rackC, 0.25) }, { ...stand, hands: zpair(Ss.C.clone().add(V(0.11, 0.02, 0)), 0.25) }];
 }, equip: withBar({ plates: 2 }) });
 def('Trap Bar Deadlift', { muscles: ['quads', 'glutes', 'hams', 'traps'], keys: (fig) => {
