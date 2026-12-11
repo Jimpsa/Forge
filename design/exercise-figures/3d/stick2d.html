@@ -182,7 +182,7 @@ const vb = `${f2(cx - side / 2)} ${f2(cy - side / 2)} ${f2(side)} ${f2(side)}`;
 const out = document.getElementById('out');
 window.renderAt = (t) => { out.innerHTML = `<svg id="svg" width="${size}" height="${size}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><defs><filter id="vfglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect x="${f2(cx - side / 2)}" y="${f2(cy - side / 2)}" width="${f2(side)}" height="${f2(side)}" fill="${BG}"/>${frame(t)}</svg>`; return true; };
 // export for the app: view box + inner markup per frame (no background rect)
-window.exportFrames = (n) => { const frames = []; for (let i = 0; i < n; i++) frames.push(frame(i / n)); return { vb, frames }; };
+window.exportFrames = (n) => { const frames = []; for (let i = 0; i < n; i++) frames.push(frame(i / n)); return { vb, muscles: ex.muscles, frames }; };
 // anatomy check (?check=1): hands/feet reach their targets, nothing under the floor, joints bend the right way
 if (q.has('check')) {
   const orig = fig.pose.bind(fig); let lastP = null; fig.pose = (p) => { lastP = p; return orig(p); };

@@ -14,6 +14,8 @@ import { ReadinessCard } from '../components/Readiness';
 import { ProgramBuilder, ProgramCard } from './ProgramBuilder';
 import { tr } from '../i18n';
 import { ImportWorkoutSheet } from '../components/ImportWorkout';
+import { ExerciseInfo, FigureThumb } from '../components/ExerciseFigure';
+import { hasFigure } from '../lib/figures';
 
 const MUSCLES: MuscleGroup[] = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core', 'Full body'];
 
@@ -44,6 +46,7 @@ export function Train() {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [builder, setBuilder] = useState(consumeOpenBuilder);
   const [importing, setImporting] = useState(false);
+  const [library, setLibrary] = useState(false);
   const summarySheet = summary && <SavedSummary summary={summary} onClose={() => setSummary(null)} />;
   if (s.active) return <><ActiveWorkoutView onSaved={setSummary} />{summarySheet}</>;
   const week = weeklySummaries(s, 1)[0];
@@ -75,7 +78,9 @@ export function Train() {
         <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
           <button className="btn sm ghost" onClick={() => setTplEdit({ id: 't-' + uid(), name: '', exercises: [], custom: true })}>{tr("+ New template")}</button>
           <button className="btn sm ghost" onClick={() => setImporting(true)}>{tr("📋 Import from text")}</button>
+          <button className="btn sm ghost" onClick={() => setLibrary(true)}>{tr("📖 Exercise library")}</button>
         </div>
+        <ExercisePicker browse open={library} onClose={() => setLibrary(false)} onPick={() => {}} />
         <ImportWorkoutSheet open={importing} onClose={() => setImporting(false)} />
       </div>
 
@@ -133,6 +138,7 @@ function ActiveWorkoutView({ onSaved }: { onSaved: (s: Summary) => void }) {
   const [adding, setAdding] = useState(false);
   const [cardio, setCardio] = useState(false);
   const [finishing, setFinishing] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
   const elapsed = Math.floor((now - a.startedAt) / 1000);
   const restLeft = a.restEndsAt ? Math.ceil((a.restEndsAt - now) / 1000) : 0;
 
@@ -180,7 +186,8 @@ function ActiveWorkoutView({ onSaved }: { onSaved: (s: Summary) => void }) {
         return (
           <div className="card" key={ei}>
             <div className="row between">
-              <h2 style={{ margin: 0 }}>{trs(exerciseName(s, ex.exerciseId))}</h2>
+              <h2 style={{ margin: 0 }} className="grow">{trs(exerciseName(s, ex.exerciseId))}</h2>
+              {hasFigure(ex.exerciseId) && <button className="icon-btn" title={tr("How to do it")} aria-label={tr("How to do it")} onClick={() => setInfo(ex.exerciseId)}>ⓘ</button>}
               <button className="icon-btn" title={tr("Remove exercise")} onClick={async () => (await askConfirm(tr("Remove this exercise?"), tr("Remove"))) && upd((w) => { w.exercises.splice(ei, 1); })}>✕</button>
             </div>
             <Suggestion exerciseId={ex.exerciseId} targetReps={ex.targetReps} onApply={(wgt, reps) => upd((w) => { for (const set of w.exercises[ei].sets) if (!set.done && !set.warmup) { set.weight = wgt; set.reps = reps; } })} />
@@ -238,6 +245,7 @@ function ActiveWorkoutView({ onSaved }: { onSaved: (s: Summary) => void }) {
         setAdding(false);
       }} />
       <CardioForm open={cardio} onClose={() => setCardio(false)} onSave={(c) => { upd((w) => { w.cardio.push(c); }); setCardio(false); }} />
+      <ExerciseInfo exerciseId={info} onClose={() => setInfo(null)} />
       <FinishSheet open={finishing} onClose={() => setFinishing(false)} onSaved={onSaved} elapsedMin={Math.max(1, Math.round(elapsed / 60))} />
     </div>
   );
@@ -413,22 +421,24 @@ function CardioSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
 
 const EQUIPMENT = ['Barbell', 'Dumbbell', 'Kettlebell', 'Machine', 'Cable', 'Bodyweight', 'Band', 'Other'];
 
-export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
+export function ExercisePicker({ open, onClose, onPick, browse }: { open: boolean; onClose: () => void; onPick: (id: string) => void; browse?: boolean }) {
   const s = useAppState();
   const [q, setQ] = useState('');
   const [muscle, setMuscle] = useState<MuscleGroup | ''>('');
   const [equip, setEquip] = useState('');
   const [form, setForm] = useState<Exercise | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const list = useMemo(() => allExercises(s)
     .filter((e) => (!muscle || e.muscle === muscle) && (!equip || e.equipment === equip) && `${e.name} ${trs(e.name)}`.toLowerCase().includes(q.toLowerCase())),
   [s, q, muscle, equip]);
-  const pick = (id: string) => { onPick(id); setQ(''); };
+  const pick = (id: string) => { if (browse) { setInfo(id); return; } onPick(id); setQ(''); };
   const newOne = () => setForm({ id: 'cx-' + uid(), name: q.trim(), muscle: muscle || 'Full body', equipment: equip || 'Other', custom: true });
   return (
-    <Sheet open={open} onClose={() => { setForm(null); onClose(); }} title={form ? (s.exercises.some((e) => e.id === form.id) ? tr('Edit exercise') : tr('New exercise')) : tr('Add exercise')}>
+    <>
+    <Sheet open={open} onClose={() => { setForm(null); onClose(); }} title={form ? (s.exercises.some((e) => e.id === form.id) ? tr('Edit exercise') : tr('New exercise')) : browse ? tr('Exercise library') : tr('Add exercise')}>
       {form ? (
         <ExerciseForm initial={form} onCancel={() => setForm(null)}
-          onSaved={(id, isNew) => { setForm(null); if (isNew) pick(id); }} />
+          onSaved={(id, isNew) => { setForm(null); if (isNew && !browse) pick(id); }} />
       ) : (
         <div className="stack">
           <input autoFocus placeholder={tr('Search exercises')} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -443,15 +453,19 @@ export function ExercisePicker({ open, onClose, onPick }: { open: boolean; onClo
             {list.length === 0 && <p className="small muted">{tr('No exercises found. Create your own above.')}</p>}
             {list.map((e) => (
               <div key={e.id} className="list-item click" onClick={() => pick(e.id)}>
+                <FigureThumb id={e.id} />
                 <span className="grow">{trs(e.name)}{e.custom && <span className="pill accent" style={{ marginLeft: 6 }}>{tr('yours')}</span>}</span>
                 <span className="tiny muted">{trs(e.muscle)} · {trs(e.equipment)}</span>
                 {e.custom && <button className="icon-btn" aria-label={tr('Edit exercise')} onClick={(ev) => { ev.stopPropagation(); setForm(e); }}>✎</button>}
+                {!browse && hasFigure(e.id) && <button className="icon-btn" aria-label={tr('How to do it')} onClick={(ev) => { ev.stopPropagation(); setInfo(e.id); }}>ⓘ</button>}
               </div>
             ))}
           </div>
         </div>
       )}
     </Sheet>
+    <ExerciseInfo exerciseId={info} onClose={() => setInfo(null)} />
+    </>
   );
 }
 
