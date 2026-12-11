@@ -1,0 +1,23 @@
+# Voimo – working rules
+
+## Before every release (merge to `main`)
+Every release gets a language check and a bug check first, whatever the change.
+
+1. **Types and unit tests:** `npx tsc --noEmit -p . && npx vitest run`
+2. **End-to-end:** `npm run test:e2e` (builds the app and runs every suite in `tests/e2e`). Don't rebuild `dist/` while it runs.
+3. **Full UI audit:** with the app served (`npx vite preview --port 4173`), run `tests/audit/audit.cjs` in several setups:
+   ```
+   node tests/audit/audit.cjs tests/e2e/seeds <outdir> fi-dark-390-bulk fi dark 390 844 seed-bulk.json
+   node tests/audit/audit.cjs tests/e2e/seeds <outdir> sv-dark-430-female sv dark 430 932 seed-female.json
+   node tests/audit/audit.cjs tests/e2e/seeds <outdir> fi-light-375-cut fi light 375 667 seed-cut.json
+   node tests/audit/audit.cjs tests/e2e/seeds <outdir> en-light-320-hist en light 320 640 seed-hist.json
+   node tests/audit/audit.cjs tests/e2e/seeds <outdir> sv-light-390-new sv light 390 844 new
+   ```
+   Read `<outdir>/<config>/issues.json` and look through the screenshots. Known harmless flags: the scientific references in the histamine guide are English on purpose, and "clipped" on a button that just opened a sheet is measured mid-animation.
+4. **Language review:** read every Finnish and Swedish string added since the last release (diff `src/i18n/fi.json` and `sv.json`). Write natural, catchy wording for each language, not word-for-word translation. Use typographic quotes and never glue an English plural "s" onto a translated word.
+5. Only then merge to `main`.
+
+## Other rules
+- New features go to the preview branch first; nothing is released until Jimmy has seen it and said so.
+- English text is the translation key; every user-facing string needs Finnish and Swedish (`src/i18n/fi.json`, `sv.json`).
+- Exercise figures: edit poses in `design/exercise-figures/3d`, check them with `stick2d.html?check=1`, then export to the app with `node design/exercise-figures/3d/export-app.cjs` (serve that folder on port 8765) and bump `V` in `src/lib/figures.ts`.

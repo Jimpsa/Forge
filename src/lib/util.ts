@@ -18,5 +18,5 @@ export const weekStart = (key: string) => { const d = parseDate(key); const dow 
 export const round = (n: number, dp = 0) => { const f = 10 ** dp; return Math.round((n + Number.EPSILON) * f) / f; };
 export const fmt = (n: number | undefined, dp = 0) => (n === undefined || isNaN(n) ? '–' : round(n, dp).toLocaleString(locale()));
 export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
-export const fmtDuration = (min: number) => { const h = Math.floor(min / 60); const m = Math.round(min % 60); return h ? `${h}h ${m}m` : `${m}m`; };
+export const fmtDuration = (min: number) => { const t = Math.round(min); const h = Math.floor(t / 60); const m = t % 60; return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`; };
 export const fmtPace = (minPerKm: number) => { const m = Math.floor(minPerKm); const s = Math.round((minPerKm - m) * 60); return `${m}:${String(s).padStart(2, '0')}/km`; };
