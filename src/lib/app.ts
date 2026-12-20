@@ -8,6 +8,8 @@ export const APP_VERSION = __APP_VERSION__;
 export const APP_BUILD = __APP_BUILD__;
 export const IS_NATIVE = Capacitor.isNativePlatform();
 export const PLATFORM = Capacitor.getPlatform(); // 'android' | 'ios' | 'web'
+/** Over-the-air web updates: Android only. The iPhone app updates only through the App Store (guideline 2.5.2). */
+export const OTA = IS_NATIVE && PLATFORM === 'android';
 export const REPO_URL = 'https://github.com/jimpsa/Forge';
 /** Where CI publishes over-the-air web bundles (GitHub Pages). */
 /**

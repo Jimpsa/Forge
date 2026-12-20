@@ -28,6 +28,7 @@ Whenever code or dependencies change, check security as part of the work and fix
 5. **Updates:** when touching an area, update its outdated libraries if the update is safe and the tests pass.
 
 ## Other rules
+- **App Store guideline 2.5.2:** the iPhone app must never download or run code after review. Over-the-air updates (`@capgo/capacitor-updater`) are Android only: keep it out of `ios.includePlugins` in `capacitor.config.ts`, gate update code on `OTA` (`src/lib/app.ts`), and never load remote scripts, `eval`, or call `dlopen`/`performSelector`/method swizzling in native iOS code. After `npx cap sync ios`, `ios/App/CapApp-SPM/Package.swift` must not mention Capgo.
 - New features go to the preview branch first; nothing is released until Jimmy has seen it and said so.
 - English text is the translation key; every user-facing string needs Finnish and Swedish (`src/i18n/fi.json`, `sv.json`).
 - Exercise figures: edit poses in `design/exercise-figures/3d`, check them with `stick2d.html?check=1`, then export to the app with `node design/exercise-figures/3d/export-app.cjs` (serve that folder on port 8765) and bump `V` in `src/lib/figures.ts`.

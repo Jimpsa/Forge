@@ -1,10 +1,11 @@
-// Over-the-air updates for the Android app (no reinstall needed for normal changes).
+// Over-the-air updates for the Android app only (no reinstall needed for normal changes).
+// The iPhone app never downloads code: it updates through the App Store (App Store guideline 2.5.2).
 // CI publishes version.json + a zipped web bundle to GitHub Pages; the app downloads it in the
 // background and switches to it on the next start (or immediately if the user taps "Restart").
 import { useSyncExternalStore } from 'react';
 import { CapacitorUpdater } from '@capgo/capacitor-updater';
 import { App } from '@capacitor/app';
-import { APP_BUILD, IS_NATIVE, UPDATE_BASE } from './app';
+import { APP_BUILD, OTA, UPDATE_BASE } from './app';
 
 export type UpdateState =
   | { status: 'idle' | 'checking' | 'latest' | 'unsupported' }
@@ -13,20 +14,20 @@ export type UpdateState =
   | { status: 'native-required'; version: string }
   | { status: 'error'; message: string };
 
-let state: UpdateState = { status: IS_NATIVE ? 'idle' : 'unsupported' };
+let state: UpdateState = { status: OTA ? 'idle' : 'unsupported' };
 const listeners = new Set<() => void>();
 const setState = (s: UpdateState) => { state = s; listeners.forEach((l) => l()); };
 export const useUpdateState = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => state);
 
 /** Must be called on every start, or the updater rolls back to the previous bundle (crash protection). */
 export async function initUpdates() {
-  if (!IS_NATIVE) return;
+  if (!OTA) return;
   try { await CapacitorUpdater.notifyAppReady(); } catch { /* plugin unavailable */ }
   checkForUpdate(true);
 }
 
 export async function checkForUpdate(silent = false) {
-  if (!IS_NATIVE || state.status === 'downloading') return;
+  if (!OTA || state.status === 'downloading') return;
   if (!silent) setState({ status: 'checking' });
   try {
     const res = await fetch(`${UPDATE_BASE}/version.json?t=${Date.now()}`, { cache: 'no-store' });

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { mutate, useAppState } from '../lib/storage';
 import { labsOn } from '../lib/settings';
 import { notify } from './confirm';
-import { APP_BUILD, APP_VERSION, IS_NATIVE, PLATFORM, RELEASES_URL } from '../lib/app';
+import { APP_BUILD, APP_VERSION, IS_NATIVE, OTA, PLATFORM, RELEASES_URL } from '../lib/app';
 import { applyUpdateNow, checkForUpdate, useUpdateState } from '../lib/updates';
 import { BugReport } from './BugReport';
 import { tr } from '../i18n';
@@ -31,7 +31,8 @@ export function AppInfoCard() {
       <h2>{tr("App")}</h2>
       <div className="row" style={{ gap: 12, marginBottom: 6 }}><VoimoLogo size={36} /></div>
       <p className="small muted" onClick={tapVersion} style={{ userSelect: 'none' }}>{tr("Voimo")}{' '}{trs(APP_VERSION)}{' '}{tr("· build")}{' '}{APP_BUILD} · {trs(PLATFORM)}{labs ? ' · labs' : ''}</p>
-      {IS_NATIVE && (
+      {IS_NATIVE && !OTA && <p className="small muted" style={{ marginTop: 10 }}>{tr("Updates come through the App Store.")}</p>}
+      {OTA && (
         <div className="row" style={{ marginTop: 10 }}>
           <span className="small grow">{trs(status)}</span>
           {u.status === 'native-required' ? <a className="btn sm primary" href={RELEASES_URL} target="_blank" rel="noreferrer">{tr("Download")}</a> : u.status === 'ready'
